@@ -10,6 +10,9 @@
 
 #include <cstdint>
 #include <string>
+#include <vector>
+
+#include "PlatformDefs.h"
 
 struct sockaddr;
 
@@ -32,4 +35,18 @@ std::string GetIpStr(const sockaddr* sa);
   \return
   */
 std::string GetMaskByPrefixLength(uint8_t prefixLength);
+
+/**
+ * @brief Creates, binds and listens tcp sockets on the desired port
+ *
+ * @param port
+ * @param bindLocal True to bind to localhost only
+ * @param backlog
+ * @param callerName
+ * @return std::vector<SOCKET> list of sockets
+ */
+std::vector<SOCKET> CreateTCPServerSocket(const int port,
+                                          const bool bindLocal,
+                                          const int backlog,
+                                          const char* callerName);
 } // namespace KODI::NETWORK
