@@ -20,6 +20,7 @@ public:
       const NETWORK::CIpAddress& host) const override;
 
 protected:
+  UTILS::POSIX::CFileHandle OpenWatchSocket() const override;
   std::optional<NETWORK::MacAddress> ReadMacAddress(const sockaddr* address) const override;
   std::vector<std::pair<unsigned int, NETWORK::CIpAddress>> GetDefaultGateways() const override;
 };
