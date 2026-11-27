@@ -64,6 +64,22 @@ std::optional<NETWORK::MacAddress> CKernelNetworkNetlink::LookupNeighbour(
   return {};
 }
 
+CFileHandle CKernelNetworkNetlink::OpenWatchSocket() const
+{
+  CFileHandle fd(socket(AF_NETLINK, SOCK_RAW, NETLINK_ROUTE));
+  if (!fd)
+    return fd;
+
+  sockaddr_nl address{};
+  address.nl_family = AF_NETLINK;
+  address.nl_groups =
+      RTMGRP_LINK | RTMGRP_IPV4_IFADDR | RTMGRP_IPV4_ROUTE | RTMGRP_IPV6_IFADDR | RTMGRP_IPV6_ROUTE;
+  if (bind(fd, reinterpret_cast<const sockaddr*>(&address), sizeof(address)) != 0)
+    return CFileHandle();
+
+  return fd;
+}
+
 std::optional<NETWORK::MacAddress> CKernelNetworkNetlink::ReadMacAddress(
     const sockaddr* address) const
 {

@@ -13,10 +13,16 @@
 #include "platform/posix/network/KernelNetwork.h"
 
 #include <memory>
+#include <mutex>
 
 class CNetworkPosix : public CNetworkBase
 {
+public:
+  ~CNetworkPosix() override;
+
 protected:
+  //! Queries the interfaces, then requeries them whenever the kernel reports a change, or on
+  //! every lookup if it can't be watched.
   explicit CNetworkPosix(std::unique_ptr<KODI::PLATFORM::POSIX::CKernelNetwork> kernel);
 
   void UpdateInterfaces() override;
@@ -27,4 +33,7 @@ private:
   void QueryInterfaces();
 
   std::unique_ptr<KODI::PLATFORM::POSIX::CKernelNetwork> m_kernel;
+
+  //! Keeps an older query from being published over a newer one.
+  std::mutex m_queryMutex;
 };

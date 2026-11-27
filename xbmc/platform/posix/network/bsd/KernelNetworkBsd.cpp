@@ -28,6 +28,7 @@
 
 using namespace KODI;
 using namespace KODI::PLATFORM::POSIX;
+using KODI::UTILS::POSIX::CFileHandle;
 
 namespace
 {
@@ -99,6 +100,40 @@ std::optional<NETWORK::MacAddress> CKernelNetworkBsd::LookupNeighbour(
     return mac;
   }
   return {};
+}
+
+CFileHandle CKernelNetworkBsd::OpenWatchSocket() const
+{
+  return CFileHandle(socket(PF_ROUTE, SOCK_RAW, AF_UNSPEC));
+}
+
+// The routing socket also reports every ARP/NDP and cloned route update, which happen far too
+// often to requery for.
+bool CKernelNetworkBsd::IsChange(std::span<const char> message) const
+{
+  // Every message starts like rt_msghdr up to the type, but address and interface messages can be
+  // shorter than it.
+  if (message.size() < offsetof(rt_msghdr, rtm_type) + sizeof(rt_msghdr::rtm_type))
+    return false;
+
+  const auto* header = reinterpret_cast<const rt_msghdr*>(message.data());
+  switch (header->rtm_type)
+  {
+    case RTM_NEWADDR:
+    case RTM_DELADDR:
+    case RTM_IFINFO:
+#if defined(RTM_IFANNOUNCE)
+    case RTM_IFANNOUNCE:
+#endif
+      return true;
+    case RTM_ADD:
+    case RTM_DELETE:
+    case RTM_CHANGE:
+      return message.size() >= sizeof(rt_msghdr) && (header->rtm_flags & RTF_GATEWAY) &&
+             !(header->rtm_flags & RTF_HOST);
+    default:
+      return false;
+  }
 }
 
 std::optional<NETWORK::CIpAddress> CKernelNetworkBsd::ReadAddress(const sockaddr* address) const
