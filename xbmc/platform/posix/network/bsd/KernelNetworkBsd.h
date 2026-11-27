@@ -12,7 +12,8 @@
 
 namespace KODI::PLATFORM::POSIX
 {
-//! Reads the routing table of the BSD kernels (FreeBSD, macOS, iOS) with sysctl.
+//! Reads and watches the routing table of the BSD kernels (FreeBSD, macOS, iOS) over a routing
+//! socket and sysctl.
 class CKernelNetworkBsd : public CKernelNetwork
 {
 public:
@@ -20,6 +21,8 @@ public:
       const NETWORK::CIpAddress& host) const override;
 
 protected:
+  UTILS::POSIX::CFileHandle OpenWatchSocket() const override;
+  bool IsChange(std::span<const char> message) const override;
   std::optional<NETWORK::CIpAddress> ReadAddress(const sockaddr* address) const override;
   uint8_t GetPrefixLength(const sockaddr* netmask,
                           NETWORK::CIpAddress::Family family) const override;

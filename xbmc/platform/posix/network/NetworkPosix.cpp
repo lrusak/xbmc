@@ -8,6 +8,8 @@
 
 #include "NetworkPosix.h"
 
+#include "utils/log.h"
+
 #include <utility>
 
 using namespace KODI;
@@ -15,7 +17,15 @@ using namespace KODI;
 CNetworkPosix::CNetworkPosix(std::unique_ptr<PLATFORM::POSIX::CKernelNetwork> kernel)
   : m_kernel(std::move(kernel))
 {
+  // Query after subscribing, so that a change in between isn't missed.
+  if (!m_kernel->StartWatching([this] { QueryInterfaces(); }))
+    CLog::LogF(LOGWARNING, "Requerying the interfaces on every lookup instead");
   QueryInterfaces();
+}
+
+CNetworkPosix::~CNetworkPosix()
+{
+  m_kernel->StopWatching();
 }
 
 void CNetworkPosix::QueryInterfaces()
@@ -36,8 +46,9 @@ std::optional<NETWORK::MacAddress> CNetworkPosix::LookupHostMacAddress(
   return m_kernel->LookupNeighbour(host);
 }
 
-// The interfaces are a snapshot, so requery them on every lookup.
+// Without a watcher, requery on every lookup, as the interfaces are a snapshot.
 void CNetworkPosix::UpdateInterfaces()
 {
-  QueryInterfaces();
+  if (!m_kernel->IsWatching())
+    QueryInterfaces();
 }

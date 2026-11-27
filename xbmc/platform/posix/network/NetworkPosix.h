@@ -16,7 +16,12 @@
 
 class CNetworkPosix : public CNetworkBase
 {
+public:
+  ~CNetworkPosix() override;
+
 protected:
+  //! Queries the interfaces, then requeries them whenever the kernel reports a change, or on
+  //! every lookup if it can't be watched.
   explicit CNetworkPosix(std::unique_ptr<KODI::PLATFORM::POSIX::CKernelNetwork> kernel);
 
   void UpdateInterfaces() override;
