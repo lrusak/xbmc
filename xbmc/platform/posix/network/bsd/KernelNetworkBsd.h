@@ -21,6 +21,8 @@ public:
       const NETWORK::CIpAddress& host) const override;
 
 protected:
+  UTILS::POSIX::CFileHandle OpenWatchSocket() const override;
+  bool IsChange(std::span<const char> message) const override;
   std::optional<NETWORK::CIpAddress> ReadAddress(const sockaddr* address) const override;
   uint8_t GetPrefixLength(const sockaddr* netmask,
                           NETWORK::CIpAddress::Family family) const override;
