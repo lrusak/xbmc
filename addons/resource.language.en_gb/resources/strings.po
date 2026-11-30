@@ -6721,7 +6721,33 @@ msgctxt "#13162"
 msgid "Initialise failed"
 msgstr ""
 
-#empty strings from id 13163 to 13169
+#. Label of the network interface on the System Info network page
+#: xbmc/windows/GUIWindowSystemInfo.cpp
+msgctxt "#13163"
+msgid "Interface"
+msgstr ""
+
+#: xbmc/windows/GUIWindowSystemInfo.cpp
+msgctxt "#13164"
+msgid "IPv4 address"
+msgstr ""
+
+#: xbmc/windows/GUIWindowSystemInfo.cpp
+msgctxt "#13165"
+msgid "IPv4 gateway"
+msgstr ""
+
+#: xbmc/windows/GUIWindowSystemInfo.cpp
+msgctxt "#13166"
+msgid "IPv6 address"
+msgstr ""
+
+#: xbmc/windows/GUIWindowSystemInfo.cpp
+msgctxt "#13167"
+msgid "IPv6 gateway"
+msgstr ""
+
+#empty strings from id 13168 to 13169
 
 #: addons/skin.estuary/xml/SettingsProfile.xml
 msgctxt "#13170"
