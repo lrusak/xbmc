@@ -34,6 +34,18 @@ std::vector<KODI::NETWORK::InterfaceInfo> KODI::PLATFORM::WINDOWS::GetAdapterInt
                                   reinterpret_cast<PIP_ADAPTER_ADDRESSES>(buffer.data()), &size);
   }
 
+  // The interfaces that reach the internet, IPv4 first.
+  const auto getRouteInterface = [](const char* address)
+  {
+    sockaddr_storage storage;
+    NETWORK::CIpAddress::Parse(address)->ToSockaddr(storage);
+    DWORD index = 0;
+    return GetBestInterfaceEx(reinterpret_cast<sockaddr*>(&storage), &index) == NO_ERROR ? index
+                                                                                         : 0;
+  };
+  const DWORD internetIndex4 = getRouteInterface("8.8.8.8");
+  const DWORD internetIndex6 = getRouteInterface("2001:4860:4860::8888");
+
   std::vector<NETWORK::InterfaceInfo> interfaces;
   if (result != NO_ERROR)
   {
@@ -50,6 +62,9 @@ std::vector<KODI::NETWORK::InterfaceInfo> KODI::PLATFORM::WINDOWS::GetAdapterInt
     NETWORK::InterfaceInfo& iface = interfaces.emplace_back();
     iface.name = adapter->AdapterName;
     iface.running = adapter->OperStatus == IfOperStatusUp;
+    iface.internetRoute =
+        (internetIndex4 != 0 && adapter->IfIndex == internetIndex4) ||
+        (internetIndex4 == 0 && internetIndex6 != 0 && adapter->Ipv6IfIndex == internetIndex6);
 
     NETWORK::MacAddress mac;
     if (adapter->PhysicalAddressLength == mac.size())

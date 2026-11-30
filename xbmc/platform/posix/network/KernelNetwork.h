@@ -36,7 +36,7 @@ class CKernelNetwork
 public:
   virtual ~CKernelNetwork();
 
-  //! All interfaces, with their gateways, or nothing if getifaddrs fails.
+  //! All interfaces but loopback, with their gateways, or nothing if getifaddrs fails.
   std::optional<std::vector<NETWORK::InterfaceInfo>> QueryInterfaces() const;
 
   //! The MAC address of an IPv4 host on a local link, from the kernel's neighbour table.
@@ -68,6 +68,9 @@ protected:
 
   //! The default gateways of both families, with the index of their interface.
   virtual std::vector<std::pair<unsigned int, NETWORK::CIpAddress>> GetDefaultGateways() const = 0;
+
+  //! The index of the interface that the system routes the address through, or 0.
+  virtual unsigned int GetRouteInterface(const NETWORK::CIpAddress& destination) const = 0;
 
   //! The address bytes of a netmask of the family.
   static std::span<const uint8_t> GetNetmaskBytes(const sockaddr* netmask,

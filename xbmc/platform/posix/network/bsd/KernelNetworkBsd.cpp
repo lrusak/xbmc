@@ -19,6 +19,8 @@
 #include <netinet/in.h>
 #include <sys/socket.h>
 #include <sys/sysctl.h>
+#include <sys/time.h>
+#include <unistd.h>
 
 #if defined(TARGET_DARWIN_EMBEDDED)
 #include "platform/darwin/ios-common/network/route.h"
@@ -202,4 +204,48 @@ std::vector<std::pair<unsigned int, NETWORK::CIpAddress>> CKernelNetworkBsd::Get
   }
 
   return gateways;
+}
+
+unsigned int CKernelNetworkBsd::GetRouteInterface(const NETWORK::CIpAddress& destination) const
+{
+  CFileHandle fd(socket(PF_ROUTE, SOCK_RAW, AF_UNSPEC));
+  if (!fd)
+    return 0;
+
+  const timeval timeout{.tv_sec = 1, .tv_usec = 0};
+  setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &timeout, sizeof(timeout));
+
+  sockaddr_storage storage;
+  const size_t size = destination.ToSockaddr(storage);
+  reinterpret_cast<sockaddr*>(&storage)->sa_len = static_cast<uint8_t>(size);
+  struct
+  {
+    rt_msghdr header;
+    sockaddr_storage destination;
+  } request{};
+  request.header.rtm_msglen = static_cast<u_short>(sizeof(rt_msghdr) + size);
+  request.header.rtm_version = RTM_VERSION;
+  request.header.rtm_type = RTM_GET;
+  request.header.rtm_addrs = RTA_DST | RTA_IFP;
+  request.header.rtm_pid = getpid();
+  request.header.rtm_seq = 1;
+  request.destination = storage;
+
+  if (write(fd, &request, request.header.rtm_msglen) < 0)
+    return 0;
+
+  // The routing socket also carries every other routing message.
+  std::array<char, 2048> buffer;
+  for (int i = 0; i < 100; ++i)
+  {
+    const ssize_t length = read(fd, buffer.data(), buffer.size());
+    if (length < static_cast<ssize_t>(sizeof(rt_msghdr)))
+      return 0;
+
+    const auto* reply = reinterpret_cast<const rt_msghdr*>(buffer.data());
+    if (reply->rtm_pid == request.header.rtm_pid && reply->rtm_seq == request.header.rtm_seq &&
+        reply->rtm_type == RTM_GET)
+      return reply->rtm_errno == 0 ? reply->rtm_index : 0;
+  }
+  return 0;
 }

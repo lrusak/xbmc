@@ -79,6 +79,18 @@ std::optional<std::vector<NETWORK::InterfaceInfo>> CKernelNetwork::QueryInterfac
   }
   freeifaddrs(list);
 
+  // The interface that reaches the internet, IPv4 first.
+  unsigned int internetIndex = GetRouteInterface(*NETWORK::CIpAddress::Parse("8.8.8.8"));
+  if (internetIndex == 0)
+    internetIndex = GetRouteInterface(*NETWORK::CIpAddress::Parse("2001:4860:4860::8888"));
+  if (std::array<char, IF_NAMESIZE> name{};
+      internetIndex && if_indextoname(internetIndex, name.data()))
+  {
+    const auto position = positions.find(std::string_view(name.data()));
+    if (position != positions.end())
+      interfaces[position->second].internetRoute = true;
+  }
+
   for (const auto& [index, gateway] : GetDefaultGateways())
   {
     std::array<char, IF_NAMESIZE> name{};
@@ -90,6 +102,7 @@ std::optional<std::vector<NETWORK::InterfaceInfo>> CKernelNetwork::QueryInterfac
       interfaces[position->second].gateways.push_back(gateway);
   }
 
+  std::erase_if(interfaces, [](const auto& iface) { return iface.loopback; });
   return interfaces;
 }
 
