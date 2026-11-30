@@ -80,6 +80,8 @@ struct InterfaceAddress
 {
   CIpAddress address;
   uint8_t prefixLength{0};
+
+  bool operator==(const InterfaceAddress& other) const = default;
 };
 
 } // namespace KODI::NETWORK
