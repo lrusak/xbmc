@@ -26,6 +26,9 @@
 
 constexpr int CONTROL_TEXT_START = 2;
 constexpr int CONTROL_TEXT_END = 13; // 12 lines
+// Beside the IPv4 address and gateway lines of the network section.
+constexpr int CONTROL_IPV6_ADDRESS = 14;
+constexpr int CONTROL_IPV6_GATEWAY = 15;
 
 #define CONTROL_TB_POLICY   30
 #define CONTROL_BT_STORAGE  94
@@ -144,10 +147,11 @@ void CGUIWindowSystemInfo::FrameMove()
     SET_CONTROL_LABEL(40, CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(20158));
     SET_CONTROL_LABEL(i++, CServiceBroker::GetGUI()->GetInfoManager().GetLabel(
                                NETWORK_LINK_STATE, INFO::DEFAULT_CONTEXT));
+    SetControlLabel(i++, "{}: {}", 13163, NETWORK_INTERFACE_NAME);
     SetControlLabel(i++, "{}: {}", 149, NETWORK_MAC_ADDRESS);
-    SetControlLabel(i++, "{}: {}", 150, NETWORK_IP_ADDRESS);
-    SetControlLabel(i++, "{}: {}", 13159, NETWORK_SUBNET_MASK);
-    SetControlLabel(i++, "{}: {}", 13160, NETWORK_GATEWAY_ADDRESS);
+    SetControlLabel(i++, "{}: {}", 13164, NETWORK_IPV4_ADDRESS);
+    SetControlLabel(i++, "{}: {}", 13165, NETWORK_IPV4_GATEWAY);
+    SetIPv6Labels();
     SetControlLabel(i++, "{}: {}", 13161, NETWORK_DNS1_ADDRESS);
     SetControlLabel(i++, "{}: {}", 20307, NETWORK_DNS2_ADDRESS);
     SetControlLabel(i++, "{} {}", 13295, SYSTEM_INTERNET_STATE);
@@ -289,17 +293,43 @@ void CGUIWindowSystemInfo::ResetLabels()
   {
     SET_CONTROL_LABEL(i, "");
   }
+  SET_CONTROL_LABEL(CONTROL_IPV6_ADDRESS, "");
+  SET_CONTROL_LABEL(CONTROL_IPV6_GATEWAY, "");
 
   // Reset the multiimage to the beginning
   CGUIMessage msg{GUI_MSG_RESET_MULTI_IMAGE, GetID(), CONTROL_MULTI_IMAGE_DONATE};
   OnMessage(msg);
 }
 
+void CGUIWindowSystemInfo::SetIPv6Labels()
+{
+  // Shown only while the interface has a global IPv6 address.
+  if (CServiceBroker::GetGUI()
+          ->GetInfoManager()
+          .GetLabel(NETWORK_IPV6_ADDRESS, INFO::DEFAULT_CONTEXT)
+          .empty())
+  {
+    SET_CONTROL_LABEL(CONTROL_IPV6_ADDRESS, "");
+    SET_CONTROL_LABEL(CONTROL_IPV6_GATEWAY, "");
+    return;
+  }
+
+  SetControlLabel(CONTROL_IPV6_ADDRESS, "{}: {}", 13166, NETWORK_IPV6_ADDRESS);
+  SetControlLabel(CONTROL_IPV6_GATEWAY, "{}: {}", 13167, NETWORK_IPV6_GATEWAY);
+}
+
 void CGUIWindowSystemInfo::SetControlLabel(int id, const char *format, int label, int info)
 {
+  std::string value =
+      CServiceBroker::GetGUI()->GetInfoManager().GetLabel(info, INFO::DEFAULT_CONTEXT);
+  // The address labels are empty when there is no address, so that skins can hide them.
+  if (value.empty() && (info == NETWORK_INTERFACE_NAME || info == NETWORK_MAC_ADDRESS ||
+                        info == NETWORK_IPV4_ADDRESS || info == NETWORK_IPV4_GATEWAY ||
+                        info == NETWORK_IPV6_GATEWAY))
+    value = CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(231); // None
+
   std::string tmpStr = StringUtils::Format(
-      format, CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(label),
-      CServiceBroker::GetGUI()->GetInfoManager().GetLabel(info, INFO::DEFAULT_CONTEXT));
+      format, CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(label), value);
   SET_CONTROL_LABEL(id, tmpStr);
 }
 

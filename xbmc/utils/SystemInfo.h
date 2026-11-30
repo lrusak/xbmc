@@ -176,6 +176,12 @@ private:
     std::string gatewayAddress;
     std::vector<std::string> dnsServers;
     std::string linkState;
+    bool connected{false};
+    std::string interfaceName;
+    std::string ipv4Address;
+    std::string ipv4Gateway;
+    std::string ipv6Address;
+    std::string ipv6Gateway;
   };
 
   //! Read from the network rather than the job, which waits for the internet check first.
