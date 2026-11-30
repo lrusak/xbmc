@@ -63,6 +63,7 @@ std::optional<std::vector<NETWORK::InterfaceInfo>> CKernelNetwork::QueryInterfac
     {
       NETWORK::InterfaceInfo& iface = interfaces.emplace_back();
       iface.name = entry->ifa_name;
+      iface.index = if_nametoindex(entry->ifa_name);
       iface.running = (entry->ifa_flags & (IFF_UP | IFF_RUNNING)) == (IFF_UP | IFF_RUNNING);
       iface.loopback = entry->ifa_flags & IFF_LOOPBACK;
     }

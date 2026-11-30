@@ -10,6 +10,9 @@
 
 #include "settings/lib/ISettingCallback.h"
 
+#include <string>
+#include <vector>
+
 class CSettings;
 #ifdef HAS_WEB_SERVER
 class CWebServer;
@@ -103,6 +106,11 @@ public:
   bool IsWSDiscoveryRunning();
   bool StopWSDiscovery(bool bWait);
 
+  /*!
+   * \brief Restarts the services that only use the addresses they found when they started.
+   */
+  void OnInterfacesChanged();
+
 private:
   CNetworkServices(const CNetworkServices&);
   CNetworkServices const& operator=(CNetworkServices const&);
@@ -111,6 +119,9 @@ private:
 
   // Construction parameters
   std::shared_ptr<CSettings> m_settings;
+
+  //! The IPv4 addresses of the connected interfaces, which UPnP listens on.
+  std::vector<std::string> m_upnpAddresses;
 
   // Network services
 #ifdef HAS_WEB_SERVER
