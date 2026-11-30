@@ -1,4 +1,6 @@
-set(SOURCES NetworkIOS.mm)
+set(SOURCES ../../../posix/network/KernelNetwork.cpp
+            ../../../posix/network/bsd/KernelNetworkBsd.cpp
+            NetworkIOS.mm)
 
 set(HEADERS NetworkIOS.h
             route.h)
