@@ -47,6 +47,9 @@ void CJNIXBMCConnectivityManagerNetworkCallback::RegisterNatives(JNIEnv* env)
          reinterpret_cast<void*>(&CJNIXBMCConnectivityManagerNetworkCallback::_onAvailable)},
         {"_onLost", "(Landroid/net/Network;)V",
          reinterpret_cast<void*>(&CJNIXBMCConnectivityManagerNetworkCallback::_onLost)},
+        {"_onLinkPropertiesChanged", "(Landroid/net/Network;Landroid/net/LinkProperties;)V",
+         reinterpret_cast<void*>(
+             &CJNIXBMCConnectivityManagerNetworkCallback::_onLinkPropertiesChanged)},
     };
 
     env->RegisterNatives(cClass, methods, sizeof(methods) / sizeof(methods[0]));
@@ -67,4 +70,15 @@ void CJNIXBMCConnectivityManagerNetworkCallback::_onLost(JNIEnv* env, jobject th
   CJNIXBMCConnectivityManagerNetworkCallback* inst = find_instance(thiz);
   if (inst)
     inst->onLost(CJNINetwork(jhobject::fromJNI(network)));
+}
+
+void CJNIXBMCConnectivityManagerNetworkCallback::_onLinkPropertiesChanged(JNIEnv* env,
+                                                                          jobject thiz,
+                                                                          jobject network,
+                                                                          jobject linkProperties)
+{
+  CJNIXBMCConnectivityManagerNetworkCallback* inst = find_instance(thiz);
+  if (inst)
+    inst->onLinkPropertiesChanged(CJNINetwork(jhobject::fromJNI(network)),
+                                  CJNILinkProperties(jhobject::fromJNI(linkProperties)));
 }
