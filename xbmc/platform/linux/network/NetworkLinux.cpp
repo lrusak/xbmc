@@ -26,7 +26,6 @@
 #include <net/if.h>
 #include <net/if_arp.h>
 #include <netinet/ip_icmp.h>
-#include <resolv.h>
 #include <sys/epoll.h>
 #include <sys/ioctl.h>
 #include <sys/socket.h>
@@ -148,16 +147,20 @@ CNetworkLinux::CNetworkLinux()
 
 std::vector<std::string> CNetworkLinux::GetNameServers()
 {
-  std::vector<std::string> result;
+  std::vector<std::string> nameServers = CNetworkPosix::GetNameServers();
 
-  res_init();
-
-  for (int i = 0; i < _res.nscount; i++)
+  // systemd-resolved in stub mode lists only its local stub; it documents this file as the list
+  // of the servers it actually uses.
+  if (!nameServers.empty() &&
+      std::ranges::all_of(nameServers, [](const std::string& server)
+                          { return server == "127.0.0.53" || server == "127.0.0.54"; }))
   {
-    std::string ns = inet_ntoa(_res.nsaddr_list[i].sin_addr);
-    result.push_back(ns);
+    std::vector<std::string> upstream = ReadNameServers("/run/systemd/resolve/resolv.conf");
+    if (!upstream.empty())
+      nameServers = std::move(upstream);
   }
-  return result;
+
+  return nameServers;
 }
 
 bool CNetworkLinux::IcmpPing(unsigned long remote_ip, const std::chrono::milliseconds timeout)
