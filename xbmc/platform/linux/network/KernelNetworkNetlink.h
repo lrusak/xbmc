@@ -23,5 +23,6 @@ protected:
   UTILS::POSIX::CFileHandle OpenWatchSocket() const override;
   std::optional<NETWORK::MacAddress> ReadMacAddress(const sockaddr* address) const override;
   std::vector<std::pair<unsigned int, NETWORK::CIpAddress>> GetDefaultGateways() const override;
+  unsigned int GetRouteInterface(const NETWORK::CIpAddress& destination) const override;
 };
 } // namespace KODI::PLATFORM::LINUX

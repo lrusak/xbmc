@@ -37,14 +37,14 @@ using namespace KODI;
 
 namespace
 {
-// Lower is preferred: VPN, wired, Wi-Fi, then cellular.
+// Lower is preferred: wired, Wi-Fi, then cellular.
 std::size_t InterfacePriority(std::string_view name)
 {
 #if defined(TARGET_DARWIN_IOS)
   // Unsure interface number for lightning to ethernet adapter, need to confirm
-  constexpr std::array<std::string_view, 4> prefixes{"utun", "en1", "en0", "pdp_ip"};
+  constexpr std::array<std::string_view, 3> prefixes{"en1", "en0", "pdp_ip"};
 #else // defined(TARGET_DARWIN_TVOS)
-  constexpr std::array<std::string_view, 4> prefixes{"utun", "en0", "en1", "pdp_ip"};
+  constexpr std::array<std::string_view, 3> prefixes{"en0", "en1", "pdp_ip"};
 #endif
 
   const auto it = std::ranges::find_if(prefixes, [name](std::string_view prefix)
@@ -78,15 +78,6 @@ void CNetworkIOS::queryInterfaceList()
   if (!queried)
     return;
   std::vector<NETWORK::InterfaceInfo> interfaces = std::move(*queried);
-
-  // Skip the link-local only interfaces, such as AWDL.
-  std::erase_if(interfaces,
-                [](const auto& iface)
-                {
-                  return iface.loopback ||
-                         std::ranges::all_of(iface.addresses, [](const auto& entry)
-                                             { return entry.address.IsLinkLocal(); });
-                });
 
   //! @todo Unable to retrieve MAC address of an interface/ARP table from ios11 onwards.
   for (auto& iface : interfaces)

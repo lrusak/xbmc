@@ -110,8 +110,7 @@ TEST(TestNetworkInterfaces, NothingConnected)
   EXPECT_TRUE(interfaces.IsAvailable());
   EXPECT_FALSE(interfaces.IsConnected());
   EXPECT_EQ(interfaces.GetCurrentIPAddress(), "");
-  char mac[6]{};
-  EXPECT_FALSE(interfaces.GetMacAddressRaw(mac));
+  EXPECT_EQ(interfaces.GetMacAddress(), "");
 }
 
 TEST(TestNetworkInterfaces, MatchesSubnetOfAnyConnectedInterface)
@@ -175,6 +174,24 @@ TEST(TestNetworkInterfaces, PrefersGlobalIPv6OverLinkLocalIPv4)
   iface.addresses.push_back({*NETWORK::CIpAddress::Parse("2001:db8::1"), 64});
   interfaces.SetInterfaces({iface});
   EXPECT_EQ(interfaces.GetCurrentIPAddress(), "2001:db8::1");
+}
+
+TEST(TestNetworkInterfaces, PrefersInternetRoute)
+{
+  NETWORK::InterfaceInfo tunnel = MakeInterface(true, "10.8.0.2", "");
+  tunnel.mac.reset();
+
+  // A split tunnel doesn't take over.
+  CNetworkInterfaces interfaces;
+  interfaces.SetInterfaces({tunnel, MakeInterface(true, "192.0.2.1", "192.0.2.254")});
+  EXPECT_EQ(interfaces.GetCurrentIPAddress(), "192.0.2.1");
+
+  // A full tunnel does, even without a gateway.
+  tunnel.internetRoute = true;
+  interfaces.SetInterfaces({MakeInterface(true, "192.0.2.1", "192.0.2.254"), tunnel});
+  EXPECT_EQ(interfaces.GetCurrentIPAddress(), "10.8.0.2");
+  // The tunnel has no MAC address of its own.
+  EXPECT_EQ(interfaces.GetMacAddress(), "02:00:00:00:00:09");
 }
 
 TEST(TestIpAddress, ParseAndFormat)
@@ -271,8 +288,23 @@ public:
   }
   bool PingHost(unsigned long, unsigned int) override { return false; }
   std::vector<std::string> GetNameServers() override { return {}; }
+
+  void SetInterfaces(CNetworkInterfaces::InterfaceList interfaces)
+  {
+    GetInterfaces().SetInterfaces(std::move(interfaces));
+  }
 };
 } // namespace
+
+TEST(TestNetworkBase, AvailableOnlyWhenConnected)
+{
+  CLocalNetwork network;
+  EXPECT_TRUE(network.IsAvailable());
+
+  network.SetInterfaces(MakeInterfaces({{false, "192.0.2.1", "192.0.2.254"}}));
+  EXPECT_FALSE(network.IsAvailable());
+  EXPECT_FALSE(network.IsConnected());
+}
 
 TEST(TestNetworkBase, IsLocalHost)
 {

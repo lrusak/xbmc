@@ -169,19 +169,22 @@ const NETWORK::InterfaceInfo* CNetworkInterfaces::GetFirstConnectedInterface(con
   if (state.defaultInterface)
     return state.defaultInterface.get();
 
+  const NETWORK::InterfaceInfo* withGateway = nullptr;
   const NETWORK::InterfaceInfo* fallbackInterface = nullptr;
   for (const auto& iface : *state.interfaces)
   {
-    if (iface.IsConnected())
-    {
-      if (!iface.gateways.empty())
-        return &iface;
-      else if (fallbackInterface == nullptr)
-        fallbackInterface = &iface;
-    }
+    if (!iface.IsConnected())
+      continue;
+
+    if (iface.internetRoute)
+      return &iface;
+    if (!withGateway && !iface.gateways.empty())
+      withGateway = &iface;
+    if (!fallbackInterface)
+      fallbackInterface = &iface;
   }
 
-  return fallbackInterface;
+  return withGateway ? withGateway : fallbackInterface;
 }
 
 bool CNetworkInterfaces::IsAvailable() const
@@ -203,23 +206,24 @@ std::string CNetworkInterfaces::GetCurrentIPAddress() const
   return address ? address->address.ToString() : std::string{};
 }
 
-std::string CNetworkInterfaces::GetMacAddress() const
+std::optional<NETWORK::MacAddress> CNetworkInterfaces::GetMac(const State& state)
 {
-  const State state = GetState();
-  const NETWORK::InterfaceInfo* iface = GetFirstConnectedInterface(state);
-  return iface && iface->mac ? FormatMacAddress(*iface->mac) : std::string{};
-}
-
-bool CNetworkInterfaces::GetMacAddressRaw(char rawMac[6]) const
-{
-  const State state = GetState();
   const NETWORK::InterfaceInfo* iface = GetFirstConnectedInterface(state);
   if (!iface)
-    return false;
+    return {};
+  if (iface->mac)
+    return iface->mac;
 
-  const NETWORK::MacAddress mac = iface->mac.value_or(NETWORK::MacAddress{});
-  std::ranges::copy(mac, rawMac);
-  return true;
+  // A tunnel has no MAC address, so use that of a connected interface that has one.
+  const auto withMac = std::ranges::find_if(*state.interfaces, [](const auto& candidate)
+                                            { return candidate.IsConnected() && candidate.mac; });
+  return withMac != state.interfaces->end() ? withMac->mac : std::nullopt;
+}
+
+std::string CNetworkInterfaces::GetMacAddress() const
+{
+  const std::optional<NETWORK::MacAddress> mac = GetMac(GetState());
+  return mac ? FormatMacAddress(*mac) : std::string{};
 }
 
 std::string CNetworkInterfaces::GetNetmask() const
@@ -333,12 +337,6 @@ std::string CNetworkBase::GetMacAddress()
   return GetInterfaces().GetMacAddress();
 }
 
-bool CNetworkBase::GetMacAddressRaw(char rawMac[6])
-{
-  UpdateInterfaces();
-  return GetInterfaces().GetMacAddressRaw(rawMac);
-}
-
 std::string CNetworkBase::GetNetmask()
 {
   UpdateInterfaces();
@@ -372,13 +370,19 @@ bool CNetworkBase::HasInterfaceForIP(unsigned long address)
 bool CNetworkBase::IsAvailable(void)
 {
   UpdateInterfaces();
-  return GetInterfaces().IsAvailable();
+  return GetInterfaces().IsConnected();
 }
 
 bool CNetworkBase::IsConnected()
 {
   UpdateInterfaces();
   return GetInterfaces().IsConnected();
+}
+
+std::shared_ptr<const CNetworkInterfaces::InterfaceList> CNetworkBase::GetAllInterfaces()
+{
+  UpdateInterfaces();
+  return GetInterfaces().GetAll();
 }
 
 void CNetworkBase::NetworkMessage(EMESSAGE message, int param)
@@ -632,7 +636,8 @@ void CNetworkBase::WaitForNet()
     return; // wait for network is disabled
 
   // check if we have at least one network interface to wait for
-  if (!IsAvailable())
+  UpdateInterfaces();
+  if (!GetInterfaces().IsAvailable())
     return;
 
   CLog::Log(LOGINFO, "{}: Waiting for a network interface to come up (Timeout: {} s)", __FUNCTION__,

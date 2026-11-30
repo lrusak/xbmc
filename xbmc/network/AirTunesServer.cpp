@@ -41,6 +41,8 @@
 #include "utils/SystemInfo.h"
 #include "utils/log.h"
 
+#include <array>
+#include <charconv>
 #include <cstring>
 #include <map>
 #include <mutex>
@@ -603,19 +605,11 @@ bool CAirTunesServer::StartServer(int port, bool nonlocal, bool usePassword, con
   std::string pw = password;
   StopServer(true);
 
-  if (CServiceBroker::GetNetwork().IsConnected())
-  {
-    m_macAddress = CServiceBroker::GetNetwork().GetMacAddress();
-    StringUtils::Replace(m_macAddress, ":","");
-    while (m_macAddress.size() < 12)
-    {
-      m_macAddress = '0' + m_macAddress;
-    }
-  }
-  else
-  {
+  // Empty when not connected, or when no interface has a MAC address (iOS).
+  m_macAddress = CServiceBroker::GetNetwork().GetMacAddress();
+  StringUtils::Replace(m_macAddress, ":", "");
+  if (m_macAddress.empty())
     m_macAddress = "000102030405";
-  }
 
   if (!usePassword)
   {
@@ -736,7 +730,14 @@ bool CAirTunesServer::Initialize(const std::string &password)
 
   if (m_pRaop)
   {
-    char macAdr[6]{};
+    // The hardware address matches the one in the service name.
+    std::array<char, 6> macAdr{};
+    for (size_t i = 0; i < macAdr.size(); ++i)
+    {
+      unsigned int byte = 0;
+      std::from_chars(m_macAddress.data() + 2 * i, m_macAddress.data() + 2 * i + 2, byte, 16);
+      macAdr[i] = static_cast<char>(byte);
+    }
     unsigned short port = (unsigned short)m_port;
 
     raop_set_log_level(m_pRaop, RAOP_LOG_WARNING);
@@ -747,9 +748,8 @@ bool CAirTunesServer::Initialize(const std::string &password)
 
     raop_set_log_callback(m_pRaop, shairplay_log, NULL);
 
-    CServiceBroker::GetNetwork().GetMacAddressRaw(macAdr);
-
-    ret = raop_start(m_pRaop, &port, macAdr, 6, password.c_str()) >= 0;
+    ret = raop_start(m_pRaop, &port, macAdr.data(), static_cast<int>(macAdr.size()),
+                     password.c_str()) >= 0;
   }
   return ret;
 }
