@@ -31,7 +31,10 @@
 #include "utils/Variant.h"
 #include "utils/log.h"
 
+#include <algorithm>
+#include <string>
 #include <utility>
+#include <vector>
 
 #ifdef TARGET_LINUX
 #include "Util.h"
@@ -533,8 +536,34 @@ bool CNetworkServices::OnSettingUpdate(const std::shared_ptr<CSetting>& setting,
   return false;
 }
 
+#ifdef HAS_UPNP
+namespace
+{
+//! Platinum binds to the addresses it finds at start, and only uses IPv4.
+std::vector<std::string> GetUPnPAddresses()
+{
+  std::vector<std::string> addresses;
+  for (const auto& iface : *CServiceBroker::GetNetwork().GetAllInterfaces())
+  {
+    if (!iface.IsConnected())
+      continue;
+    for (const auto& entry : iface.addresses)
+    {
+      if (entry.address.IsIPv4())
+        addresses.push_back(entry.address.ToString());
+    }
+  }
+  std::ranges::sort(addresses);
+  return addresses;
+}
+} // namespace
+#endif // HAS_UPNP
+
 void CNetworkServices::Start()
 {
+#ifdef HAS_UPNP
+  m_upnpAddresses = GetUPnPAddresses();
+#endif // HAS_UPNP
   StartZeroconf();
   if (m_settings->GetBool(CSettings::SETTING_SERVICES_UPNP))
     StartUPnP();
@@ -991,6 +1020,23 @@ bool CNetworkServices::RefreshEventServer()
 
   CEventServer::GetInstance()->RefreshSettings();
   return true;
+}
+
+void CNetworkServices::OnInterfacesChanged()
+{
+#ifdef HAS_UPNP
+  std::vector<std::string> addresses = GetUPnPAddresses();
+  if (addresses == m_upnpAddresses)
+    return;
+
+  m_upnpAddresses = std::move(addresses);
+  if (!CUPnP::IsInstantiated())
+    return;
+
+  CLog::Log(LOGINFO, "Restarting UPnP for the changed network addresses");
+  StopUPnP(true);
+  StartUPnP();
+#endif // HAS_UPNP
 }
 
 bool CNetworkServices::StartUPnP()

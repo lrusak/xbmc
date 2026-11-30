@@ -11,6 +11,7 @@
 #include "network/IpAddress.h"
 #include "settings/lib/ISettingCallback.h"
 
+#include <functional>
 #include <memory>
 #include <mutex>
 #include <optional>
@@ -26,6 +27,8 @@ namespace KODI::NETWORK
 struct InterfaceInfo
 {
   std::string name;
+  //! The system's index of the interface, or 0 if unknown.
+  unsigned int index{0};
   //! Up and running.
   bool running{false};
   bool loopback{false};
@@ -48,6 +51,8 @@ struct InterfaceInfo
 
   //! The first address of the family, skipping link-local IPv6 addresses.
   std::optional<CIpAddress> GetAddress(CIpAddress::Family family) const;
+
+  bool operator==(const InterfaceInfo& other) const = default;
 };
 } // namespace KODI::NETWORK
 
@@ -74,6 +79,9 @@ public:
 
   //! A snapshot of all interfaces.
   std::shared_ptr<const InterfaceList> GetAll() const;
+
+  //! Called, without the lock held, when SetInterfaces or SetDefaultInterface changes anything.
+  void SetChangeCallback(std::function<void()> callback);
 
   //! The interface that the values below come from, if one is connected.
   std::optional<KODI::NETWORK::InterfaceInfo> GetCurrent() const;
@@ -112,6 +120,7 @@ private:
 
   mutable std::mutex m_mutex;
   State m_state;
+  std::function<void()> m_onChange;
 };
 
 class CSettings;
@@ -123,7 +132,8 @@ public:
   enum EMESSAGE
   {
     SERVICES_UP,
-    SERVICES_DOWN
+    SERVICES_DOWN,
+    INTERFACES_CHANGED
   };
 
   static std::unique_ptr<CNetworkBase> GetNetwork();
@@ -164,7 +174,8 @@ public:
   // All interfaces, connected or not
   std::shared_ptr<const CNetworkInterfaces::InterfaceList> GetAllInterfaces();
 
-  // Return true if the magic packet was send
+  // Send a Wake-on-LAN magic packet, by IPv4 broadcast and to the IPv6 all-nodes address of each
+  // connected interface
   bool WakeOnLan(const char* mac);
 
   // Return true if host replies to ping
