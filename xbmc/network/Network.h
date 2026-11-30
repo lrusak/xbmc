@@ -45,6 +45,9 @@ struct InterfaceInfo
   //! An IPv4 address, else an IPv6 address, else a link-local IPv4 address; never a link-local
   //! IPv6 address.
   const InterfaceAddress* GetPrimaryAddress() const;
+
+  //! The first address of the family, skipping link-local IPv6 addresses.
+  std::optional<CIpAddress> GetAddress(CIpAddress::Family family) const;
 };
 } // namespace KODI::NETWORK
 
@@ -94,7 +97,7 @@ public:
   bool HasIPAddress(std::string_view address) const;
 
   //! \brief Whether a connected interface is on the same subnet as the address.
-  bool HasInterfaceForIP(unsigned long address) const;
+  bool HasInterfaceForIP(const KODI::NETWORK::CIpAddress& address) const;
 
 private:
   struct State
@@ -139,6 +142,8 @@ public:
 
   // Values of the first connected interface, empty if there is none
   std::string GetCurrentIPAddress();
+  // For services that only listen on IPv4
+  std::string GetCurrentIPv4Address();
   std::string GetMacAddress();
   std::string GetNetmask();
   std::string GetDefaultGateway();
@@ -148,6 +153,7 @@ public:
 
   // Return true if there is a interface for the same network as address
   bool HasInterfaceForIP(unsigned long address);
+  bool HasInterfaceForIP(const KODI::NETWORK::CIpAddress& address);
 
   // Return true if there's at least one connected interface
   bool IsAvailable(void);

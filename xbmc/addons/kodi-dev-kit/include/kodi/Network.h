@@ -49,7 +49,11 @@ inline bool ATTR_DLL_LOCAL WakeOnLan(const std::string& mac)
 /// @ingroup cpp_kodi_network
 /// @brief To the current own ip address as a string.
 ///
-/// @return Own system ip.
+/// @return Own system ip: the IPv4 address if there is one, otherwise the global IPv6 address;
+/// a self-assigned IPv4 address (169.254.x.x) only if there is neither.
+///
+/// @note An IPv6 address is returned without brackets; put it in brackets when building a URL,
+/// as in `http://[2001:db8::10]:8080/`.
 ///
 ///
 /// ------------------------------------------------------------------------
@@ -186,6 +190,9 @@ inline bool ATTR_DLL_LOCAL IsLocalHost(const std::string& hostname)
 /// @param[in] hostname Hostname to check
 /// @param[in] offLineCheck Check if in private range, see https://en.wikipedia.org/wiki/Private_network
 /// @return True if host is on a LAN, false otherwise
+///
+/// @note Works for IPv6 hosts too; unique local (fc00::/7) and link-local (fe80::/10)
+/// addresses count as private.
 ///
 inline bool ATTR_DLL_LOCAL IsHostOnLAN(const std::string& hostname, bool offLineCheck = false)
 {

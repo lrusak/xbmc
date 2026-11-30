@@ -348,10 +348,14 @@ namespace XBMCAddon
     /// @brief \python_func{ xbmc.getIPAddress() }
     /// Get the current ip address.
     ///
-    /// @return The current ip address as a string
+    /// @return The current ip address as a string: the IPv4 address if there is one, otherwise
+    /// the global IPv6 address; a self-assigned IPv4 address (169.254.x.x) only if there is
+    /// neither. An IPv6 address comes without brackets; put it in brackets when building a URL.
     ///
     ///
     /// ------------------------------------------------------------------------
+    /// @python_v23 Returns the global IPv6 address on a system without IPv4; previously
+    /// "127.0.0.1" was returned there.
     ///
     /// **Example:**
     /// ~~~~~~~~~~~~~{.py}
