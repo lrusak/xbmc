@@ -9,41 +9,12 @@
 #pragma once
 
 #include "network/Network.h"
-#include "threads/CriticalSection.h"
 
 #include "platform/android/activity/JNIXBMCConnectivityManagerNetworkCallback.h"
 
 #include <androidjni/LinkProperties.h>
 #include <androidjni/Network.h>
 #include <androidjni/NetworkInterface.h>
-
-class CNetworkInterfaceAndroid : public CNetworkInterface
-{
-public:
-  CNetworkInterfaceAndroid(const CJNINetwork& network,
-                           const CJNILinkProperties& lp,
-                           const CJNINetworkInterface& intf);
-  std::vector<std::string> GetNameServers();
-
-  // CNetworkInterface interface
-public:
-  bool IsEnabled() const override;
-  bool IsConnected() const override;
-  std::string GetMacAddress() const override;
-  void GetMacAddressRaw(char rawMac[6]) const override;
-  bool GetHostMacAddress(unsigned long host_ip, std::string& mac) const override;
-  std::string GetCurrentIPAddress() const override;
-  std::string GetCurrentNetmask() const override;
-  std::string GetCurrentDefaultGateway() const override;
-
-  std::string GetHostName();
-
-protected:
-  std::string m_name;
-  CJNINetwork m_network;
-  CJNILinkProperties m_lp;
-  CJNINetworkInterface m_intf;
-};
 
 class CNetworkAndroid : public CNetworkBase, public jni::CJNIXBMCConnectivityManagerNetworkCallback
 {
@@ -55,8 +26,6 @@ public:
   // CNetwork interface
 public:
   bool GetHostName(std::string& hostname) override;
-  std::vector<CNetworkInterface*>& GetInterfaceList() override;
-  CNetworkInterface* GetFirstConnectedInterface() override;
   std::vector<std::string> GetNameServers() override;
 
   // Ping remote host
@@ -65,11 +34,8 @@ public:
 
 protected:
   void RetrieveInterfaces();
-  std::vector<CNetworkInterface*> m_interfaces;
-  std::vector<CNetworkInterface*> m_oldInterfaces;
-  CCriticalSection m_refreshMutex;
-
-  std::unique_ptr<CNetworkInterface> m_defaultInterface;
+  std::optional<KODI::NETWORK::MacAddress> LookupHostMacAddress(
+      const KODI::NETWORK::CIpAddress& host) override;
 
 public:
   void onAvailable(const CJNINetwork network) override;

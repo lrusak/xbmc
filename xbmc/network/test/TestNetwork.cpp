@@ -10,9 +10,10 @@
 #include "network/Network.h"
 #include "network/NetworkUtils.h"
 
-#include <future>
-#include <mutex>
+#include <initializer_list>
+#include <memory>
 #include <string>
+#include <tuple>
 #include <vector>
 
 #include <arpa/inet.h>
@@ -51,78 +52,177 @@ TEST_F(TestNetwork, PingHost)
 
 namespace
 {
-void ExpectInterfaceListLocked(std::mutex& mutex)
+NETWORK::InterfaceInfo MakeInterface(bool connected,
+                                     const std::string& ip,
+                                     const std::string& gateway,
+                                     uint8_t prefixLength = 24)
 {
-  EXPECT_FALSE(std::async(std::launch::async,
-                          [&mutex]
-                          {
-                            std::unique_lock lock(mutex, std::try_to_lock);
-                            return lock.owns_lock();
-                          })
-                   .get());
+  NETWORK::InterfaceInfo iface;
+  iface.name = "if-" + ip;
+  iface.running = connected;
+  iface.mac = NETWORK::MacAddress{0x02, 0, 0, 0, 0, static_cast<uint8_t>(ip.size())};
+  iface.addresses.push_back({*NETWORK::CIpAddress::Parse(ip), prefixLength});
+  if (!gateway.empty())
+    iface.gateways.push_back(*NETWORK::CIpAddress::Parse(gateway));
+  return iface;
 }
 
-class CLockCheckingInterface : public CNetworkInterface
+CNetworkInterfaces::InterfaceList MakeInterfaces(
+    std::initializer_list<std::tuple<bool, std::string, std::string>> specs)
 {
-public:
-  explicit CLockCheckingInterface(std::mutex& mutex) : m_mutex(mutex) {}
-
-  bool IsEnabled() const override { return true; }
-  bool IsConnected() const override
-  {
-    ExpectInterfaceListLocked(m_mutex);
-    return true;
-  }
-  std::string GetMacAddress() const override { return {}; }
-  void GetMacAddressRaw(char[6]) const override {}
-  bool GetHostMacAddress(unsigned long, std::string&) const override { return false; }
-  std::string GetCurrentIPAddress() const override
-  {
-    ExpectInterfaceListLocked(m_mutex);
-    return "192.0.2.1";
-  }
-  std::string GetCurrentNetmask() const override
-  {
-    ExpectInterfaceListLocked(m_mutex);
-    return "255.255.255.0";
-  }
-  std::string GetCurrentDefaultGateway() const override
-  {
-    ExpectInterfaceListLocked(m_mutex);
-    return {};
-  }
-
-private:
-  std::mutex& m_mutex;
-};
-
-class CLockCheckingNetwork : public CNetworkBase
-{
-public:
-  std::unique_lock<std::mutex> LockInterfaceList() override { return std::unique_lock(m_mutex); }
-  std::vector<CNetworkInterface*>& GetInterfaceList() override
-  {
-    ExpectInterfaceListLocked(m_mutex);
-    return m_interfaces;
-  }
-  bool GetHostName(std::string&) override { return false; }
-  bool PingHost(unsigned long, unsigned int) override { return false; }
-  std::vector<std::string> GetNameServers() override { return {}; }
-
-private:
-  std::mutex m_mutex;
-  CLockCheckingInterface m_interface{m_mutex};
-  std::vector<CNetworkInterface*> m_interfaces{&m_interface};
-};
+  CNetworkInterfaces::InterfaceList list;
+  for (const auto& [connected, ip, gateway] : specs)
+    list.push_back(MakeInterface(connected, ip, gateway));
+  return list;
+}
 } // namespace
 
-TEST_F(TestNetwork, InterfaceListRemainsLockedDuringReads)
+TEST(TestNetworkInterfaces, PrefersConnectedInterfaceWithGateway)
 {
-  CLockCheckingNetwork network;
-  EXPECT_TRUE(network.IsAvailable());
-  EXPECT_TRUE(network.IsLocalHost("192.0.2.1"));
-  EXPECT_TRUE(network.HasInterfaceForIP(0xc0000202));
-  EXPECT_NE(network.GetFirstConnectedInterface(), nullptr);
+  CNetworkInterfaces interfaces;
+  interfaces.SetInterfaces(MakeInterfaces({{false, "192.0.2.1", "192.0.2.254"},
+                                           {true, "198.51.100.1", ""},
+                                           {true, "203.0.113.1", "203.0.113.254"}}));
+
+  EXPECT_TRUE(interfaces.IsConnected());
+  EXPECT_EQ(interfaces.GetCurrentIPAddress(), "203.0.113.1");
+  EXPECT_EQ(interfaces.GetDefaultGateway(), "203.0.113.254");
+  EXPECT_EQ(interfaces.GetMacAddress(), "02:00:00:00:00:0B");
+}
+
+TEST(TestNetworkInterfaces, FallsBackToConnectedInterfaceWithoutGateway)
+{
+  CNetworkInterfaces interfaces;
+  interfaces.SetInterfaces(
+      MakeInterfaces({{false, "192.0.2.1", "192.0.2.254"}, {true, "198.51.100.1", ""}}));
+
+  EXPECT_TRUE(interfaces.IsConnected());
+  EXPECT_EQ(interfaces.GetCurrentIPAddress(), "198.51.100.1");
+}
+
+TEST(TestNetworkInterfaces, NothingConnected)
+{
+  CNetworkInterfaces interfaces;
+  EXPECT_FALSE(interfaces.IsAvailable());
+
+  interfaces.SetInterfaces(MakeInterfaces({{false, "192.0.2.1", "192.0.2.254"}}));
+
+  EXPECT_TRUE(interfaces.IsAvailable());
+  EXPECT_FALSE(interfaces.IsConnected());
+  EXPECT_EQ(interfaces.GetCurrentIPAddress(), "");
+  char mac[6]{};
+  EXPECT_FALSE(interfaces.GetMacAddressRaw(mac));
+}
+
+TEST(TestNetworkInterfaces, MatchesSubnetOfAnyConnectedInterface)
+{
+  CNetworkInterfaces interfaces;
+  interfaces.SetInterfaces(MakeInterfaces({{true, "192.0.2.1", "192.0.2.254"},
+                                           {true, "198.51.100.1", ""},
+                                           {false, "203.0.113.1", ""}}));
+
+  EXPECT_TRUE(interfaces.HasInterfaceForIP(ntohl(inet_addr("192.0.2.77"))));
+  EXPECT_TRUE(interfaces.HasInterfaceForIP(ntohl(inet_addr("198.51.100.77"))));
+  EXPECT_FALSE(interfaces.HasInterfaceForIP(ntohl(inet_addr("203.0.113.77"))));
+  EXPECT_TRUE(interfaces.HasIPAddress("203.0.113.1"));
+  EXPECT_FALSE(interfaces.HasIPAddress("203.0.113.2"));
+}
+
+TEST(TestNetworkInterfaces, DefaultInterfaceWins)
+{
+  CNetworkInterfaces interfaces;
+  interfaces.SetInterfaces(MakeInterfaces({{true, "192.0.2.1", "192.0.2.254"}}));
+  interfaces.SetDefaultInterface(MakeInterface(true, "198.51.100.1", ""));
+
+  EXPECT_EQ(interfaces.GetCurrentIPAddress(), "198.51.100.1");
+
+  interfaces.SetDefaultInterface(std::nullopt);
+
+  EXPECT_EQ(interfaces.GetCurrentIPAddress(), "192.0.2.1");
+}
+
+TEST(TestNetworkInterfaces, PrefersIPv4ThenGlobalIPv6)
+{
+  NETWORK::InterfaceInfo iface = MakeInterface(true, "fe80::1", "fe80::ff", 64);
+  CNetworkInterfaces interfaces;
+  interfaces.SetInterfaces({iface});
+  EXPECT_FALSE(interfaces.IsConnected());
+
+  iface.addresses.push_back({*NETWORK::CIpAddress::Parse("2001:db8::1"), 64});
+  interfaces.SetInterfaces({iface});
+  EXPECT_TRUE(interfaces.IsConnected());
+  EXPECT_EQ(interfaces.GetCurrentIPAddress(), "2001:db8::1");
+  EXPECT_EQ(interfaces.GetNetmask(), "");
+  EXPECT_EQ(interfaces.GetDefaultGateway(), "fe80::ff");
+
+  iface.addresses.push_back({*NETWORK::CIpAddress::Parse("192.0.2.1"), 24});
+  iface.gateways.push_back(*NETWORK::CIpAddress::Parse("192.0.2.254"));
+  interfaces.SetInterfaces({iface});
+  EXPECT_EQ(interfaces.GetCurrentIPAddress(), "192.0.2.1");
+  EXPECT_EQ(interfaces.GetNetmask(), "255.255.255.0");
+  EXPECT_EQ(interfaces.GetDefaultGateway(), "192.0.2.254");
+  EXPECT_TRUE(interfaces.HasIPAddress("2001:db8::1"));
+  EXPECT_TRUE(interfaces.HasIPAddress("2001:DB8:0::1"));
+}
+
+TEST(TestNetworkInterfaces, PrefersGlobalIPv6OverLinkLocalIPv4)
+{
+  NETWORK::InterfaceInfo iface = MakeInterface(true, "169.254.1.1", "");
+  CNetworkInterfaces interfaces;
+  interfaces.SetInterfaces({iface});
+  EXPECT_EQ(interfaces.GetCurrentIPAddress(), "169.254.1.1");
+
+  iface.addresses.push_back({*NETWORK::CIpAddress::Parse("2001:db8::1"), 64});
+  interfaces.SetInterfaces({iface});
+  EXPECT_EQ(interfaces.GetCurrentIPAddress(), "2001:db8::1");
+}
+
+TEST(TestIpAddress, ParseAndFormat)
+{
+  EXPECT_EQ(NETWORK::CIpAddress::Parse("192.0.2.1")->ToString(), "192.0.2.1");
+  EXPECT_EQ(NETWORK::CIpAddress::Parse("2001:DB8:0:0::1")->ToString(), "2001:db8::1");
+  EXPECT_FALSE(NETWORK::CIpAddress::Parse("example.com"));
+  EXPECT_FALSE(NETWORK::CIpAddress::Parse(""));
+
+  const auto ipv4 = NETWORK::CIpAddress::FromIPv4(inet_addr("192.0.2.1"));
+  EXPECT_EQ(ipv4.ToString(), "192.0.2.1");
+  EXPECT_EQ(ipv4.ToIPv4(), inet_addr("192.0.2.1"));
+  EXPECT_EQ(ipv4, *NETWORK::CIpAddress::Parse("192.0.2.1"));
+
+  for (const char* text : {"192.0.2.1", "2001:db8::1"})
+  {
+    sockaddr_storage storage;
+    NETWORK::CIpAddress::Parse(text)->ToSockaddr(storage);
+    EXPECT_EQ(NETWORK::CIpAddress::FromSockaddr(reinterpret_cast<const sockaddr*>(&storage)),
+              NETWORK::CIpAddress::Parse(text));
+  }
+}
+
+TEST(TestIpAddress, Classify)
+{
+  EXPECT_TRUE(NETWORK::CIpAddress::Parse("127.0.0.1")->IsLoopback());
+  EXPECT_TRUE(NETWORK::CIpAddress::Parse("::1")->IsLoopback());
+  EXPECT_TRUE(NETWORK::CIpAddress::Parse("169.254.1.1")->IsLinkLocal());
+  EXPECT_TRUE(NETWORK::CIpAddress::Parse("fe80::1")->IsLinkLocal());
+  EXPECT_TRUE(NETWORK::CIpAddress::Parse("febf::1")->IsLinkLocal());
+  EXPECT_FALSE(NETWORK::CIpAddress::Parse("fec0::1")->IsLinkLocal());
+  EXPECT_TRUE(NETWORK::CIpAddress::Parse("0.0.0.0")->IsAny());
+  EXPECT_TRUE(NETWORK::CIpAddress::Parse("::")->IsAny());
+}
+
+TEST(TestIpAddress, InSubnet)
+{
+  const auto network4 = *NETWORK::CIpAddress::Parse("192.0.2.0");
+  EXPECT_TRUE(NETWORK::CIpAddress::Parse("192.0.2.77")->InSubnet(network4, 24));
+  EXPECT_TRUE(NETWORK::CIpAddress::Parse("192.0.3.77")->InSubnet(network4, 23));
+  EXPECT_FALSE(NETWORK::CIpAddress::Parse("192.0.3.77")->InSubnet(network4, 24));
+  EXPECT_TRUE(NETWORK::CIpAddress::Parse("203.0.113.1")->InSubnet(network4, 0));
+  EXPECT_FALSE(NETWORK::CIpAddress::Parse("192.0.2.1")->InSubnet(network4, 33));
+
+  const auto network6 = *NETWORK::CIpAddress::Parse("2001:db8:1::");
+  EXPECT_TRUE(NETWORK::CIpAddress::Parse("2001:db8:1::5")->InSubnet(network6, 64));
+  EXPECT_FALSE(NETWORK::CIpAddress::Parse("2001:db8:2::5")->InSubnet(network6, 64));
+  EXPECT_FALSE(NETWORK::CIpAddress::Parse("192.0.2.1")->InSubnet(network6, 0));
 }
 
 TEST(TestNetworkUtils, GetIpStr)
@@ -156,23 +256,14 @@ TEST(TestNetworkUtils, GetMaskByPrefixLength)
 
 namespace
 {
-class CLocalInterface : public CNetworkInterface
-{
-public:
-  bool IsEnabled() const override { return true; }
-  bool IsConnected() const override { return true; }
-  std::string GetMacAddress() const override { return {}; }
-  void GetMacAddressRaw(char[6]) const override {}
-  bool GetHostMacAddress(unsigned long, std::string&) const override { return false; }
-  std::string GetCurrentIPAddress() const override { return "192.0.2.1"; }
-  std::string GetCurrentNetmask() const override { return "255.255.255.0"; }
-  std::string GetCurrentDefaultGateway() const override { return "192.0.2.254"; }
-};
-
 class CLocalNetwork : public CNetworkBase
 {
 public:
-  std::vector<CNetworkInterface*>& GetInterfaceList() override { return m_interfaces; }
+  CLocalNetwork()
+  {
+    GetInterfaces().SetInterfaces(MakeInterfaces({{true, "192.0.2.1", "192.0.2.254"}}));
+  }
+
   bool GetHostName(std::string& hostname) override
   {
     hostname = "kodi-box";
@@ -180,10 +271,6 @@ public:
   }
   bool PingHost(unsigned long, unsigned int) override { return false; }
   std::vector<std::string> GetNameServers() override { return {}; }
-
-private:
-  CLocalInterface m_interface;
-  std::vector<CNetworkInterface*> m_interfaces{&m_interface};
 };
 } // namespace
 
@@ -194,9 +281,11 @@ TEST(TestNetworkBase, IsLocalHost)
   EXPECT_TRUE(network.IsLocalHost("127.0.0.1"));
   EXPECT_TRUE(network.IsLocalHost("127.1.2.3"));
   EXPECT_TRUE(network.IsLocalHost("::1"));
+  EXPECT_TRUE(network.IsLocalHost("[::1]"));
   EXPECT_TRUE(network.IsLocalHost("LocalHost"));
   EXPECT_TRUE(network.IsLocalHost("Kodi-Box"));
   EXPECT_TRUE(network.IsLocalHost("192.0.2.1"));
   EXPECT_FALSE(network.IsLocalHost("192.0.2.2"));
+  EXPECT_FALSE(network.IsLocalHost("[]"));
   EXPECT_FALSE(network.IsLocalHost("example.com"));
 }
