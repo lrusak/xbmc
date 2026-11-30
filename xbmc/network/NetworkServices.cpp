@@ -669,10 +669,19 @@ bool CNetworkServices::StartServer(enum ESERVERS server, bool start)
   return ret;
 }
 
+namespace
+{
+//! The servers listen on all addresses, so they can start before an interface is connected.
+[[maybe_unused]] bool HasNetworkInterface()
+{
+  return !CServiceBroker::GetNetwork().GetAllInterfaces()->empty();
+}
+} // namespace
+
 bool CNetworkServices::StartWebserver()
 {
 #ifdef HAS_WEB_SERVER
-  if (!CServiceBroker::GetNetwork().IsAvailable())
+  if (!HasNetworkInterface())
     return false;
 
   if (!m_settings->GetBool(CSettings::SETTING_SERVICES_WEBSERVER))
@@ -766,7 +775,7 @@ bool CNetworkServices::StartAirPlayServer()
     return true;
 
 #ifdef HAS_AIRPLAY
-  if (!CServiceBroker::GetNetwork().IsAvailable() || !m_settings->GetBool(CSettings::SETTING_SERVICES_AIRPLAY))
+  if (!HasNetworkInterface() || !m_settings->GetBool(CSettings::SETTING_SERVICES_AIRPLAY))
     return false;
 
   if (IsAirPlayServerRunning())
@@ -781,10 +790,9 @@ bool CNetworkServices::StartAirPlayServer()
 
 #ifdef HAS_ZEROCONF
   std::vector<std::pair<std::string, std::string> > txt;
-  std::string deviceId = CServiceBroker::GetNetwork().GetMacAddress();
-  if (deviceId.empty())
-    deviceId = "FF:FF:FF:FF:FF:F2";
-  txt.emplace_back("deviceid", deviceId);
+  // Empty when not connected, or when no interface has a MAC address (iOS).
+  const std::string deviceId = CServiceBroker::GetNetwork().GetMacAddress();
+  txt.emplace_back("deviceid", deviceId.empty() ? "FF:FF:FF:FF:FF:F2" : deviceId);
   txt.emplace_back("model", "Xbmc,1");
   txt.emplace_back("srcvers", AIRPLAY_SERVER_VERSION_STR);
 
@@ -832,7 +840,7 @@ bool CNetworkServices::StopAirPlayServer(bool bWait)
 bool CNetworkServices::StartAirTunesServer()
 {
 #ifdef HAS_AIRTUNES
-  if (!CServiceBroker::GetNetwork().IsAvailable() || !m_settings->GetBool(CSettings::SETTING_SERVICES_AIRPLAY))
+  if (!HasNetworkInterface() || !m_settings->GetBool(CSettings::SETTING_SERVICES_AIRPLAY))
     return false;
 
   if (IsAirTunesServerRunning())
