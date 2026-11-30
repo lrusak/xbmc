@@ -90,6 +90,11 @@ bool in_ether (const char *bufp, unsigned char *addr)
 CNetworkBase::CNetworkBase() :
   m_services(new CNetworkServices())
 {
+  // Handled on the application thread, so that the threads requerying the interfaces don't wait
+  // for the services.
+  m_interfaces.SetChangeCallback(
+      []
+      { CServiceBroker::GetAppMessenger()->PostMsg(TMSG_NETWORKMESSAGE, INTERFACES_CHANGED, 0); });
   CServiceBroker::GetAppMessenger()->PostMsg(TMSG_NETWORKMESSAGE, SERVICES_UP, 0);
 }
 
@@ -153,8 +158,15 @@ const NETWORK::InterfaceAddress* NETWORK::InterfaceInfo::GetIPv4Address() const
 void CNetworkInterfaces::SetInterfaces(InterfaceList interfaces)
 {
   auto list = std::make_shared<const InterfaceList>(std::move(interfaces));
-  std::unique_lock lock(m_mutex);
-  m_state.interfaces.swap(list);
+  std::function<void()> onChange;
+  {
+    std::unique_lock lock(m_mutex);
+    if (*m_state.interfaces != *list)
+      onChange = m_onChange;
+    m_state.interfaces.swap(list);
+  }
+  if (onChange)
+    onChange();
 }
 
 void CNetworkInterfaces::SetDefaultInterface(std::optional<NETWORK::InterfaceInfo> info)
@@ -163,8 +175,24 @@ void CNetworkInterfaces::SetDefaultInterface(std::optional<NETWORK::InterfaceInf
   if (info)
     defaultInterface = std::make_shared<const NETWORK::InterfaceInfo>(std::move(*info));
 
+  std::function<void()> onChange;
+  {
+    std::unique_lock lock(m_mutex);
+    const bool changed =
+        static_cast<bool>(defaultInterface) != static_cast<bool>(m_state.defaultInterface) ||
+        (defaultInterface && *defaultInterface != *m_state.defaultInterface);
+    if (changed)
+      onChange = m_onChange;
+    m_state.defaultInterface.swap(defaultInterface);
+  }
+  if (onChange)
+    onChange();
+}
+
+void CNetworkInterfaces::SetChangeCallback(std::function<void()> callback)
+{
   std::unique_lock lock(m_mutex);
-  m_state.defaultInterface.swap(defaultInterface);
+  m_onChange = std::move(callback);
 }
 
 std::shared_ptr<const CNetworkInterfaces::InterfaceList> CNetworkInterfaces::GetAll() const
@@ -426,6 +454,12 @@ bool CNetworkBase::HasInterfaceForIP(const NETWORK::CIpAddress& address)
   return GetInterfaces().HasInterfaceForIP(address);
 }
 
+std::shared_ptr<const CNetworkInterfaces::InterfaceList> CNetworkBase::GetAllInterfaces()
+{
+  UpdateInterfaces();
+  return GetInterfaces().GetAll();
+}
+
 bool CNetworkBase::IsAvailable(void)
 {
   UpdateInterfaces();
@@ -438,12 +472,6 @@ bool CNetworkBase::IsConnected()
   return GetInterfaces().IsConnected();
 }
 
-std::shared_ptr<const CNetworkInterfaces::InterfaceList> CNetworkBase::GetAllInterfaces()
-{
-  UpdateInterfaces();
-  return GetInterfaces().GetAll();
-}
-
 void CNetworkBase::NetworkMessage(EMESSAGE message, int param)
 {
   switch( message )
@@ -451,6 +479,10 @@ void CNetworkBase::NetworkMessage(EMESSAGE message, int param)
     case SERVICES_UP:
       CLog::Log(LOGDEBUG, "{} - Starting network services", __FUNCTION__);
       m_services->Start();
+      break;
+
+    case INTERFACES_CHANGED:
+      m_services->OnInterfacesChanged();
       break;
 
     case SERVICES_DOWN:
@@ -507,14 +539,48 @@ bool CNetworkBase::WakeOnLan(const char* mac)
       *ptr++ = ethaddr[i];
 
   // Send the magic packet
-  if (sendto (packet, (char *)buf, 102, 0, (struct sockaddr *)&saddr, sizeof (saddr)) < 0)
-  {
+  bool sent = sendto(packet, (char*)buf, 102, 0, (struct sockaddr*)&saddr, sizeof(saddr)) >= 0;
+  if (!sent)
     CLog::Log(LOGERROR, "{} - Unable to send magic packet ({})", __FUNCTION__, strerror(errno));
-    closesocket(packet);
-    return false;
+  closesocket(packet);
+
+  // ff02::1 reaches every node on the link of the interface the packet leaves by.
+  std::vector<unsigned int> ipv6Interfaces;
+  for (const auto& iface : *GetAllInterfaces())
+  {
+    if (iface.IsConnected() && iface.index != 0 &&
+        std::ranges::any_of(iface.addresses,
+                            [](const auto& entry) { return !entry.address.IsIPv4(); }))
+      ipv6Interfaces.push_back(iface.index);
+  }
+  if (!ipv6Interfaces.empty())
+  {
+    const SOCKET packet6 = socket(AF_INET6, SOCK_DGRAM, IPPROTO_UDP);
+    if (packet6 != INVALID_SOCKET)
+    {
+      sockaddr_in6 saddr6{};
+      saddr6.sin6_family = AF_INET6;
+      saddr6.sin6_port = htons(9);
+      inet_pton(AF_INET6, "ff02::1", &saddr6.sin6_addr);
+      for (const unsigned int index : ipv6Interfaces)
+      {
+        saddr6.sin6_scope_id = index;
+        if (setsockopt(packet6, IPPROTO_IPV6, IPV6_MULTICAST_IF,
+                       reinterpret_cast<const char*>(&index), sizeof(index)) == 0 &&
+            sendto(packet6, (char*)buf, 102, 0, reinterpret_cast<sockaddr*>(&saddr6),
+                   sizeof(saddr6)) >= 0)
+          sent = true;
+        else
+          CLog::Log(LOGDEBUG, "{} - Unable to send magic packet on interface {} ({})", __FUNCTION__,
+                    index, strerror(errno));
+      }
+      closesocket(packet6);
+    }
   }
 
-  closesocket(packet);
+  if (!sent)
+    return false;
+
   CLog::Log(LOGINFO, "{} - Magic packet send to '{}'", __FUNCTION__, mac);
   return true;
 }
