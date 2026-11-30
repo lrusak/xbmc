@@ -10,6 +10,8 @@
 
 #include "utils/log.h"
 
+#include "platform/win32/CharsetConverter.h"
+
 #include <algorithm>
 #include <cstdint>
 
@@ -60,7 +62,8 @@ std::vector<KODI::NETWORK::InterfaceInfo> KODI::PLATFORM::WINDOWS::GetAdapterInt
       continue;
 
     NETWORK::InterfaceInfo& iface = interfaces.emplace_back();
-    iface.name = adapter->AdapterName;
+    // AdapterName is a GUID; the friendly name is what users see, such as "Ethernet 2".
+    iface.name = KODI::PLATFORM::WINDOWS::FromW(adapter->FriendlyName);
     iface.running = adapter->OperStatus == IfOperStatusUp;
     iface.internetRoute =
         (internetIndex4 != 0 && adapter->IfIndex == internetIndex4) ||
