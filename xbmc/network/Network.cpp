@@ -135,6 +135,19 @@ const NETWORK::InterfaceAddress* NETWORK::InterfaceInfo::GetPrimaryAddress() con
   return find(true, true);
 }
 
+std::optional<NETWORK::CIpAddress> NETWORK::InterfaceInfo::GetAddress(
+    CIpAddress::Family family) const
+{
+  const auto entry = std::ranges::find_if(addresses,
+                                          [family](const auto& candidate)
+                                          {
+                                            return candidate.address.GetFamily() == family &&
+                                                   (candidate.address.IsIPv4() ||
+                                                    !candidate.address.IsLinkLocal());
+                                          });
+  return entry != addresses.end() ? std::optional(entry->address) : std::nullopt;
+}
+
 void CNetworkInterfaces::SetInterfaces(InterfaceList interfaces)
 {
   auto list = std::make_shared<const InterfaceList>(std::move(interfaces));
@@ -296,10 +309,8 @@ bool CNetworkInterfaces::HasIPAddress(std::string_view address) const
                              });
 }
 
-bool CNetworkInterfaces::HasInterfaceForIP(unsigned long address) const
+bool CNetworkInterfaces::HasInterfaceForIP(const NETWORK::CIpAddress& ip) const
 {
-  const NETWORK::CIpAddress ip = NETWORK::CIpAddress::FromIPv4(htonl(address));
-
   const State state = GetState();
   return std::ranges::any_of(
       *state.interfaces,
@@ -363,6 +374,14 @@ std::string CNetworkBase::GetCurrentIPAddress()
   return GetInterfaces().GetCurrentIPAddress();
 }
 
+std::string CNetworkBase::GetCurrentIPv4Address()
+{
+  const std::optional<NETWORK::InterfaceInfo> iface = GetCurrentInterface();
+  const std::optional<NETWORK::CIpAddress> address =
+      iface ? iface->GetAddress(NETWORK::CIpAddress::Family::IPV4) : std::nullopt;
+  return address ? address->ToString() : std::string{};
+}
+
 std::string CNetworkBase::GetMacAddress()
 {
   UpdateInterfaces();
@@ -394,6 +413,11 @@ bool CNetworkBase::GetHostMacAddress(unsigned long host, std::string& mac)
 }
 
 bool CNetworkBase::HasInterfaceForIP(unsigned long address)
+{
+  return HasInterfaceForIP(NETWORK::CIpAddress::FromIPv4(htonl(address)));
+}
+
+bool CNetworkBase::HasInterfaceForIP(const NETWORK::CIpAddress& address)
 {
   UpdateInterfaces();
   return GetInterfaces().HasInterfaceForIP(address);

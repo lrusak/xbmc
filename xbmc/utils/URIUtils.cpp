@@ -1225,54 +1225,54 @@ bool URIUtils::IsOnLAN(const std::string& strPath, LanCheckMode lanCheckMode)
   return IsHostOnLAN(host, lanCheckMode);
 }
 
-static bool addr_match(uint32_t addr, const char* target, const char* submask)
+bool URIUtils::IsHostOnLAN(const std::string& hostName, LanCheckMode lanCheckMode)
 {
-  uint32_t addr2 = ntohl(inet_addr(target));
-  uint32_t mask = ntohl(inet_addr(submask));
-  return (addr & mask) == (addr2 & mask);
-}
-
-bool URIUtils::IsHostOnLAN(const std::string& host, LanCheckMode lanCheckMode)
-{
+  // An IPv6 literal may come with brackets and a zone, as in [fe80::1%eth0].
+  std::string_view host = hostName;
+  if (host.size() > 2 && host.front() == '[' && host.back() == ']')
+    host = host.substr(1, host.size() - 2);
+  host = host.substr(0, host.find('%'));
   if (host.empty())
     return false;
 
-  // assume a hostname without dot's
-  // is local (smb netbios hostnames)
-  if(host.find('.') == std::string::npos)
-    return true;
-
-  uint32_t address = ntohl(inet_addr(host.c_str()));
-  if(address == INADDR_NONE)
+  std::optional<KODI::NETWORK::CIpAddress> address = KODI::NETWORK::CIpAddress::Parse(host);
+  if (!address)
   {
+    // assume a hostname without dots
+    // is local (smb netbios hostnames)
+    if (host.find('.') == std::string_view::npos)
+      return true;
+
     std::string ip;
     auto cache = CServiceBroker::GetDNSNameCache();
-    if (cache && cache->Lookup(host, ip))
-      address = ntohl(inet_addr(ip.c_str()));
+    if (cache && cache->Lookup(std::string(host), ip))
+      address = KODI::NETWORK::CIpAddress::Parse(ip);
   }
 
-  if(address != INADDR_NONE)
-  {
-    if (lanCheckMode ==
-        LanCheckMode::
-            ANY_PRIVATE_SUBNET) // check if in private range, ref https://en.wikipedia.org/wiki/Private_network
-    {
-      if (
-        addr_match(address, "192.168.0.0", "255.255.0.0") ||
-        addr_match(address, "10.0.0.0", "255.0.0.0") ||
-        addr_match(address, "172.16.0.0", "255.240.0.0")
-        )
-        return true;
-    }
-    // check if we are on the local subnet
-    if (!CServiceBroker::GetNetwork().IsConnected())
-      return false;
+  if (!address)
+    return false;
 
-    if (CServiceBroker::GetNetwork().HasInterfaceForIP(address))
+  // check if in private range, ref https://en.wikipedia.org/wiki/Private_network
+  if (lanCheckMode == LanCheckMode::ANY_PRIVATE_SUBNET)
+  {
+    static const std::array<std::pair<KODI::NETWORK::CIpAddress, unsigned int>, 5> privateNetworks =
+        {{
+            {*KODI::NETWORK::CIpAddress::Parse("192.168.0.0"), 16},
+            {*KODI::NETWORK::CIpAddress::Parse("10.0.0.0"), 8},
+            {*KODI::NETWORK::CIpAddress::Parse("172.16.0.0"), 12},
+            {*KODI::NETWORK::CIpAddress::Parse("fc00::"), 7}, // unique local
+            {*KODI::NETWORK::CIpAddress::Parse("fe80::"), 10}, // link-local
+        }};
+    if (std::ranges::any_of(privateNetworks, [&address](const auto& network)
+                            { return address->InSubnet(network.first, network.second); }))
       return true;
   }
 
-  return false;
+  // check if we are on the local subnet
+  if (!CServiceBroker::GetNetwork().IsConnected())
+    return false;
+
+  return CServiceBroker::GetNetwork().HasInterfaceForIP(*address);
 }
 
 bool URIUtils::IsLocalOrLAN(const std::string& path)
