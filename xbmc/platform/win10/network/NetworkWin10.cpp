@@ -81,8 +81,25 @@ std::unique_ptr<CNetworkBase> CNetworkBase::GetNetwork()
   return std::make_unique<CNetworkWin10>();
 }
 
+// NetworkStatusChanged can come before an address is added, e.g. the global IPv6 address of an
+// interface that was just connected, and UWP apps can't watch for address changes. Requery at most
+// every 5 s as well.
+void CNetworkWin10::UpdateInterfaces()
+{
+  std::unique_lock lock(m_queryMutex);
+  if (m_refreshTimer.GetElapsedSeconds() >= 5.0f)
+    queryInterfaceListLocked();
+}
+
 void CNetworkWin10::queryInterfaceList()
 {
+  std::unique_lock lock(m_queryMutex);
+  queryInterfaceListLocked();
+}
+
+void CNetworkWin10::queryInterfaceListLocked()
+{
+  m_refreshTimer.StartZero();
   GetInterfaces().SetInterfaces(PLATFORM::WINDOWS::GetAdapterInterfaces());
 }
 
