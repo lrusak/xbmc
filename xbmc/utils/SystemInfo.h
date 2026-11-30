@@ -12,6 +12,9 @@
 #include "jobs/Job.h"
 #include "settings/ISubSettings.h"
 
+#include <atomic>
+#include <chrono>
+#include <mutex>
 #include <string>
 #include <vector>
 
@@ -46,12 +49,6 @@ public:
   std::string videoEncoder;
   std::string cpuFrequency;
   std::string osVersionInfo;
-  std::string macAddress;
-  std::string ipAddress;
-  std::string netMask;
-  std::string gatewayAddress;
-  std::string networkLinkState;
-  std::vector<std::string> dnsServers;
   std::string batteryLevel;
 };
 
@@ -67,14 +64,8 @@ public:
 private:
   static bool SystemUpTime(int iInputMinutes, int &iMinutes, int &iHours, int &iDays);
   static std::string GetSystemUpTime(bool bTotalUptime);
-  static std::string GetMACAddress();
-  static std::string GetIPAddress();
-  static std::string GetNetMask();
-  static std::string GetGatewayAddress();
-  static std::string GetNetworkLinkState();
   static std::string GetVideoEncoder();
   static std::string GetBatteryLevel();
-  static std::vector<std::string> GetDNSServers();
 
   CSysData m_info;
 };
@@ -173,10 +164,31 @@ public:
 protected:
   CJob *GetJob() const override;
   std::string TranslateInfo(int info) const override;
+  std::string BusyInfo(int info) const override;
   void OnJobComplete(unsigned int jobID, bool success, CJob *job) override;
 
 private:
+  struct NetworkInfo
+  {
+    std::string macAddress;
+    std::string ipAddress;
+    std::string netMask;
+    std::string gatewayAddress;
+    std::vector<std::string> dnsServers;
+    std::string linkState;
+  };
+
+  //! Read from the network rather than the job, which waits for the internet check first.
+  //! Returns the last values and refreshes them in the background, at most once a second.
+  NetworkInfo GetNetworkInfo() const;
+  static NetworkInfo ReadNetworkInfo();
+
   CSysData m_info;
+  std::atomic_bool m_loaded{false};
+  mutable std::mutex m_networkMutex;
+  mutable NetworkInfo m_network;
+  mutable std::chrono::steady_clock::time_point m_networkRead;
+  mutable bool m_networkReading{false};
   std::string m_privacyPolicy;
   static WindowsVersion m_WinVer;
   int m_iSystemTimeTotalUp; // Uptime in minutes!
