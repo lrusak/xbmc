@@ -68,6 +68,7 @@ std::optional<NETWORK::InterfaceInfo> MakeInterface(const CJNILinkProperties& lp
 
   NETWORK::InterfaceInfo iface;
   iface.name = intf.getName();
+  iface.index = static_cast<unsigned int>(intf.getIndex());
   // These throw when the interface is going away.
   iface.running = intf.isUp();
   if (ClearException())
