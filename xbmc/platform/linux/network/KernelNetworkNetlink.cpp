@@ -10,6 +10,7 @@
 
 #include <algorithm>
 #include <array>
+#include <cstddef>
 #include <cstring>
 #include <iterator>
 #include <memory>
@@ -70,8 +71,9 @@ CFileHandle CKernelNetworkNetlink::OpenWatchSocket() const
 
   sockaddr_nl address{};
   address.nl_family = AF_NETLINK;
-  address.nl_groups =
-      RTMGRP_LINK | RTMGRP_IPV4_IFADDR | RTMGRP_IPV4_ROUTE | RTMGRP_IPV6_IFADDR | RTMGRP_IPV6_ROUTE;
+  // Routing rules decide which interface reaches the internet under policy routing.
+  address.nl_groups = RTMGRP_LINK | RTMGRP_IPV4_IFADDR | RTMGRP_IPV4_ROUTE | RTMGRP_IPV4_RULE |
+                      RTMGRP_IPV6_IFADDR | RTMGRP_IPV6_ROUTE | (1 << (RTNLGRP_IPV6_RULE - 1));
   if (bind(fd, reinterpret_cast<const sockaddr*>(&address), sizeof(address)) != 0)
     return CFileHandle();
 
@@ -184,4 +186,59 @@ std::vector<std::pair<unsigned int, NETWORK::CIpAddress>> CKernelNetworkNetlink:
       std::ranges::copy(nextHops, std::back_inserter(gateways));
     }
   }
+}
+
+unsigned int CKernelNetworkNetlink::GetRouteInterface(const NETWORK::CIpAddress& destination) const
+{
+  CFileHandle fd(socket(AF_NETLINK, SOCK_RAW | SOCK_CLOEXEC, NETLINK_ROUTE));
+  if (!fd)
+    return 0;
+
+  sockaddr_storage storage;
+  destination.ToSockaddr(storage);
+
+  const bool ipv4 = destination.IsIPv4();
+  const size_t addressSize = ipv4 ? 4 : 16;
+  struct
+  {
+    nlmsghdr header;
+    rtmsg message;
+    std::array<char, RTA_SPACE(16)> attributes;
+  } request{};
+  request.header.nlmsg_len = NLMSG_LENGTH(sizeof(rtmsg) + RTA_SPACE(addressSize));
+  request.header.nlmsg_type = RTM_GETROUTE;
+  request.header.nlmsg_flags = NLM_F_REQUEST;
+  request.message.rtm_family = ipv4 ? AF_INET : AF_INET6;
+  request.message.rtm_dst_len = static_cast<unsigned char>(addressSize * 8);
+  auto* attribute = reinterpret_cast<rtattr*>(request.attributes.data());
+  attribute->rta_type = RTA_DST;
+  attribute->rta_len = RTA_LENGTH(addressSize);
+  const auto* bytes = reinterpret_cast<const uint8_t*>(&storage) +
+                      (ipv4 ? offsetof(sockaddr_in, sin_addr) : offsetof(sockaddr_in6, sin6_addr));
+  std::copy_n(bytes, addressSize, static_cast<uint8_t*>(RTA_DATA(attribute)));
+
+  if (send(fd, &request, request.header.nlmsg_len, 0) < 0)
+    return 0;
+
+  std::array<char, 4096> buffer;
+  ssize_t length = recv(fd, buffer.data(), buffer.size(), 0);
+  for (auto* header = reinterpret_cast<nlmsghdr*>(buffer.data()); NLMSG_OK(header, length);
+       header = NLMSG_NEXT(header, length))
+  {
+    if (header->nlmsg_type != RTM_NEWROUTE)
+      continue;
+
+    const auto* route = static_cast<const rtmsg*>(NLMSG_DATA(header));
+    int payload = RTM_PAYLOAD(header);
+    for (auto* entry = RTM_RTA(route); RTA_OK(entry, payload); entry = RTA_NEXT(entry, payload))
+    {
+      if (entry->rta_type == RTA_OIF)
+      {
+        unsigned int index;
+        std::memcpy(&index, RTA_DATA(entry), sizeof(index));
+        return index;
+      }
+    }
+  }
+  return 0;
 }
