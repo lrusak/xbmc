@@ -20,6 +20,7 @@
 #include "filesystem/HttpClientFactory.h"
 #include "filesystem/IHttpClient.h"
 #include "guilib/guiinfo/GUIInfoLabels.h"
+#include "jobs/JobManager.h"
 #include "network/Network.h"
 #include "platform/Filesystem.h"
 #include "rendering/RenderSystem.h"
@@ -287,14 +288,10 @@ bool CSysInfoJob::DoWork()
   m_info.videoEncoder      = GetVideoEncoder();
   m_info.cpuFrequency =
       StringUtils::Format("{:4.0f} MHz", CServiceBroker::GetCPUInfo()->GetCPUFrequency());
-  m_info.osVersionInfo     = CSysInfo::GetOsPrettyNameWithVersion() + " (kernel: " + CSysInfo::GetKernelName() + " " + CSysInfo::GetKernelVersionFull() + ")";
-  m_info.macAddress        = GetMACAddress();
-  m_info.batteryLevel      = GetBatteryLevel();
-  m_info.ipAddress = GetIPAddress();
-  m_info.netMask = GetNetMask();
-  m_info.dnsServers = GetDNSServers();
-  m_info.gatewayAddress = GetGatewayAddress();
-  m_info.networkLinkState = GetNetworkLinkState();
+  m_info.osVersionInfo = CSysInfo::GetOsPrettyNameWithVersion() +
+                         " (kernel: " + CSysInfo::GetKernelName() + " " +
+                         CSysInfo::GetKernelVersionFull() + ")";
+  m_info.batteryLevel = GetBatteryLevel();
   return true;
 }
 
@@ -310,50 +307,6 @@ CSysData::INTERNET_STATE CSysInfoJob::GetInternetState()
   if (http->IsInternet())
     return CSysData::CONNECTED;
   return CSysData::DISCONNECTED;
-}
-
-std::string CSysInfoJob::GetMACAddress()
-{
-  CNetworkBase& network = CServiceBroker::GetNetwork();
-  std::string mac = network.GetMacAddress();
-  if (mac.empty() && network.IsConnected())
-    mac = CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(10005); // Not available
-  return mac;
-}
-
-std::string CSysInfoJob::GetIPAddress()
-{
-  return CServiceBroker::GetNetwork().GetCurrentIPv4Address();
-}
-
-std::string CSysInfoJob::GetNetMask()
-{
-  return CServiceBroker::GetNetwork().GetNetmask();
-}
-
-std::string CSysInfoJob::GetGatewayAddress()
-{
-  return CServiceBroker::GetNetwork().GetDefaultGateway();
-}
-
-std::string CSysInfoJob::GetNetworkLinkState()
-{
-  std::string linkStatus = CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(151);
-  linkStatus += " ";
-  if (CServiceBroker::GetNetwork().IsConnected())
-  {
-    linkStatus += CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(15207);
-  }
-  else
-  {
-    linkStatus += CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(15208);
-  }
-  return linkStatus;
-}
-
-std::vector<std::string> CSysInfoJob::GetDNSServers()
-{
-  return CServiceBroker::GetNetwork().GetNameServers();
 }
 
 std::string CSysInfoJob::GetVideoEncoder()
@@ -433,23 +386,24 @@ std::string CSysInfo::TranslateInfo(int info) const
   case SYSTEM_VIDEO_ENCODER_INFO:
     return m_info.videoEncoder;
   case NETWORK_MAC_ADDRESS:
-    return m_info.macAddress;
+    return GetNetworkInfo().macAddress;
   case NETWORK_IP_ADDRESS:
-    return m_info.ipAddress;
+    return GetNetworkInfo().ipAddress;
   case NETWORK_SUBNET_MASK:
-    return m_info.netMask;
+    return GetNetworkInfo().netMask;
   case NETWORK_GATEWAY_ADDRESS:
-    return m_info.gatewayAddress;
+    return GetNetworkInfo().gatewayAddress;
   case NETWORK_DNS1_ADDRESS:
-    return !m_info.dnsServers.empty()
-               ? m_info.dnsServers.at(0)
-               : CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(231);
   case NETWORK_DNS2_ADDRESS:
-    return m_info.dnsServers.size() > 1
-               ? m_info.dnsServers.at(1)
+  {
+    const size_t index = info == NETWORK_DNS1_ADDRESS ? 0 : 1;
+    const std::vector<std::string> servers = GetNetworkInfo().dnsServers;
+    return index < servers.size()
+               ? servers[index]
                : CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(231);
+  }
   case NETWORK_LINK_STATE:
-    return m_info.networkLinkState;
+    return GetNetworkInfo().linkState;
   case SYSTEM_OS_VERSION_INFO:
     return m_info.osVersionInfo;
   case SYSTEM_CPUFREQUENCY:
@@ -468,6 +422,69 @@ std::string CSysInfo::TranslateInfo(int info) const
   default:
     return "";
   }
+}
+
+std::string CSysInfo::BusyInfo(int info) const
+{
+  switch (info)
+  {
+    case NETWORK_MAC_ADDRESS:
+    case NETWORK_IP_ADDRESS:
+    case NETWORK_SUBNET_MASK:
+    case NETWORK_GATEWAY_ADDRESS:
+    case NETWORK_DNS1_ADDRESS:
+    case NETWORK_DNS2_ADDRESS:
+    case NETWORK_LINK_STATE:
+      return TranslateInfo(info);
+    default:
+      // Keep showing the last values while they are refreshed.
+      return m_loaded ? TranslateInfo(info) : CInfoLoader::BusyInfo(info);
+  }
+}
+
+CSysInfo::NetworkInfo CSysInfo::GetNetworkInfo() const
+{
+  std::unique_lock lock(m_networkMutex);
+  const auto now = std::chrono::steady_clock::now();
+  if (m_networkRead == std::chrono::steady_clock::time_point{})
+  {
+    // Read the first values right away, so the page doesn't start out empty.
+    m_network = ReadNetworkInfo();
+    m_networkRead = now;
+  }
+  else if (!m_networkReading && now - m_networkRead >= std::chrono::seconds(1))
+  {
+    // Some platforms query the system on every lookup, so keep that off the GUI thread.
+    m_networkReading = true;
+    CServiceBroker::GetJobManager()->Submit(
+        [this]
+        {
+          NetworkInfo info = ReadNetworkInfo();
+          std::unique_lock lock(m_networkMutex);
+          m_network = std::move(info);
+          m_networkRead = std::chrono::steady_clock::now();
+          m_networkReading = false;
+        });
+  }
+  return m_network;
+}
+
+CSysInfo::NetworkInfo CSysInfo::ReadNetworkInfo()
+{
+  NetworkInfo info;
+  CNetworkBase& network = CServiceBroker::GetNetwork();
+  const auto& strings = CServiceBroker::GetResourcesComponent().GetLocalizeStrings();
+  const bool connected = network.IsConnected();
+
+  info.macAddress = network.GetMacAddress();
+  if (info.macAddress.empty() && connected)
+    info.macAddress = strings.Get(10005); // Not available
+  info.ipAddress = network.GetCurrentIPv4Address();
+  info.netMask = network.GetNetmask();
+  info.gatewayAddress = network.GetDefaultGateway();
+  info.dnsServers = network.GetNameServers();
+  info.linkState = strings.Get(151) + " " + strings.Get(connected ? 15207 : 15208);
+  return info;
 }
 
 void CSysInfo::Reset()
@@ -1579,5 +1596,6 @@ CJob *CSysInfo::GetJob() const
 void CSysInfo::OnJobComplete(unsigned int jobID, bool success, CJob *job)
 {
   m_info = static_cast<CSysInfoJob*>(job)->GetData();
+  m_loaded = true;
   CInfoLoader::OnJobComplete(jobID, success, job);
 }
