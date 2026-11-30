@@ -187,6 +187,15 @@ const NETWORK::InterfaceInfo* CNetworkInterfaces::GetFirstConnectedInterface(con
   return withGateway ? withGateway : fallbackInterface;
 }
 
+std::optional<NETWORK::InterfaceInfo> CNetworkInterfaces::GetCurrent() const
+{
+  const State state = GetState();
+  const NETWORK::InterfaceInfo* iface = GetFirstConnectedInterface(state);
+  if (!iface)
+    return {};
+  return *iface;
+}
+
 bool CNetworkInterfaces::IsAvailable() const
 {
   std::unique_lock lock(m_mutex);
@@ -323,6 +332,12 @@ bool CNetworkBase::IsLocalHost(const std::string& name)
 
   UpdateInterfaces();
   return GetInterfaces().HasIPAddress(hostname);
+}
+
+std::optional<NETWORK::InterfaceInfo> CNetworkBase::GetCurrentInterface()
+{
+  UpdateInterfaces();
+  return GetInterfaces().GetCurrent();
 }
 
 std::string CNetworkBase::GetCurrentIPAddress()

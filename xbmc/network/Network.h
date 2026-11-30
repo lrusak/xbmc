@@ -72,6 +72,9 @@ public:
   //! A snapshot of all interfaces.
   std::shared_ptr<const InterfaceList> GetAll() const;
 
+  //! The interface that the values below come from, if one is connected.
+  std::optional<KODI::NETWORK::InterfaceInfo> GetCurrent() const;
+
   //! Whether there are any interfaces, connected or not.
   bool IsAvailable() const;
   bool IsConnected() const;
@@ -130,6 +133,9 @@ public:
 
   // Return our hostname
   virtual bool GetHostName(std::string& hostname);
+
+  // The interface the values below come from, if one is connected
+  std::optional<KODI::NETWORK::InterfaceInfo> GetCurrentInterface();
 
   // Values of the first connected interface, empty if there is none
   std::string GetCurrentIPAddress();
