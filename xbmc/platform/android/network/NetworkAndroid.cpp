@@ -235,7 +235,22 @@ void CNetworkAndroid::onAvailable(const CJNINetwork n)
   CLog::Log(LOGDEBUG, "CNetworkAndroid::onAvailable: The default network is now: {}", n.toString());
 
   CJNIConnectivityManager connman{CJNIContext::getSystemService(CJNIContext::CONNECTIVITY_SERVICE)};
-  if (auto iface = MakeInterface(connman.getLinkProperties(n)))
+  SetDefaultInterface(n, connman.getLinkProperties(n));
+  RetrieveInterfaces();
+}
+
+void CNetworkAndroid::onLinkPropertiesChanged(const CJNINetwork n, const CJNILinkProperties lp)
+{
+  CLog::Log(LOGDEBUG, "CNetworkAndroid::onLinkPropertiesChanged: The default network changed: {}",
+            n.toString());
+
+  SetDefaultInterface(n, lp);
+  RetrieveInterfaces();
+}
+
+void CNetworkAndroid::SetDefaultInterface(const CJNINetwork& n, const CJNILinkProperties& lp)
+{
+  if (auto iface = MakeInterface(lp))
     GetInterfaces().SetDefaultInterface(std::move(iface));
 }
 
@@ -245,4 +260,5 @@ void CNetworkAndroid::onLost(const CJNINetwork n)
             n.toString());
 
   GetInterfaces().SetDefaultInterface(std::nullopt);
+  RetrieveInterfaces();
 }
