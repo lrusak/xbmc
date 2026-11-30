@@ -2269,11 +2269,51 @@ constexpr std::array<InfoMap, 6> system_param = {{
 ///     @return The network DNS 2 address.
 ///     <p>
 ///   }
+///   \table_row3{   <b>`Network.InterfaceName`</b>,
+///                  \anchor Network_InterfaceName
+///                  _string_,
+///     @return The name of the network interface the other values come from.
+///     <p><hr>
+///     @skinning_v23 **[New Infolabel]** \link Network_InterfaceName `Network.InterfaceName`\endlink
+///     <p>
+///   }
+///   \table_row3{   <b>`Network.IPv4Address`</b>,
+///                  \anchor Network_IPv4Address
+///                  _string_,
+///     @return The IPv4 address with its prefix length, e.g. 192.168.1.10/24, or empty.
+///     <p><hr>
+///     @skinning_v23 **[New Infolabel]** \link Network_IPv4Address `Network.IPv4Address`\endlink
+///     <p>
+///   }
+///   \table_row3{   <b>`Network.IPv4Gateway`</b>,
+///                  \anchor Network_IPv4Gateway
+///                  _string_,
+///     @return The IPv4 default gateway, or empty.
+///     <p><hr>
+///     @skinning_v23 **[New Infolabel]** \link Network_IPv4Gateway `Network.IPv4Gateway`\endlink
+///     <p>
+///   }
+///   \table_row3{   <b>`Network.IPv6Address`</b>,
+///                  \anchor Network_IPv6Address
+///                  _string_,
+///     @return The global IPv6 address with its prefix length, e.g. 2001:db8::10/64, or empty.
+///     <p><hr>
+///     @skinning_v23 **[New Infolabel]** \link Network_IPv6Address `Network.IPv6Address`\endlink
+///     <p>
+///   }
+///   \table_row3{   <b>`Network.IPv6Gateway`</b>,
+///                  \anchor Network_IPv6Gateway
+///                  _string_,
+///     @return The IPv6 default gateway, or empty.
+///     <p><hr>
+///     @skinning_v23 **[New Infolabel]** \link Network_IPv6Gateway `Network.IPv6Gateway`\endlink
+///     <p>
+///   }
 /// \table_end
 ///
 /// -----------------------------------------------------------------------------
 // clang-format off
-constexpr std::array<InfoMap, 8> network_labels = {{
+constexpr std::array<InfoMap, 13> network_labels = {{
     {"isdhcp", NETWORK_IS_DHCP},
     {"ipaddress",       NETWORK_IP_ADDRESS}, //labels from here
     {"linkstate",       NETWORK_LINK_STATE},
@@ -2282,6 +2322,11 @@ constexpr std::array<InfoMap, 8> network_labels = {{
     {"gatewayaddress",  NETWORK_GATEWAY_ADDRESS},
     {"dns1address",     NETWORK_DNS1_ADDRESS},
     {"dns2address",     NETWORK_DNS2_ADDRESS},
+    {"interfacename",   NETWORK_INTERFACE_NAME},
+    {"ipv4address",     NETWORK_IPV4_ADDRESS},
+    {"ipv4gateway",     NETWORK_IPV4_GATEWAY},
+    {"ipv6address",     NETWORK_IPV6_ADDRESS},
+    {"ipv6gateway",     NETWORK_IPV6_GATEWAY},
 }};
 // clang-format on
 

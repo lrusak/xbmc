@@ -404,6 +404,16 @@ std::string CSysInfo::TranslateInfo(int info) const
   }
   case NETWORK_LINK_STATE:
     return GetNetworkInfo().linkState;
+  case NETWORK_INTERFACE_NAME:
+    return GetNetworkInfo().interfaceName;
+  case NETWORK_IPV4_ADDRESS:
+    return GetNetworkInfo().ipv4Address;
+  case NETWORK_IPV4_GATEWAY:
+    return GetNetworkInfo().ipv4Gateway;
+  case NETWORK_IPV6_ADDRESS:
+    return GetNetworkInfo().ipv6Address;
+  case NETWORK_IPV6_GATEWAY:
+    return GetNetworkInfo().ipv6Gateway;
   case SYSTEM_OS_VERSION_INFO:
     return m_info.osVersionInfo;
   case SYSTEM_CPUFREQUENCY:
@@ -413,7 +423,8 @@ std::string CSysInfo::TranslateInfo(int info) const
   case SYSTEM_TOTALUPTIME:
     return m_info.systemTotalUptime;
   case SYSTEM_INTERNET_STATE:
-    if (m_info.internetState == CSysData::CONNECTED)
+    // Without a connected interface there is no need to wait for the next check.
+    if (m_info.internetState == CSysData::CONNECTED && GetNetworkInfo().connected)
       return CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(13296);
     else
       return CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(13297);
@@ -435,6 +446,11 @@ std::string CSysInfo::BusyInfo(int info) const
     case NETWORK_DNS1_ADDRESS:
     case NETWORK_DNS2_ADDRESS:
     case NETWORK_LINK_STATE:
+    case NETWORK_INTERFACE_NAME:
+    case NETWORK_IPV4_ADDRESS:
+    case NETWORK_IPV4_GATEWAY:
+    case NETWORK_IPV6_ADDRESS:
+    case NETWORK_IPV6_GATEWAY:
       return TranslateInfo(info);
     default:
       // Keep showing the last values while they are refreshed.
@@ -484,6 +500,24 @@ CSysInfo::NetworkInfo CSysInfo::ReadNetworkInfo()
   info.gatewayAddress = network.GetDefaultGateway();
   info.dnsServers = network.GetNameServers();
   info.linkState = strings.Get(151) + " " + strings.Get(connected ? 15207 : 15208);
+  info.connected = connected;
+
+  if (const auto iface = network.GetCurrentInterface())
+  {
+    info.interfaceName = iface->name;
+    for (const auto& [address, prefixLength] : iface->addresses)
+    {
+      std::string& text = address.IsIPv4() ? info.ipv4Address : info.ipv6Address;
+      if (text.empty() && (address.IsIPv4() || !address.IsLinkLocal()))
+        text = address.ToString() + "/" + std::to_string(prefixLength);
+    }
+    for (const auto& gateway : iface->gateways)
+    {
+      std::string& text = gateway.IsIPv4() ? info.ipv4Gateway : info.ipv6Gateway;
+      if (text.empty())
+        text = gateway.ToString();
+    }
+  }
   return info;
 }
 

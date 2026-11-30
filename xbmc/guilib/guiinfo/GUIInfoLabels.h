@@ -167,6 +167,12 @@ constexpr uint32_t SYSTEM_INTERNET_STATE             = 159;
 constexpr uint32_t SYSTEM_HAS_INPUT_HIDDEN           = 160;
 constexpr uint32_t SYSTEM_HAS_PVR_ADDON              = 161;
 
+constexpr uint32_t NETWORK_INTERFACE_NAME            = 162;
+constexpr uint32_t NETWORK_IPV4_ADDRESS              = 163;
+constexpr uint32_t NETWORK_IPV4_GATEWAY              = 164;
+constexpr uint32_t NETWORK_IPV6_ADDRESS              = 165;
+constexpr uint32_t NETWORK_IPV6_GATEWAY              = 166;
+
 constexpr uint32_t SYSTEM_ALARM_LESS_OR_EQUAL        = 180;
 constexpr uint32_t SYSTEM_PROFILECOUNT               = 181;
 constexpr uint32_t SYSTEM_ISFULLSCREEN               = 182;

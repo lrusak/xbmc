@@ -23,6 +23,7 @@ public:
 private:
   int  m_section;
   void ResetLabels();
+  void SetIPv6Labels();
   void SetControlLabel(int id, const char *format, int label, int info);
   void LoadPrivacyPolicy();
   std::vector<std::string> m_diskUsage;
