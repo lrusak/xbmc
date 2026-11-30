@@ -30,6 +30,8 @@ struct InterfaceInfo
   //! Up and running.
   bool running{false};
   bool loopback{false};
+  //! The system routes traffic to the internet through this interface.
+  bool internetRoute{false};
   std::optional<MacAddress> mac;
   //! Addresses of both families and all scopes.
   std::vector<InterfaceAddress> addresses;
@@ -74,16 +76,17 @@ public:
   //! A snapshot of all interfaces.
   std::shared_ptr<const InterfaceList> GetAll() const;
 
+  //! Whether there are any interfaces, connected or not.
   bool IsAvailable() const;
   bool IsConnected() const;
 
   //! The values of the default interface if set, else of the first connected interface,
-  //! preferring one with a default gateway.
+  //! preferring the one the system routes internet traffic through, then one with a default
+  //! gateway.
   //!@{
   std::string GetCurrentIPAddress() const;
   std::string GetCurrentIPv4Address() const;
   std::string GetMacAddress() const;
-  bool GetMacAddressRaw(char rawMac[6]) const;
   std::string GetNetmask() const;
   std::string GetDefaultGateway() const;
   std::vector<std::string> GetNameServers() const;
@@ -104,6 +107,7 @@ private:
 
   State GetState() const;
   static const KODI::NETWORK::InterfaceInfo* GetFirstConnectedInterface(const State& state);
+  static std::optional<KODI::NETWORK::MacAddress> GetMac(const State& state);
 
   mutable std::mutex m_mutex;
   State m_state;
@@ -136,7 +140,6 @@ public:
   // The IPv4 address only, for callers that can't handle an IPv6 one
   std::string GetCurrentIPv4Address();
   std::string GetMacAddress();
-  bool GetMacAddressRaw(char rawMac[6]);
   std::string GetNetmask();
   std::string GetDefaultGateway();
 
@@ -146,11 +149,14 @@ public:
   // Return true if there is a interface for the same network as address
   bool HasInterfaceForIP(unsigned long address);
 
-  // Return true if there's at least one defined network interface
+  // Return true if there's at least one connected interface
   bool IsAvailable(void);
 
   // Return true if there's at least one interface which is connected
   bool IsConnected(void);
+
+  // All interfaces, connected or not
+  std::shared_ptr<const CNetworkInterfaces::InterfaceList> GetAllInterfaces();
 
   // Return true if the magic packet was send
   bool WakeOnLan(const char* mac);

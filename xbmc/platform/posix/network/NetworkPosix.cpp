@@ -30,14 +30,8 @@ CNetworkPosix::~CNetworkPosix()
 
 void CNetworkPosix::QueryInterfaces()
 {
-  std::optional<std::vector<NETWORK::InterfaceInfo>> interfaces = m_kernel->QueryInterfaces();
-  if (!interfaces)
-    return;
-
-  // Loopback and tunnels, which have no MAC address, are left out.
-  std::erase_if(*interfaces, [](const auto& iface) { return !iface.mac; });
-
-  GetInterfaces().SetInterfaces(std::move(*interfaces));
+  if (auto interfaces = m_kernel->QueryInterfaces())
+    GetInterfaces().SetInterfaces(std::move(*interfaces));
 }
 
 std::optional<NETWORK::MacAddress> CNetworkPosix::LookupHostMacAddress(
