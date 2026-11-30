@@ -96,7 +96,6 @@ void CNetworkWasm::UpdateInterfaces()
   const TizenNetworkInfo info = m_info;
 
   NETWORK::InterfaceInfo iface;
-  iface.name = "wasm";
 
   if (info.available)
   {
@@ -109,6 +108,20 @@ void CNetworkWasm::UpdateInterfaces()
     }
 
     iface.running = info.connectionType != TizenNetworkInfo::ConnectionType::DISCONNECTED;
+    switch (info.connectionType)
+    {
+      case TizenNetworkInfo::ConnectionType::WIFI:
+        iface.name = "Wi-Fi";
+        break;
+      case TizenNetworkInfo::ConnectionType::ETHERNET:
+        iface.name = "Ethernet";
+        break;
+      case TizenNetworkInfo::ConnectionType::CELLULAR:
+        iface.name = "Cellular";
+        break;
+      default:
+        break;
+    }
     const auto address = NETWORK::CIpAddress::Parse(info.ipAddress);
     const auto netmask = NETWORK::CIpAddress::Parse(info.netmask);
     if (address)
