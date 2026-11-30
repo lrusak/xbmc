@@ -100,29 +100,8 @@ void CNetworkWin10::queryInterfaceListLocked()
 
 std::vector<std::string> CNetworkWin10::GetNameServers(void)
 {
-  std::vector<std::string> result;
-
-  ULONG ulOutBufLen;
-  if (GetNetworkParams(nullptr, &ulOutBufLen) != ERROR_BUFFER_OVERFLOW)
-    return result;
-
-  std::vector<uint8_t> buffer(ulOutBufLen);
-  PFIXED_INFO pInfo = reinterpret_cast<PFIXED_INFO>(buffer.data());
-
-  if (GetNetworkParams(pInfo, &ulOutBufLen) == ERROR_SUCCESS)
-  {
-    PIP_ADDR_STRING addr = &pInfo->DnsServerList;
-    while (addr)
-    {
-      std::string strIp = addr->IpAddress.String;
-      if (!strIp.empty())
-        result.push_back(strIp);
-
-      addr = addr->Next;
-    }
-  }
-
-  return result;
+  UpdateInterfaces();
+  return GetInterfaces().GetNameServers();
 }
 
 bool CNetworkWin10::IcmpPing(unsigned long host, const std::chrono::milliseconds timeout)

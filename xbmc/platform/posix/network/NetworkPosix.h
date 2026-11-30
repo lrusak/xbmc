@@ -13,11 +13,15 @@
 #include "platform/posix/network/KernelNetwork.h"
 
 #include <memory>
+#include <string>
+#include <vector>
 
 class CNetworkPosix : public CNetworkBase
 {
 public:
   ~CNetworkPosix() override;
+
+  std::vector<std::string> GetNameServers() override;
 
 protected:
   //! Queries the interfaces, then requeries them whenever the kernel reports a change, or on
@@ -27,6 +31,9 @@ protected:
   void UpdateInterfaces() override;
   std::optional<KODI::NETWORK::MacAddress> LookupHostMacAddress(
       const KODI::NETWORK::CIpAddress& host) override;
+
+  //! The name servers of a resolv.conf file.
+  static std::vector<std::string> ReadNameServers(const char* path);
 
 private:
   void QueryInterfaces();

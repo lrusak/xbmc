@@ -24,7 +24,6 @@
 #include <net/route.h>
 #include <netinet/if_ether.h>
 #include <netinet/in.h>
-#include <resolv.h>
 #include <sys/sockio.h>
 #include <sys/wait.h>
 
@@ -36,21 +35,6 @@ std::unique_ptr<CNetworkBase> CNetworkBase::GetNetwork()
 CNetworkFreebsd::CNetworkFreebsd()
   : CNetworkPosix(std::make_unique<KODI::PLATFORM::POSIX::CKernelNetworkBsd>())
 {
-}
-
-std::vector<std::string> CNetworkFreebsd::GetNameServers()
-{
-  std::vector<std::string> result;
-
-  res_init();
-
-  for (int i = 0; i < _res.nscount; i++)
-  {
-    std::string ns = inet_ntoa(_res.nsaddr_list[i].sin_addr);
-    result.push_back(ns);
-  }
-
-  return result;
 }
 
 bool CNetworkFreebsd::IcmpPing(unsigned long remote_ip, const std::chrono::milliseconds timeout)
