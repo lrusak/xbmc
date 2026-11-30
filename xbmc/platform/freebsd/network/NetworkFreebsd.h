@@ -19,5 +19,4 @@ public:
   CNetworkFreebsd();
 
   bool PingHost(unsigned long host, unsigned int timeout_ms = 2000) override;
-  std::vector<std::string> GetNameServers() override;
 };

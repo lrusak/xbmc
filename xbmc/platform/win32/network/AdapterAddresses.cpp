@@ -23,8 +23,8 @@
 
 std::vector<KODI::NETWORK::InterfaceInfo> KODI::PLATFORM::WINDOWS::GetAdapterInterfaces()
 {
-  const ULONG flags = GAA_FLAG_SKIP_ANYCAST | GAA_FLAG_SKIP_MULTICAST | GAA_FLAG_SKIP_DNS_SERVER |
-                      GAA_FLAG_INCLUDE_PREFIX | GAA_FLAG_INCLUDE_GATEWAYS;
+  const ULONG flags = GAA_FLAG_SKIP_ANYCAST | GAA_FLAG_SKIP_MULTICAST | GAA_FLAG_INCLUDE_PREFIX |
+                      GAA_FLAG_INCLUDE_GATEWAYS;
   ULONG size = 0;
   std::vector<uint8_t> buffer;
   ULONG result = ERROR_BUFFER_OVERFLOW;
@@ -86,6 +86,12 @@ std::vector<KODI::NETWORK::InterfaceInfo> KODI::PLATFORM::WINDOWS::GetAdapterInt
     {
       if (const auto address = NETWORK::CIpAddress::FromSockaddr(gateway->Address.lpSockaddr))
         iface.gateways.push_back(*address);
+    }
+
+    for (auto* server = adapter->FirstDnsServerAddress; server; server = server->Next)
+    {
+      if (const auto address = NETWORK::CIpAddress::FromSockaddr(server->Address.lpSockaddr))
+        iface.nameServers.push_back(address->ToString());
     }
   }
 

@@ -98,33 +98,8 @@ void CNetworkWin32::queryInterfaceList()
 
 std::vector<std::string> CNetworkWin32::GetNameServers(void)
 {
-  std::vector<std::string> result;
-
-  const ULONG flags = GAA_FLAG_SKIP_UNICAST | GAA_FLAG_SKIP_ANYCAST | GAA_FLAG_SKIP_MULTICAST | GAA_FLAG_SKIP_FRIENDLY_NAME;
-  ULONG ulOutBufLen;
-
-  if (GetAdaptersAddresses(AF_UNSPEC, flags, nullptr, nullptr, &ulOutBufLen) != ERROR_BUFFER_OVERFLOW)
-    return result;
-
-  std::vector<uint8_t> buffer(ulOutBufLen);
-  auto adapterAddresses = reinterpret_cast<PIP_ADAPTER_ADDRESSES>(buffer.data());
-
-  if (GetAdaptersAddresses(AF_UNSPEC, flags, nullptr, adapterAddresses, &ulOutBufLen) == NO_ERROR)
-  {
-    for (PIP_ADAPTER_ADDRESSES adapter = adapterAddresses; adapter; adapter = adapter->Next)
-    {
-      if (adapter->IfType == IF_TYPE_SOFTWARE_LOOPBACK || adapter->OperStatus != IF_OPER_STATUS::IfOperStatusUp)
-        continue;
-      for (PIP_ADAPTER_DNS_SERVER_ADDRESS dnsAddress = adapter->FirstDnsServerAddress; dnsAddress; dnsAddress = dnsAddress->Next)
-      {
-        std::string strIp = NETWORK::GetIpStr(dnsAddress->Address.lpSockaddr);
-        if (!strIp.empty())
-          result.push_back(strIp);
-      }
-    }
-  }
-
-  return result;
+  UpdateInterfaces();
+  return GetInterfaces().GetNameServers();
 }
 
 bool CNetworkWin32::PingHost(unsigned long host, unsigned int timeout_ms /* = 2000 */)

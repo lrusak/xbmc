@@ -176,6 +176,21 @@ TEST(TestNetworkInterfaces, PrefersGlobalIPv6OverLinkLocalIPv4)
   EXPECT_EQ(interfaces.GetCurrentIPAddress(), "2001:db8::1");
 }
 
+TEST(TestNetworkInterfaces, NameServersOfOtherInterfacesForTunnel)
+{
+  NETWORK::InterfaceInfo tunnel = MakeInterface(true, "10.8.0.2", "");
+  tunnel.internetRoute = true;
+  NETWORK::InterfaceInfo ethernet = MakeInterface(true, "192.0.2.1", "192.0.2.254");
+  ethernet.nameServers = {"192.0.2.53"};
+  CNetworkInterfaces interfaces;
+  interfaces.SetInterfaces({tunnel, ethernet});
+  EXPECT_EQ(interfaces.GetNameServers(), std::vector<std::string>{"192.0.2.53"});
+
+  tunnel.nameServers = {"10.8.0.1"};
+  interfaces.SetInterfaces({tunnel, ethernet});
+  EXPECT_EQ(interfaces.GetNameServers(), std::vector<std::string>{"10.8.0.1"});
+}
+
 TEST(TestNetworkInterfaces, PrefersInternetRoute)
 {
   NETWORK::InterfaceInfo tunnel = MakeInterface(true, "10.8.0.2", "");

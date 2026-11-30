@@ -261,7 +261,24 @@ std::vector<std::string> CNetworkInterfaces::GetNameServers() const
 {
   const State state = GetState();
   const NETWORK::InterfaceInfo* iface = GetFirstConnectedInterface(state);
-  return iface ? iface->nameServers : std::vector<std::string>{};
+  if (!iface)
+    return {};
+  if (!iface->nameServers.empty())
+    return iface->nameServers;
+
+  // A tunnel often has none of its own, so use those of the other connected interfaces.
+  std::vector<std::string> servers;
+  for (const auto& other : *state.interfaces)
+  {
+    if (!other.IsConnected())
+      continue;
+    for (const auto& server : other.nameServers)
+    {
+      if (std::ranges::find(servers, server) == servers.end())
+        servers.push_back(server);
+    }
+  }
+  return servers;
 }
 
 bool CNetworkInterfaces::HasIPAddress(std::string_view address) const
