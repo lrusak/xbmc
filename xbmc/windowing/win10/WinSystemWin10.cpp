@@ -662,13 +662,15 @@ void CWinSystemWin10::ShowOSMouse(bool show)
   if (!m_coreWindow)
     return;
 
-  DispatchedHandler handler([this, show]()
-  {
-    CoreCursor cursor = nullptr;
-    if (show)
-      cursor = CoreCursor(CoreCursorType::Arrow, 1);
-    m_coreWindow.PointerCursor(cursor);
-  });
+  // may run after this object is gone, so it holds the window itself
+  DispatchedHandler handler(
+      [window = m_coreWindow, show]()
+      {
+        CoreCursor cursor = nullptr;
+        if (show)
+          cursor = CoreCursor(CoreCursorType::Arrow, 1);
+        window.PointerCursor(cursor);
+      });
 
   const CoreDispatcher dispatcher =
       winrt::Windows::ApplicationModel::Core::CoreApplication::MainView().Dispatcher();
