@@ -181,8 +181,8 @@ macro(buildFFMPEG)
       list(APPEND FFMPEG_OPTIONS -DUSE_LTO=ON)
     endif()
 
-    set(LINKER_FLAGS ${CMAKE_EXE_LINKER_FLAGS})
-    list(APPEND LINKER_FLAGS ${SYSTEM_LDFLAGS})
+    list(JOIN SYSTEM_LDFLAGS " " LINKER_FLAGS)
+    string(STRIP "${CMAKE_EXE_LINKER_FLAGS} ${LINKER_FLAGS}" LINKER_FLAGS)
 
     # Some list shenanigans not being passed through without stringify/listify
     # externalproject_add allows declaring list separator to generate a list for the target
