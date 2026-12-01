@@ -765,7 +765,9 @@ std::string CWinSystemWin10::GetClipboardText()
 {
   std::wstring unicode_text;
 
-  auto contentView = Clipboard::GetContent();
+  // the clipboard only works on the view's thread, but the text is waited for here so that thread
+  // stays free to complete it
+  auto contentView = RunOnViewThread([] { return Clipboard::GetContent(); });
   if (contentView.Contains(StandardDataFormats::Text()))
   {
     auto text = Wait(contentView.GetTextAsync());
