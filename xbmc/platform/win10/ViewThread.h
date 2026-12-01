@@ -10,9 +10,11 @@
 
 #include "platform/win10/AsyncHelpers.h"
 
+#include <exception>
 #include <optional>
 #include <type_traits>
 #include <utility>
+#include <variant>
 
 #include <winrt/Windows.ApplicationModel.Core.h>
 #include <winrt/Windows.UI.Core.h>
@@ -23,7 +25,7 @@ namespace KODI::PLATFORM::WINDOWS10
  * \brief Runs work on the thread of the app's view and waits for it to finish.
  *
  * The CoreWindow and the objects that *::GetForCurrentView() returns only work on that thread,
- * while Kodi runs on threads of its own. Exceptions must not leave the work.
+ * while Kodi runs on threads of its own. Exceptions from the work are rethrown to the caller.
  */
 template<typename Work>
 auto RunOnViewThread(Work&& work) -> std::invoke_result_t<Work&>
@@ -36,15 +38,27 @@ auto RunOnViewThread(Work&& work) -> std::invoke_result_t<Work&>
   if (dispatcher.HasThreadAccess())
     return work();
 
-  if constexpr (std::is_void_v<Result>)
-  {
-    Wait(dispatcher.RunAsync(CoreDispatcherPriority::High, [&work] { work(); }));
-  }
-  else
-  {
-    std::optional<Result> result;
-    Wait(dispatcher.RunAsync(CoreDispatcherPriority::High, [&] { result.emplace(work()); }));
+  // the dispatcher fails fast on an exception, so it is handed back to the caller instead
+  std::optional<std::conditional_t<std::is_void_v<Result>, std::monostate, Result>> result;
+  std::exception_ptr error;
+  Wait(dispatcher.RunAsync(CoreDispatcherPriority::High,
+                           [&]
+                           {
+                             try
+                             {
+                               if constexpr (std::is_void_v<Result>)
+                                 work();
+                               else
+                                 result.emplace(work());
+                             }
+                             catch (...)
+                             {
+                               error = std::current_exception();
+                             }
+                           }));
+  if (error)
+    std::rethrow_exception(error);
+  if constexpr (!std::is_void_v<Result>)
     return std::move(*result);
-  }
 }
 } // namespace KODI::PLATFORM::WINDOWS10
