@@ -111,12 +111,30 @@ void App::Run()
 
           stopped = true;
           // wake the view's thread up so it sees that Kodi stopped
-          dispatcher.RunAsync(CoreDispatcherPriority::Normal, [] {});
+          try
+          {
+            dispatcher.RunAsync(CoreDispatcherPriority::Normal, [] {});
+          }
+          catch (const winrt::hresult_error&)
+          {
+            // the view's thread stopped dispatching already
+          }
           winrt::uninit_apartment();
         });
 
     while (!stopped)
-      dispatcher.ProcessEvents(CoreProcessEventsOption::ProcessOneAndAllPending);
+    {
+      try
+      {
+        dispatcher.ProcessEvents(CoreProcessEventsOption::ProcessOneAndAllPending);
+      }
+      catch (const winrt::hresult_error&)
+      {
+        // the window is gone, so Kodi finishes without the view's thread
+        KODI::PLATFORM::WINDOWS10::g_viewThreadStopped = true;
+        break;
+      }
+    }
 
     kodi.join();
   }

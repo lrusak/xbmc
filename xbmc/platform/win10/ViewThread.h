@@ -10,6 +10,7 @@
 
 #include "platform/win10/AsyncHelpers.h"
 
+#include <atomic>
 #include <exception>
 #include <optional>
 #include <type_traits>
@@ -21,6 +22,9 @@
 
 namespace KODI::PLATFORM::WINDOWS10
 {
+//! Set once the view's thread stops dispatching, for example after its window closed
+inline std::atomic<bool> g_viewThreadStopped{false};
+
 /*!
  * \brief Runs work on the thread of the app's view and waits for it to finish.
  *
@@ -37,6 +41,9 @@ auto RunOnViewThread(Work&& work) -> std::invoke_result_t<Work&>
       winrt::Windows::ApplicationModel::Core::CoreApplication::MainView().Dispatcher();
   if (dispatcher.HasThreadAccess())
     return work();
+  // fail instead of waiting for work that would never run
+  if (g_viewThreadStopped)
+    throw winrt::hresult_error(RPC_E_DISCONNECTED);
 
   // the dispatcher fails fast on an exception, so it is handed back to the caller instead
   std::optional<std::conditional_t<std::is_void_v<Result>, std::monostate, Result>> result;

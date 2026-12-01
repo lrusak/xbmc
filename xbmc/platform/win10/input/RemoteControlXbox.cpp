@@ -48,22 +48,29 @@ bool CRemoteControlXbox::IsRemoteDevice(const std::wstring &deviceId) const
 void CRemoteControlXbox::Disconnect()
 {
   m_bInitialized = false;
-  KODI::PLATFORM::WINDOWS10::RunOnViewThread(
-      [this]
-      {
-        auto coreWindow = CoreWindow::GetForCurrentThread();
-        if (!coreWindow) // window is destroyed already
-          return;
-
-        // unregister our key handler
-        coreWindow.Dispatcher().AcceleratorKeyActivated(m_token);
-
-        auto smtc = SystemMediaTransportControls::GetForCurrentView();
-        if (smtc)
+  try
+  {
+    KODI::PLATFORM::WINDOWS10::RunOnViewThread(
+        [this]
         {
-          smtc.ButtonPressed(m_mediatoken);
-        }
-      });
+          auto coreWindow = CoreWindow::GetForCurrentThread();
+          if (!coreWindow) // window is destroyed already
+            return;
+
+          // unregister our key handler
+          coreWindow.Dispatcher().AcceleratorKeyActivated(m_token);
+
+          auto smtc = SystemMediaTransportControls::GetForCurrentView();
+          if (smtc)
+          {
+            smtc.ButtonPressed(m_mediatoken);
+          }
+        });
+  }
+  catch (const winrt::hresult_error&)
+  {
+    // the view's thread stopped, so nothing dispatches the handlers any more
+  }
 }
 
 void CRemoteControlXbox::Initialize()

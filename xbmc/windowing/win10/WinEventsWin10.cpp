@@ -61,8 +61,18 @@ static winrt::Point GetScreenPoint(winrt::Point point)
 CWinEventsWin10::CWinEventsWin10() = default;
 CWinEventsWin10::~CWinEventsWin10()
 {
-  if (m_windowHandlers)
+  if (!m_windowHandlers)
+    return;
+
+  try
+  {
     RunOnViewThread([this] { m_windowHandlers.reset(); });
+  }
+  catch (const winrt::hresult_error&)
+  {
+    // the view's thread stopped, so nothing dispatches the handlers any more
+    m_windowHandlers.reset();
+  }
 }
 
 void CWinEventsWin10::InitOSKeymap(void)
