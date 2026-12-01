@@ -122,6 +122,8 @@ bool CWinSystemWin10::CreateNewWindow(const std::string& name, bool fullScreen, 
   RunOnViewThread([this] { m_coreWindow.Activate(); });
 
   AdjustWindow();
+  // apply the window's size before the splash is rendered
+  dynamic_cast<CWinEventsWin10&>(*m_winEvents).ProcessPendingWindowEvents();
 
   return true;
 }
@@ -491,12 +493,16 @@ bool CWinSystemWin10::ChangeResolution(const RESOLUTION_INFO& res, bool forceCha
     // changing display mode doesn't fire CoreWindow::SizeChanged event
     if (changed && m_bWindowCreated)
     {
+      auto& winEvents = dynamic_cast<CWinEventsWin10&>(*m_winEvents);
+      // apply the events the mode change caused, such as a new DPI, before resizing
+      winEvents.ProcessPendingWindowEvents();
+
       const float dpi =
           RunOnViewThread([] { return DisplayInformation::GetForCurrentView().LogicalDpi(); });
       float dipsW = DX::ConvertPixelsToDips(m_nWidth, dpi);
       float dipsH = DX::ConvertPixelsToDips(m_nHeight, dpi);
 
-      dynamic_cast<CWinEventsWin10&>(*m_winEvents).OnResize(dipsW, dipsH);
+      winEvents.OnResize(dipsW, dipsH);
     }
     return changed;
   }

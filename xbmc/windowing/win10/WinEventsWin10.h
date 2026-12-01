@@ -80,6 +80,8 @@ private:
   friend class CWinSystemWin10;
 
   void OnResize(float width, float height);
+  //! Lets the view's thread dispatch the window's pending events and runs the work they hand over
+  void ProcessPendingWindowEvents();
   void UpdateWindowSize();
   void Kodi_KeyEvent(unsigned int vkey, uint32_t scancode, unsigned keycode, bool isDown);
   void HandleWindowSizeChanged();

@@ -120,6 +120,19 @@ bool CWinEventsWin10::MessagePump()
   return ret;
 }
 
+void CWinEventsWin10::ProcessPendingWindowEvents()
+{
+  const CoreDispatcher dispatcher = CoreApplication::MainView().Dispatcher();
+  if (dispatcher.HasThreadAccess())
+    dispatcher.ProcessEvents(CoreProcessEventsOption::ProcessAllIfPresent);
+  else // work of low priority runs after the events that are already pending
+    Wait(dispatcher.RunAsync(CoreDispatcherPriority::Low, [] {}));
+
+  std::function<void()> work;
+  while (m_pumpWork.try_pop(work))
+    work();
+}
+
 size_t CWinEventsWin10::GetQueueSize()
 {
   return m_events.unsafe_size();
