@@ -15,6 +15,8 @@
 #include "settings/SettingsComponent.h"
 #include "utils/log.h"
 
+#include "platform/win10/ViewThread.h"
+
 #define XBOX_REMOTE_DEVICE_ID L"GIP:0000F50000000001"
 #define XBOX_REMOTE_DEVICE_NAME "Xbox One Game Controller"
 
@@ -46,18 +48,22 @@ bool CRemoteControlXbox::IsRemoteDevice(const std::wstring &deviceId) const
 void CRemoteControlXbox::Disconnect()
 {
   m_bInitialized = false;
-  auto coreWindow = CoreWindow::GetForCurrentThread();
-  if (!coreWindow) // window is destroyed already
-    return;
+  KODI::PLATFORM::WINDOWS10::RunOnViewThread(
+      [this]
+      {
+        auto coreWindow = CoreWindow::GetForCurrentThread();
+        if (!coreWindow) // window is destroyed already
+          return;
 
-  // unregister our key handler
-  coreWindow.Dispatcher().AcceleratorKeyActivated(m_token);
+        // unregister our key handler
+        coreWindow.Dispatcher().AcceleratorKeyActivated(m_token);
 
-  auto smtc = SystemMediaTransportControls::GetForCurrentView();
-  if (smtc)
-  {
-    smtc.ButtonPressed(m_mediatoken);
-  }
+        auto smtc = SystemMediaTransportControls::GetForCurrentView();
+        if (smtc)
+        {
+          smtc.ButtonPressed(m_mediatoken);
+        }
+      });
 }
 
 void CRemoteControlXbox::Initialize()

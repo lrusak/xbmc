@@ -22,6 +22,9 @@
 
 #include "platform/win32/CharsetConverter.h"
 
+#include <atomic>
+#include <thread>
+
 #include <ppltasks.h>
 #include <winrt/Windows.Storage.AccessCache.h>
 
@@ -92,10 +95,30 @@ void App::Run()
     if (CSysInfo::GetWindowsDeviceFamily() == CSysInfo::Xbox)
       params->SetStandAlone(true);
 
-    // Create and run the app
-    CAppEnvironment::SetUp(params);
-    XBMC_Run(true);
-    CAppEnvironment::TearDown();
+    // Kodi runs on a thread of its own and this, the view's thread, only dispatches the window's
+    // events, so that they are never held up by Kodi. Kodi reaches the window through
+    // RunOnViewThread().
+    const CoreDispatcher dispatcher = CoreWindow::GetForCurrentThread().Dispatcher();
+    std::atomic<bool> stopped{false};
+    std::thread kodi(
+        [&params, &stopped, dispatcher]
+        {
+          winrt::init_apartment(winrt::apartment_type::multi_threaded);
+
+          CAppEnvironment::SetUp(params);
+          XBMC_Run(true);
+          CAppEnvironment::TearDown();
+
+          stopped = true;
+          // wake the view's thread up so it sees that Kodi stopped
+          dispatcher.RunAsync(CoreDispatcherPriority::Normal, [] {});
+          winrt::uninit_apartment();
+        });
+
+    while (!stopped)
+      dispatcher.ProcessEvents(CoreProcessEventsOption::ProcessOneAndAllPending);
+
+    kodi.join();
   }
 
   WSACleanup();

@@ -29,7 +29,10 @@
 #include "utils/log.h"
 #include "windowing/windows/WinKeyMap.h"
 
+#include "platform/win10/ViewThread.h"
 #include "platform/win10/input/RemoteControlXbox.h"
+
+#include <functional>
 
 #include <winrt/Windows.Devices.Input.h>
 
@@ -47,6 +50,7 @@ using namespace winrt::Windows::UI::Input;
 using namespace winrt::Windows::UI::ViewManagement;
 
 using namespace PERIPHERALS;
+using KODI::PLATFORM::WINDOWS10::RunOnViewThread;
 
 static winrt::Point GetScreenPoint(winrt::Point point)
 {
@@ -55,7 +59,11 @@ static winrt::Point GetScreenPoint(winrt::Point point)
 }
 
 CWinEventsWin10::CWinEventsWin10() = default;
-CWinEventsWin10::~CWinEventsWin10() = default;
+CWinEventsWin10::~CWinEventsWin10()
+{
+  if (m_windowHandlers)
+    RunOnViewThread([this] { m_windowHandlers.reset(); });
+}
 
 void CWinEventsWin10::InitOSKeymap(void)
 {
@@ -88,8 +96,14 @@ bool CWinEventsWin10::MessagePump()
   bool ret = false;
   std::shared_ptr<CAppInboundProtocol> appPort = CServiceBroker::GetAppPort();
 
-  // processes all pending events and exits immediately
-  CoreWindow::GetForCurrentThread().Dispatcher().ProcessEvents(CoreProcessEventsOption::ProcessAllIfPresent);
+  // processes all pending events and exits immediately, unless the view's thread dispatches them
+  const CoreDispatcher dispatcher = CoreApplication::MainView().Dispatcher();
+  if (dispatcher.HasThreadAccess())
+    dispatcher.ProcessEvents(CoreProcessEventsOption::ProcessAllIfPresent);
+
+  std::function<void()> work;
+  while (m_pumpWork.try_pop(work))
+    work();
 
   TriggerGamepadScan();
 
@@ -205,11 +219,17 @@ void CWinEventsWin10::UpdateWindowSize()
              CServiceBroker::GetSettingsComponent()->GetAdvancedSettings()->m_fullScreen ? "true"
                                                                                          : "false");
 
-  auto appView = ApplicationView::GetForCurrentView();
-  appView.SetDesiredBoundsMode(ApplicationViewBoundsMode::UseCoreWindow);
+  const bool isFullScreenMode = RunOnViewThread(
+      []
+      {
+        auto appView = ApplicationView::GetForCurrentView();
+        appView.SetDesiredBoundsMode(ApplicationViewBoundsMode::UseCoreWindow);
+        return appView.IsFullScreenMode();
+      });
 
   // seems app has lost FS mode it may occurs if an user use core window's button
-  if (CServiceBroker::GetSettingsComponent()->GetAdvancedSettings()->m_fullScreen && !appView.IsFullScreenMode())
+  if (CServiceBroker::GetSettingsComponent()->GetAdvancedSettings()->m_fullScreen &&
+      !isFullScreenMode)
     CServiceBroker::GetSettingsComponent()->GetAdvancedSettings()->m_fullScreen = false;
 
   XBMC_Event newEvent = {};
@@ -253,26 +273,37 @@ void CWinEventsWin10::OnResize(float width, float height)
 // Window event handlers.
 void CWinEventsWin10::OnWindowSizeChanged(const CoreWindow&, const WindowSizeChangedEventArgs& args)
 {
-  OnResize(args.Size().Width, args.Size().Height);
+  const auto size = args.Size();
+  m_pumpWork.push([this, size] { OnResize(size.Width, size.Height); });
 }
 
 void CWinEventsWin10::OnWindowResizeStarted(const CoreWindow& sender, const winrt::IInspectable&)
 {
   CLog::LogF(LOGDEBUG, "window resize started.");
-  m_logicalPosX = sender.Bounds().X;
-  m_logicalPosY = sender.Bounds().Y;
-  m_sizeChanging = true;
+  const auto bounds = sender.Bounds();
+  m_pumpWork.push(
+      [this, bounds]
+      {
+        m_logicalPosX = bounds.X;
+        m_logicalPosY = bounds.Y;
+        m_sizeChanging = true;
+      });
 }
 
 void CWinEventsWin10::OnWindowResizeCompleted(const CoreWindow& sender, const winrt::IInspectable&)
 {
   CLog::LogF(LOGDEBUG, "window resize completed.");
-  m_sizeChanging = false;
+  const auto bounds = sender.Bounds();
+  m_pumpWork.push(
+      [this, bounds]
+      {
+        m_sizeChanging = false;
 
-  if (m_logicalPosX != sender.Bounds().X || m_logicalPosY != sender.Bounds().Y)
-    m_bMoved = true;
+        if (m_logicalPosX != bounds.X || m_logicalPosY != bounds.Y)
+          m_bMoved = true;
 
-  HandleWindowSizeChanged();
+        HandleWindowSizeChanged();
+      });
 }
 
 void CWinEventsWin10::HandleWindowSizeChanged()
@@ -294,37 +325,46 @@ void CWinEventsWin10::HandleWindowSizeChanged()
 
 void CWinEventsWin10::OnVisibilityChanged(const CoreWindow& sender, const VisibilityChangedEventArgs& args)
 {
-  bool active = g_application.GetRenderGUI();
-  std::shared_ptr<CAppInboundProtocol> appPort = CServiceBroker::GetAppPort();
-  if (appPort)
-    appPort->SetRenderGUI(args.Visible());
+  m_pumpWork.push(
+      [visible = args.Visible()]
+      {
+        bool active = g_application.GetRenderGUI();
+        std::shared_ptr<CAppInboundProtocol> appPort = CServiceBroker::GetAppPort();
+        if (appPort)
+          appPort->SetRenderGUI(visible);
 
-  if (g_application.GetRenderGUI() != active)
-    DX::Windowing()->NotifyAppActiveChange(g_application.GetRenderGUI());
-  CLog::LogF(LOGDEBUG, "window is {}", g_application.GetRenderGUI() ? "shown" : "hidden");
+        if (g_application.GetRenderGUI() != active)
+          DX::Windowing()->NotifyAppActiveChange(g_application.GetRenderGUI());
+        CLog::LogF(LOGDEBUG, "window is {}", g_application.GetRenderGUI() ? "shown" : "hidden");
+      });
 }
 
 void CWinEventsWin10::OnWindowActivationChanged(const CoreWindow& sender, const WindowActivatedEventArgs& args)
 {
-  bool active = g_application.GetRenderGUI();
-  if (args.WindowActivationState() == CoreWindowActivationState::Deactivated)
-  {
-    std::shared_ptr<CAppInboundProtocol> appPort = CServiceBroker::GetAppPort();
-    if (appPort)
-      appPort->SetRenderGUI(DX::Windowing()->WindowedMode());
-  }
-  else if (args.WindowActivationState() == CoreWindowActivationState::PointerActivated
-    || args.WindowActivationState() == CoreWindowActivationState::CodeActivated)
-  {
-    std::shared_ptr<CAppInboundProtocol> appPort = CServiceBroker::GetAppPort();
-    if (appPort)
-      appPort->SetRenderGUI(true);
-  }
-  if (g_application.GetRenderGUI() != active)
-    DX::Windowing()->NotifyAppActiveChange(g_application.GetRenderGUI());
+  m_pumpWork.push(
+      [state = args.WindowActivationState()]
+      {
+        bool active = g_application.GetRenderGUI();
+        if (state == CoreWindowActivationState::Deactivated)
+        {
+          std::shared_ptr<CAppInboundProtocol> appPort = CServiceBroker::GetAppPort();
+          if (appPort)
+            appPort->SetRenderGUI(DX::Windowing()->WindowedMode());
+        }
+        else if (state == CoreWindowActivationState::PointerActivated ||
+                 state == CoreWindowActivationState::CodeActivated)
+        {
+          std::shared_ptr<CAppInboundProtocol> appPort = CServiceBroker::GetAppPort();
+          if (appPort)
+            appPort->SetRenderGUI(true);
+        }
+        if (g_application.GetRenderGUI() != active)
+          DX::Windowing()->NotifyAppActiveChange(g_application.GetRenderGUI());
 
-  if (CServiceBroker::IsLoggingUp())
-    CLog::LogF(LOGDEBUG, "window is {}", g_application.GetRenderGUI() ? "active" : "inactive");
+        if (CServiceBroker::IsLoggingUp())
+          CLog::LogF(LOGDEBUG, "window is {}",
+                     g_application.GetRenderGUI() ? "active" : "inactive");
+      });
 }
 
 void CWinEventsWin10::OnWindowClosed(const CoreWindow& sender, const CoreWindowEventArgs& args)
@@ -593,9 +633,13 @@ void CWinEventsWin10::OnDpiChanged(const DisplayInformation& sender, const winrt
   // you should always retrieve it using the GetDpi method.
   // See DeviceResources.cpp for more details.
   //critical_section::scoped_lock lock(m_deviceResources->GetCriticalSection());
-  RECT resizeRect = { 0,0,0,0 };
-  DX::Windowing()->DPIChanged(sender.LogicalDpi(), resizeRect);
-  CGenericTouchInputHandler::GetInstance().SetScreenDPI(DX::DisplayMetrics::Dpi100);
+  m_pumpWork.push(
+      [dpi = sender.LogicalDpi()]
+      {
+        RECT resizeRect = {0, 0, 0, 0};
+        DX::Windowing()->DPIChanged(dpi, resizeRect);
+        CGenericTouchInputHandler::GetInstance().SetScreenDPI(DX::DisplayMetrics::Dpi100);
+      });
 }
 
 void CWinEventsWin10::OnOrientationChanged(const DisplayInformation&, const winrt::IInspectable&)
@@ -610,7 +654,7 @@ void CWinEventsWin10::OnOrientationChanged(const DisplayInformation&, const winr
 void CWinEventsWin10::OnDisplayContentsInvalidated(const DisplayInformation&, const winrt::IInspectable&)
 {
   CLog::LogF(LOGDEBUG, "on event");
-  DX::DeviceResources::Get()->ValidateDevice();
+  m_pumpWork.push([] { DX::DeviceResources::Get()->ValidateDevice(); });
 }
 
 void CWinEventsWin10::OnBackRequested(const winrt::IInspectable&, const BackRequestedEventArgs& args)

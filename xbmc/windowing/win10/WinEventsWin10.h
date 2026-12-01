@@ -13,6 +13,7 @@
 #include "windowing/WinEvents.h"
 
 #include <atomic>
+#include <functional>
 #include <memory>
 #include <optional>
 
@@ -86,6 +87,9 @@ private:
   void TriggerGamepadScan();
 
   Concurrency::concurrent_queue<XBMC_Event> m_events;
+  //! Work for the thread that pumps Kodi's events, which owns the window system and the device,
+  //! handed over by the window's event handlers that run on the view's thread.
+  Concurrency::concurrent_queue<std::function<void()>> m_pumpWork;
   winrt::Windows::Media::SystemMediaTransportControls m_smtc{ nullptr };
   bool m_bResized{ false };
   bool m_bMoved{ false };
@@ -100,7 +104,8 @@ private:
   winrt::Windows::Gaming::Input::Gamepad::GamepadAdded_revoker m_gamepadAddedRevoker;
   winrt::Windows::Gaming::Input::Gamepad::GamepadRemoved_revoker m_gamepadRemovedRevoker;
 
-  //! The handlers that call into this object, revoked before it goes away.
+  //! The handlers that call into this object. The view's thread dispatches them, so
+  //! they are revoked there before this object goes away.
   struct WindowHandlers
   {
     winrt::Windows::UI::Core::CoreWindow::SizeChanged_revoker sizeChanged;
