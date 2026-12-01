@@ -100,6 +100,9 @@ private:
   float m_logicalPosY{ 0 };
   std::unique_ptr<CRemoteControlXbox> m_remote;
   std::shared_ptr<std::atomic<bool>> m_gamepadScanRequested;
+  //! Whether a joystick peripheral is registered, for the key handler on the view's thread, which
+  //! must not use the peripherals itself
+  std::atomic<bool> m_hasJoystickPeripheral{false};
   XbmcThreads::EndTime<> m_gamepadInputScanTimeout;
   winrt::Windows::Gaming::Input::Gamepad::GamepadAdded_revoker m_gamepadAddedRevoker;
   winrt::Windows::Gaming::Input::Gamepad::GamepadRemoved_revoker m_gamepadRemovedRevoker;

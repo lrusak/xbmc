@@ -106,6 +106,7 @@ bool CWinEventsWin10::MessagePump()
     work();
 
   TriggerGamepadScan();
+  m_hasJoystickPeripheral = HasJoystickPeripheral();
 
   XBMC_Event pumpEvent;
   while (m_events.try_pop(pumpEvent))
@@ -552,14 +553,13 @@ void CWinEventsWin10::OnAcceleratorKeyActivated(const CoreDispatcher& sender,
        args.EventType() == CoreAcceleratorKeyEventType::SystemKeyDown ||
        args.EventType() == CoreAcceleratorKeyEventType::KeyUp ||
        args.EventType() == CoreAcceleratorKeyEventType::SystemKeyUp) &&
-      CRemoteControlXbox::IsMappedGamepadVirtualKey(args.VirtualKey()) && !HasJoystickPeripheral())
+      CRemoteControlXbox::IsMappedGamepadVirtualKey(args.VirtualKey()) && !m_hasJoystickPeripheral)
   {
     if ((!args.KeyStatus().WasKeyDown || args.KeyStatus().IsKeyReleased) &&
         m_gamepadInputScanTimeout.IsTimePast())
     {
       m_gamepadInputScanTimeout.Set(std::chrono::seconds(5));
       m_gamepadScanRequested->store(true);
-      TriggerGamepadScan();
     }
     m_remote->HandleAcceleratorKey(sender, args);
     return;
