@@ -10,6 +10,7 @@
 #include "messaging/IMessageTarget.h"
 #include "messaging/ThreadMessage.h"
 
+#include <chrono>
 #include <cstdint>
 #include <thread>
 #include <vector>
@@ -79,4 +80,34 @@ TEST_F(TestApplicationMessenger, SendingFromTheHandlingThreadDoesNotWait)
   EXPECT_TRUE(m_app.messages == std::vector<uint32_t>{TMSG_QUIT});
 
   other.join();
+}
+
+TEST_F(TestApplicationMessenger, WaitingWakesForAMessageForTheProcessThread)
+{
+  using namespace std::chrono_literals;
+
+  const auto start = std::chrono::steady_clock::now();
+  std::thread poster(
+      [this]()
+      {
+        std::this_thread::sleep_for(50ms);
+        m_messenger.PostMsg(TMSG_QUIT);
+      });
+  m_messenger.WaitForMessages(10s);
+  poster.join();
+  EXPECT_LT(std::chrono::steady_clock::now() - start, 5s);
+
+  m_messenger.ProcessMessages();
+  EXPECT_TRUE(m_app.messages == std::vector<uint32_t>{TMSG_QUIT});
+}
+
+TEST_F(TestApplicationMessenger, WaitingIgnoresMessagesForTheGUIThread)
+{
+  using namespace std::chrono_literals;
+
+  m_messenger.PostMsg(TMSG_GUI_PREVIOUS_WINDOW);
+
+  const auto start = std::chrono::steady_clock::now();
+  m_messenger.WaitForMessages(100ms);
+  EXPECT_GE(std::chrono::steady_clock::now() - start, 90ms);
 }
