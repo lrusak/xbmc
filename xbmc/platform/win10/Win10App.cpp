@@ -20,6 +20,7 @@
 #include "utils/log.h"
 #include "windowing/win10/WinEventsWin10.h"
 
+#include "platform/win10/ViewThread.h"
 #include "platform/win32/CharsetConverter.h"
 
 #include <atomic>
