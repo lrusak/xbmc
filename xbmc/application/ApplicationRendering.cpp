@@ -107,17 +107,6 @@ void ServiceCaptureTaps(CApplicationPlayer& player)
 
   captureService->Complete(request, result);
 }
-
-bool UseGUIThread()
-{
-#if defined(TARGET_WINDOWS_STORE)
-  //! @todo The window and the view's display information belong to the view thread, so these
-  //! calls have to be handed to it first.
-  return false;
-#else
-  return true;
-#endif
-}
 } // namespace
 
 CApplicationRendering::CApplicationRendering(CApplication& app) : m_app(app)
@@ -128,9 +117,6 @@ CApplicationRendering::~CApplicationRendering() = default;
 
 bool CApplicationRendering::CreateGUI()
 {
-  if (!UseGUIThread())
-    return DoCreateGUI();
-
   m_thread = std::make_unique<CThread>(static_cast<IRunnable*>(this), "GUI");
   m_thread->Create();
   m_created.Wait();
