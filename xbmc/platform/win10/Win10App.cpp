@@ -128,9 +128,12 @@ void App::Run()
       {
         dispatcher.ProcessEvents(CoreProcessEventsOption::ProcessOneAndAllPending);
       }
-      catch (const winrt::hresult_error&)
+      catch (const winrt::hresult_error& error)
       {
         // the window is gone, so Kodi finishes without the view's thread
+        CLog::Log(LOGERROR, "App::Run: the view's thread stopped dispatching: {:#010x} {}",
+                  static_cast<uint32_t>(error.code()),
+                  KODI::PLATFORM::WINDOWS::FromW(error.message().c_str()));
         KODI::PLATFORM::WINDOWS10::g_viewThreadStopped = true;
         break;
       }
