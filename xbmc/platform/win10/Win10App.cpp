@@ -22,6 +22,9 @@
 
 #include "platform/win32/CharsetConverter.h"
 
+#include <atomic>
+#include <chrono>
+
 #include <ppltasks.h>
 #include <winrt/Windows.Storage.AccessCache.h>
 
@@ -37,6 +40,28 @@ using namespace winrt::Windows::Storage::AccessCache;
 using namespace winrt::Windows::UI::Core;
 using namespace winrt::Windows::UI::ViewManagement;
 
+namespace
+{
+// Kodi's logging only exists between CAppEnvironment::SetUp() and TearDown()
+std::atomic<bool> s_canLog{false};
+
+void LogMemory(const char* when)
+{
+  if (!s_canLog)
+    return;
+
+  using winrt::Windows::System::MemoryManager;
+  const auto report = MemoryManager::GetAppMemoryReport();
+  CLog::Log(LOGINFO,
+            "UWP memory ({}): usage {} MB, limit {} MB, level {}, private commit {} MB "
+            "(peak {} MB), total commit {} MB",
+            when, MemoryManager::AppMemoryUsage() >> 20, MemoryManager::AppMemoryUsageLimit() >> 20,
+            static_cast<int>(MemoryManager::AppMemoryUsageLevel()),
+            report.PrivateCommitUsage() >> 20, report.PeakPrivateCommitUsage() >> 20,
+            report.TotalCommitUsage() >> 20);
+}
+} // namespace
+
 App::App() = default;
 
 // The first method called when the IFrameworkView is being created.
@@ -48,6 +73,20 @@ void App::Initialize(const CoreApplicationView& applicationView)
 
   CoreApplication::Suspending({ this, &App::OnSuspending });
   CoreApplication::Resuming({ this, &App::OnResuming });
+  CoreApplication::EnteredBackground([](const auto&, const auto&)
+                                     { LogMemory("entered background"); });
+  CoreApplication::LeavingBackground([](const auto&, const auto&)
+                                     { LogMemory("leaving background"); });
+  winrt::Windows::System::MemoryManager::AppMemoryUsageLimitChanging(
+      [](const auto&, const winrt::Windows::System::AppMemoryUsageLimitChangingEventArgs& args)
+      {
+        if (s_canLog)
+          CLog::Log(LOGINFO, "UWP memory: limit changing from {} MB to {} MB",
+                    args.OldLimit() >> 20, args.NewLimit() >> 20);
+        LogMemory("limit changing");
+      });
+  winrt::Windows::System::MemoryManager::AppMemoryUsageIncreased(
+      [](const auto&, const auto&) { LogMemory("usage level increased"); });
   // TODO
   // CoreApplication::UnhandledErrorDetected += ref new EventHandler<UnhandledErrorDetectedEventArgs^>(this, &App::OnUnhandledErrorDetected);
 
@@ -94,7 +133,13 @@ void App::Run()
 
     // Create and run the app
     CAppEnvironment::SetUp(params);
+    s_canLog = true;
+    LogMemory("start");
+    auto memoryTimer = winrt::Windows::System::Threading::ThreadPoolTimer::CreatePeriodicTimer(
+        [](const auto&) { LogMemory("periodic"); }, std::chrono::seconds(10));
     XBMC_Run(true);
+    memoryTimer.Cancel();
+    s_canLog = false;
     CAppEnvironment::TearDown();
   }
 
@@ -171,14 +216,17 @@ void App::OnSuspending(const winrt::IInspectable&, const SuspendingEventArgs& ar
   // the app will be forced to exit.
   SuspendingDeferral deferral = args.SuspendingOperation().GetDeferral();
 
-  Concurrency::create_task([this, deferral]()
-  {
-    auto windowing = DX::Windowing();
-    if (windowing)
-      windowing->TrimDevice();
-    // Insert your code here.
-    deferral.Complete();
-  });
+  Concurrency::create_task(
+      [this, deferral]()
+      {
+        LogMemory("suspending");
+        auto windowing = DX::Windowing();
+        if (windowing)
+          windowing->TrimDevice();
+        LogMemory("suspending, after TrimDevice");
+        // Insert your code here.
+        deferral.Complete();
+      });
 }
 
 void App::OnResuming(const winrt::IInspectable&, const winrt::IInspectable&)
@@ -188,4 +236,5 @@ void App::OnResuming(const winrt::IInspectable&, const winrt::IInspectable&)
   // does not occur if the app was previously terminated.
 
   // Insert your code here.
+  LogMemory("resuming");
 }
