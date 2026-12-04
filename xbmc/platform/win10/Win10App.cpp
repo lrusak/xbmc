@@ -25,6 +25,7 @@
 #include "rendering/dx/RenderContext.h"
 #include "settings/Settings.h"
 #include "settings/SettingsComponent.h"
+#include "utils/StringUtils.h"
 #include "utils/SystemInfo.h"
 #include "utils/log.h"
 #include "windowing/GraphicContext.h"
@@ -35,6 +36,8 @@
 
 #include <atomic>
 #include <chrono>
+#include <cstdlib>
+#include <exception>
 #include <mutex>
 
 #include <malloc.h>
@@ -72,6 +75,80 @@ void LogMemory(const char* when)
             static_cast<int>(MemoryManager::AppMemoryUsageLevel()),
             report.PrivateCommitUsage() >> 20, report.PeakPrivateCommitUsage() >> 20,
             report.TotalCommitUsage() >> 20);
+}
+
+extern "C" IMAGE_DOS_HEADER __ImageBase;
+
+std::string FormatAddress(void* pc)
+{
+  void* base = nullptr;
+  RtlPcToFileHeader(pc, &base);
+  const auto address = reinterpret_cast<uintptr_t>(pc);
+  if (base == &__ImageBase)
+    return StringUtils::Format("kodi+{:#x}", address - reinterpret_cast<uintptr_t>(base));
+  if (base)
+    return StringUtils::Format("{:#x} (module {:#x} +{:#x})", address,
+                               reinterpret_cast<uintptr_t>(base),
+                               address - reinterpret_cast<uintptr_t>(base));
+  return StringUtils::Format("{:#x} (no module)", address);
+}
+
+void LogStack()
+{
+  void* frames[48];
+  const USHORT count = RtlCaptureStackBackTrace(0, 48, frames, nullptr);
+  for (USHORT i = 0; i < count; ++i)
+    CLog::Log(LOGFATAL, "UWP crash:   #{} {}", i, FormatAddress(frames[i]));
+}
+
+LONG WINAPI OnUnhandledException(EXCEPTION_POINTERS* info)
+{
+  if (!s_canLog)
+    return EXCEPTION_CONTINUE_SEARCH;
+
+  const EXCEPTION_RECORD* record = info->ExceptionRecord;
+  CLog::Log(LOGFATAL, "UWP crash: exception {:#010x} at {}, thread {}, kodi loaded at {:#x}",
+            static_cast<uint32_t>(record->ExceptionCode), FormatAddress(record->ExceptionAddress),
+            GetCurrentThreadId(), reinterpret_cast<uintptr_t>(&__ImageBase));
+  if (record->ExceptionCode == EXCEPTION_ACCESS_VIOLATION && record->NumberParameters >= 2)
+    CLog::Log(LOGFATAL, "UWP crash: {} of address {:#x}",
+              record->ExceptionInformation[0] == 0   ? "read"
+              : record->ExceptionInformation[0] == 8 ? "execute"
+                                                     : "write",
+              record->ExceptionInformation[1]);
+  LogStack();
+  return EXCEPTION_CONTINUE_SEARCH;
+}
+
+void OnTerminate()
+{
+  if (!s_canLog)
+    std::abort();
+
+  std::string reason = "no exception";
+  if (const std::exception_ptr exception = std::current_exception())
+  {
+    try
+    {
+      std::rethrow_exception(exception);
+    }
+    catch (const winrt::hresult_error& e)
+    {
+      reason = StringUtils::Format("hresult {:#010x}: {}", static_cast<uint32_t>(e.code().value),
+                                   winrt::to_string(e.message()));
+    }
+    catch (const std::exception& e)
+    {
+      reason = e.what();
+    }
+    catch (...)
+    {
+      reason = "unknown exception";
+    }
+  }
+  CLog::Log(LOGFATAL, "UWP crash: std::terminate ({}), thread {}", reason, GetCurrentThreadId());
+  LogStack();
+  std::abort();
 }
 
 // Window that was active when the skin was unloaded, WINDOW_INVALID while it is loaded
@@ -158,6 +235,21 @@ void App::Initialize(const CoreApplicationView& applicationView)
         LogMemory("leaving background");
         ReloadSkinInForeground();
       });
+  CoreApplication::UnhandledErrorDetected(
+      [](const auto&, const UnhandledErrorDetectedEventArgs& args)
+      {
+        try
+        {
+          args.UnhandledError().Propagate();
+        }
+        catch (const winrt::hresult_error& e)
+        {
+          if (s_canLog)
+            CLog::Log(LOGFATAL, "UWP crash: unhandled error {:#010x}: {}",
+                      static_cast<uint32_t>(e.code().value), winrt::to_string(e.message()));
+          throw;
+        }
+      });
   winrt::Windows::System::MemoryManager::AppMemoryUsageLimitChanging(
       [](const auto&, const winrt::Windows::System::AppMemoryUsageLimitChangingEventArgs& args)
       {
@@ -215,9 +307,19 @@ void App::Run()
     // Create and run the app
     CAppEnvironment::SetUp(params);
     s_canLog = true;
+    SetUnhandledExceptionFilter(OnUnhandledException);
+    std::set_terminate(OnTerminate);
     LogMemory("start");
     auto memoryTimer = winrt::Windows::System::Threading::ThreadPoolTimer::CreatePeriodicTimer(
-        [](const auto&) { LogMemory("periodic"); }, std::chrono::seconds(10));
+        [last = std::chrono::steady_clock::now()](const auto&) mutable
+        {
+          // A long gap means the process was suspended and has been thawed.
+          const auto now = std::chrono::steady_clock::now();
+          const auto gap = std::chrono::duration_cast<std::chrono::seconds>(now - last);
+          last = now;
+          LogMemory(gap > std::chrono::seconds(15) ? "periodic, after a gap" : "periodic");
+        },
+        std::chrono::seconds(10));
     XBMC_Run(true);
     memoryTimer.Cancel();
     s_canLog = false;
