@@ -85,22 +85,6 @@
 					<font>Mono26</font>
 				</control>
 			</control>
-			<control type="grouplist">
-				<left>980</left>
-				<top>171</top>
-				<height>94</height>
-				<orientation>vertical</orientation>
-				<control type="label" id="14">
-					<height>47</height>
-					<width>880</width>
-					<font>Mono26</font>
-				</control>
-				<control type="label" id="15">
-					<height>47</height>
-					<width>880</width>
-					<font>Mono26</font>
-				</control>
-			</control>
 			<control type="textbox" id="30">
 				<left>420</left>
 				<right>50</right>
