@@ -70,11 +70,29 @@ using namespace KODI;
 
 CNetworkWin10::CNetworkWin10() : CNetworkBase()
 {
+  // NetworkStatusChanged can come before an address is added, e.g. a global IPv6 address after
+  // switching to another interface.
+  if (NotifyUnicastIpAddressChange(AF_UNSPEC, OnAddressChange, this, FALSE, &m_addressChange) !=
+      NO_ERROR)
+    CLog::LogF(LOGWARNING, "Unable to watch for address changes");
+
   queryInterfaceList();
   NetworkInformation::NetworkStatusChanged([this](auto&&) { queryInterfaceList(); });
 }
 
-CNetworkWin10::~CNetworkWin10(void) = default;
+CNetworkWin10::~CNetworkWin10(void)
+{
+  // Waits for running callbacks to return.
+  if (m_addressChange)
+    CancelMibChangeNotify2(m_addressChange);
+}
+
+void CALLBACK CNetworkWin10::OnAddressChange(PVOID context,
+                                             MIB_UNICASTIPADDRESS_ROW*,
+                                             MIB_NOTIFICATION_TYPE)
+{
+  static_cast<CNetworkWin10*>(context)->queryInterfaceList();
+}
 
 std::unique_ptr<CNetworkBase> CNetworkBase::GetNetwork()
 {
@@ -83,6 +101,7 @@ std::unique_ptr<CNetworkBase> CNetworkBase::GetNetwork()
 
 void CNetworkWin10::queryInterfaceList()
 {
+  std::unique_lock lock(m_queryMutex);
   GetInterfaces().SetInterfaces(PLATFORM::WINDOWS::GetAdapterInterfaces());
 }
 
