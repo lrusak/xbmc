@@ -9,16 +9,13 @@
 #pragma once
 
 #include "network/Network.h"
+#include "utils/Stopwatch.h"
 
 #include <memory>
 #include <mutex>
 #include <string>
 #include <vector>
 
-// clang-format off
-#include <ws2ipdef.h> /* Microsoft can't write standalone headers */
-#include <Iphlpapi.h> /* Microsoft can't write standalone headers */
-// clang-format on
 #include <IPTypes.h>
 #include <winrt/Windows.Networking.Connectivity.h>
 
@@ -32,16 +29,16 @@ public:
 
     bool PingHost(unsigned long host, unsigned int timeout_ms = 2000) override;
 
-private:
+  protected:
+    void UpdateInterfaces() override;
+
+  private:
     int GetSocket() { return m_sock; }
     void queryInterfaceList();
-
-    static void CALLBACK OnAddressChange(PVOID context,
-                                         MIB_UNICASTIPADDRESS_ROW* row,
-                                         MIB_NOTIFICATION_TYPE type);
+    void queryInterfaceListLocked();
 
     int m_sock;
     std::mutex m_queryMutex;
-    HANDLE m_addressChange{nullptr};
+    CStopWatch m_refreshTimer;
 };
 
