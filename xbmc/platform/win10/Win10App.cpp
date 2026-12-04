@@ -8,23 +8,36 @@
 
 #include "Win10App.h"
 
+#include "ServiceBroker.h"
 #include "application/AppEnvironment.h"
 #include "application/AppParamParser.h"
 #include "application/AppParams.h"
 #include "application/Application.h"
+#include "application/ApplicationComponents.h"
+#include "application/ApplicationPlayer.h"
+#include "application/ApplicationSkinHandling.h"
+#include "guilib/GUIComponent.h"
+#include "guilib/GUIWindowManager.h"
+#include "messaging/ApplicationMessenger.h"
 #include "pch.h"
 #include "platform/Environment.h"
 #include "platform/xbmc.h"
 #include "rendering/dx/RenderContext.h"
+#include "settings/Settings.h"
+#include "settings/SettingsComponent.h"
 #include "utils/SystemInfo.h"
 #include "utils/log.h"
+#include "windowing/GraphicContext.h"
+#include "windowing/WinSystem.h"
 #include "windowing/win10/WinEventsWin10.h"
 
 #include "platform/win32/CharsetConverter.h"
 
 #include <atomic>
 #include <chrono>
+#include <mutex>
 
+#include <malloc.h>
 #include <ppltasks.h>
 #include <winrt/Windows.Storage.AccessCache.h>
 
@@ -60,6 +73,66 @@ void LogMemory(const char* when)
             report.PrivateCommitUsage() >> 20, report.PeakPrivateCommitUsage() >> 20,
             report.TotalCommitUsage() >> 20);
 }
+
+// Window that was active when the skin was unloaded, WINDOW_INVALID while it is loaded
+int s_windowBeforeUnload = WINDOW_INVALID;
+
+// Both run on Kodi's thread: on master the view's events are dispatched from Kodi's message pump
+void UnloadSkinInBackground()
+{
+  if (!s_canLog)
+    return;
+
+  auto* gui = CServiceBroker::GetGUI();
+  const auto appSkin = CServiceBroker::GetAppComponents().GetComponent<CApplicationSkinHandling>();
+  const auto appPlayer = CServiceBroker::GetAppComponents().GetComponent<CApplicationPlayer>();
+  const char* skip = nullptr;
+  const auto messenger = CServiceBroker::GetAppMessenger();
+  if (!messenger || !messenger->IsProcessThread())
+    skip = "not on Kodi's thread";
+  else if (!gui || !gui->GetSkinInfo() || !appSkin)
+    skip = "no skin loaded";
+  else if (gui->GetWindowManager().IsNested())
+    skip = "in a modal dialog";
+  else if (appPlayer && appPlayer->IsPlaying())
+    skip = "playing";
+  if (skip)
+  {
+    CLog::Log(LOGINFO, "UWP memory: not unloading the skin, {}", skip);
+    return;
+  }
+
+  s_windowBeforeUnload = gui->GetWindowManager().GetActiveWindow();
+  if (s_windowBeforeUnload == WINDOW_INVALID)
+    s_windowBeforeUnload = WINDOW_HOME;
+  {
+    std::unique_lock lock(CServiceBroker::GetWinSystem()->GetGfxContext());
+    appSkin->UnloadSkin();
+  }
+  LogMemory("entered background, skin unloaded");
+  _heapmin();
+  LogMemory("entered background, heap compacted");
+}
+
+void ReloadSkinInForeground()
+{
+  if (s_windowBeforeUnload == WINDOW_INVALID)
+    return;
+
+  const int window = s_windowBeforeUnload;
+  s_windowBeforeUnload = WINDOW_INVALID;
+
+  const auto appSkin = CServiceBroker::GetAppComponents().GetComponent<CApplicationSkinHandling>();
+  const std::string skin = CServiceBroker::GetSettingsComponent()->GetSettings()->GetString(
+      CSettings::SETTING_LOOKANDFEEL_SKIN);
+  if (!appSkin->LoadSkin(skin))
+  {
+    CLog::Log(LOGERROR, "UWP memory: reloading skin {} failed", skin);
+    return;
+  }
+  CServiceBroker::GetGUI()->GetWindowManager().ActivateWindow(window);
+  LogMemory("leaving background, skin reloaded");
+}
 } // namespace
 
 App::App() = default;
@@ -73,10 +146,18 @@ void App::Initialize(const CoreApplicationView& applicationView)
 
   CoreApplication::Suspending({ this, &App::OnSuspending });
   CoreApplication::Resuming({ this, &App::OnResuming });
-  CoreApplication::EnteredBackground([](const auto&, const auto&)
-                                     { LogMemory("entered background"); });
-  CoreApplication::LeavingBackground([](const auto&, const auto&)
-                                     { LogMemory("leaving background"); });
+  CoreApplication::EnteredBackground(
+      [](const auto&, const auto&)
+      {
+        LogMemory("entered background");
+        UnloadSkinInBackground();
+      });
+  CoreApplication::LeavingBackground(
+      [](const auto&, const auto&)
+      {
+        LogMemory("leaving background");
+        ReloadSkinInForeground();
+      });
   winrt::Windows::System::MemoryManager::AppMemoryUsageLimitChanging(
       [](const auto&, const winrt::Windows::System::AppMemoryUsageLimitChangingEventArgs& args)
       {
