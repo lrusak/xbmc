@@ -220,6 +220,12 @@ using KODI::MESSAGING::HELPERS::DialogResponse;
 
 using namespace std::chrono_literals;
 
+namespace
+{
+//! How often CApplication::ProcessSlow() runs.
+constexpr std::chrono::milliseconds SLOW_PROCESS_INTERVAL{500};
+} // namespace
+
 CApplication::CApplication(void)
   :
 #ifdef HAS_OPTICAL_DRIVE
@@ -1102,7 +1108,12 @@ int CApplication::Run()
     if (m_rendering->IsThreaded())
     {
       Process();
-      KODI::TIME::Sleep(10ms);
+
+      // sleep until there is a message to handle, or it is time for ProcessSlow()
+      const auto sinceSlow =
+          std::chrono::milliseconds(static_cast<int>(m_slowTimer.GetElapsedMilliseconds()));
+      CServiceBroker::GetAppMessenger()->WaitForMessages(
+          sinceSlow < SLOW_PROCESS_INTERVAL ? SLOW_PROCESS_INTERVAL - sinceSlow : 0ms);
     }
     else
       m_rendering->RunIteration();
@@ -1873,7 +1884,7 @@ void CApplication::Process()
   if (m_bStop) return; //we're done, everything has been unloaded
 
   // do any processing that isn't needed on each run
-  if( m_slowTimer.GetElapsedMilliseconds() > 500 )
+  if (m_slowTimer.GetElapsedMilliseconds() > SLOW_PROCESS_INTERVAL.count())
   {
     m_slowTimer.Reset();
     ProcessSlow();

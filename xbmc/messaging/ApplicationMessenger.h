@@ -10,9 +10,11 @@
 
 #include "guilib/WindowIDs.h"
 #include "messaging/ThreadMessage.h"
+#include "threads/Event.h"
 #include "threads/Thread.h"
 
 #include <atomic>
+#include <chrono>
 #include <map>
 #include <memory>
 #include <queue>
@@ -402,6 +404,11 @@ public:
   void ProcessMessages();
 
   /*!
+   * \brief Waits until a message is queued for the process thread, or the timeout passes
+   */
+  void WaitForMessages(std::chrono::milliseconds timeout);
+
+  /*!
    * \brief Called from the GUI thread to dispatch the messages that use windows, the window system
    * or rendering
    */
@@ -439,7 +446,11 @@ public:
   /*
    * \brief Signals the shutdown of the application and message processing
    */
-  void Stop() { m_bStop = true; }
+  void Stop()
+  {
+    m_bStop = true;
+    m_messageQueued.Set();
+  }
 
   //! \brief Returns true if this is the process / app loop thread.
   bool IsProcessThread() const;
@@ -464,6 +475,7 @@ private:
   std::thread::id m_guiThreadId;
   std::thread::id m_processThreadId;
   std::atomic<bool> m_bStop{false};
+  CEvent m_messageQueued; /*!< set when a message is queued for the process thread */
 };
 }
 }
