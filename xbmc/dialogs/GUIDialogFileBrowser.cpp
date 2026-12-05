@@ -400,7 +400,7 @@ void CGUIDialogFileBrowser::Update(const std::string &strDirectory)
     // The listing runs on another thread, which can't ask, so ask here and list again until it
     // works or the user cancels
     while (!nested && finished && !runnable.GetResult() &&
-           CServiceBroker::GetAppMessenger()->IsProcessThread() && m_rootDir.GetDirImpl() &&
+           CServiceBroker::GetAppMessenger()->IsGUIThread() && m_rootDir.GetDirImpl() &&
            m_rootDir.GetDirImpl()->ProcessRequirements())
     {
       // A path with credentials skips the password manager, which holds the login just entered

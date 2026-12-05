@@ -136,7 +136,7 @@ CMediaCodecSurfaceTexture::~CMediaCodecSurfaceTexture()
   {
     const GLuint textureId = std::exchange(m_textureId, 0);
     const auto messenger = CServiceBroker::GetAppMessenger();
-    if (messenger && messenger->IsProcessThread() && eglGetCurrentContext() != EGL_NO_CONTEXT)
+    if (messenger && messenger->IsGUIThread() && eglGetCurrentContext() != EGL_NO_CONTEXT)
     {
       FlushPendingDeletes();
       glDeleteTextures(1, &textureId);
@@ -156,7 +156,7 @@ CMediaCodecSurfaceTexture::~CMediaCodecSurfaceTexture()
         }
       }
       if (postCallback)
-        messenger->PostMsg(TMSG_CALLBACK, -1, -1, &callback);
+        messenger->PostMsg(TMSG_GUI_CALLBACK, -1, -1, &callback);
     }
   }
 }
@@ -2133,7 +2133,7 @@ void CDVDVideoCodecAndroidMediaCodec::InitSurfaceTexture(void)
   // to create/fetch/create from g_RenderManager. But g_RenderManager
   // does not know we are using MediaCodec until Configure and we
   // we need m_surfaceTexture valid before then. Chicken, meet Egg.
-  if (CServiceBroker::GetAppMessenger()->IsProcessThread())
+  if (CServiceBroker::GetAppMessenger()->IsGUIThread())
   {
     EGLDisplay eglDisplay = EGL_NO_DISPLAY;
     bool boundTempContext = false;

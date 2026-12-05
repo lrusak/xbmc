@@ -142,7 +142,7 @@ namespace XBMCAddon
       //! @todo rework locking
       // Python GIL and CServiceBroker::GetWinSystem()->GetGfxContext() are deadlock happy
       // dispose is called from GUIWindowManager and in this case DelayGuard must not be used.
-      if (!CServiceBroker::GetAppMessenger()->IsProcessThread())
+      if (!CServiceBroker::GetAppMessenger()->IsGUIThread())
       {
         SingleLockWithDelayGuard gslock(CServiceBroker::GetWinSystem()->GetGfxContext(), languageHook);
       }
@@ -181,7 +181,7 @@ namespace XBMCAddon
 
         // and free our list of controls
         {
-          const bool lock = !CServiceBroker::GetAppMessenger()->IsProcessThread();
+          const bool lock = !CServiceBroker::GetAppMessenger()->IsGUIThread();
           DelayedCallGuard dcguard(lock ? languageHook : nullptr);
           MaybeLock mlock(lock ? &CServiceBroker::GetWinSystem()->GetGfxContext() : nullptr);
           std::vector<AddonClass::Ref<Control>>::iterator it = vecControls.begin();
