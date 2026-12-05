@@ -18,6 +18,7 @@
 #include "windowing/WinSystem.h"
 
 #include <atomic>
+#include <chrono>
 #include <memory>
 #include <mutex>
 #include <optional>
@@ -27,6 +28,49 @@ namespace KODI
 {
 namespace MESSAGING
 {
+
+namespace
+{
+//! Whether a message has to be handled on the GUI thread, as it uses windows, the window system or
+//! rendering.
+bool IsGUIThreadMessage(uint32_t messageId)
+{
+  switch (messageId & TMSG_MASK_MESSAGE)
+  {
+    case TMSG_MASK_WINDOWMANAGER:
+    case TMSG_MASK_GUIINFOMANAGER:
+      return true;
+    default:
+      break;
+  }
+
+  switch (messageId)
+  {
+    case TMSG_GUI_CALLBACK:
+    case TMSG_ACTIVATESCREENSAVER:
+    case TMSG_VOLUME_SHOW:
+    case TMSG_DISPLAY_SETUP:
+    case TMSG_DISPLAY_DESTROY:
+    case TMSG_SETVIDEORESOLUTION:
+    case TMSG_SWITCHTOFULLSCREEN:
+    case TMSG_MINIMIZE:
+    case TMSG_TOGGLEFULLSCREEN:
+    case TMSG_SETLANGUAGE:
+    case TMSG_RENDERER_FLUSH:
+    case TMSG_EXECUTE_BUILT_IN:
+    case TMSG_PICTURE_SHOW:
+    case TMSG_PICTURE_SLIDESHOW:
+    case TMSG_LOADPROFILE:
+    case TMSG_VIDEORESIZE:
+    case TMSG_EVENT:
+    case TMSG_MOVETOSCREEN:
+    case TMSG_RESUMEAPP:
+      return true;
+    default:
+      return false;
+  }
+}
+} // namespace
 
 class CDelayedMessage : public CThread
 {
@@ -97,9 +141,9 @@ int CApplicationMessenger::SendMsg(ThreadMessage&& message, bool wait)
   {
     //Initialize result here as it's not needed for posted messages
     message.result = std::make_shared<int>(-1);
-    // check that we're not being called from our application thread, else we'll be waiting
-    // forever!
-    if (m_guiThreadId != CThread::GetCurrentThreadId())
+    // check that we're not being called from the thread handling the message, else we'll be
+    // waiting forever!
+    if (!IsHandlingThread(message.dwMessage))
     {
       message.waitEvent = std::make_shared<CEvent>(true);
       waitEvent = message.waitEvent;
@@ -136,7 +180,7 @@ int CApplicationMessenger::SendMsg(ThreadMessage&& message, bool wait)
     if (winSystem)
     {
       CSingleExit exit(winSystem->GetGfxContext());
-      waitEvent->Wait();
+      WaitForReply(*waitEvent);
     }
     return *result;
   }
@@ -154,7 +198,7 @@ bool CApplicationMessenger::Enqueue(ThreadMessage* msg)
     return false;
   }
 
-  if (msg->dwMessage == TMSG_GUI_MESSAGE)
+  if (IsGUIThreadMessage(msg->dwMessage))
     m_vecWindowMessages.push(msg);
   else
     m_vecMessages.push(msg);
@@ -174,7 +218,7 @@ int CApplicationMessenger::SendMsg(uint32_t messageId, int param1, int param2, v
 bool CApplicationMessenger::SendMsgAbortable(
     uint32_t messageId, int param1, int param2, void* payload, CEvent& abortEvent)
 {
-  if (m_guiThreadId == CThread::GetCurrentThreadId())
+  if (IsHandlingThread(messageId))
   {
     SendMsg(messageId, param1, param2, payload);
     return true;
@@ -196,13 +240,10 @@ bool CApplicationMessenger::SendMsgAbortable(
   if (CWinSystemBase* winSystem = CServiceBroker::GetWinSystem(); winSystem)
     exit.emplace(winSystem->GetGfxContext());
 
-  {
-    XbmcThreads::CEventGroup group{waitEvent.get(), &abortEvent};
-    // drop it, unless the app thread has already taken it
-    if (group.wait() == &abortEvent && !claimed->exchange(true))
-      return false;
-  }
-  waitEvent->Wait();
+  // drop it, unless the app thread has already taken it
+  if (WaitForReply(*waitEvent, &abortEvent) == &abortEvent && !claimed->exchange(true))
+    return false;
+  WaitForReply(*waitEvent);
   // not claimed if Cleanup() released it at shutdown
   return claimed->load();
 }
@@ -237,8 +278,7 @@ int CApplicationMessenger::SendMsgAbortable(uint32_t messageId,
   if (CWinSystemBase* winSystem = CServiceBroker::GetWinSystem(); winSystem)
     exit.emplace(winSystem->GetGfxContext());
 
-  XbmcThreads::CEventGroup group{waitEvent.get(), &abortEvent};
-  if (group.wait() == &abortEvent)
+  if (WaitForReply(*waitEvent, &abortEvent) == &abortEvent)
   {
     // drop it, unless the app thread has already taken it
     claimed->exchange(true);
@@ -326,7 +366,7 @@ void CApplicationMessenger::ProcessMessage(ThreadMessage *pMsg)
     return;
 
   //special case for this that we handle ourselves
-  if (pMsg->dwMessage == TMSG_CALLBACK)
+  if (pMsg->dwMessage == TMSG_CALLBACK || pMsg->dwMessage == TMSG_GUI_CALLBACK)
   {
     ThreadMessageCallback *callback = static_cast<ThreadMessageCallback*>(pMsg->lpVoid);
     callback->callback(callback->userptr);
@@ -388,9 +428,54 @@ void CApplicationMessenger::RegisterReceiver(IMessageTarget* target)
   m_mapTargets.insert(std::make_pair(target->GetMessageMask(), target));
 }
 
+CEvent* CApplicationMessenger::WaitForReply(CEvent& reply, CEvent* abortEvent)
+{
+  const bool onProcessThread = IsProcessThread();
+  const bool onGUIThread = IsGUIThread();
+
+  if (!onProcessThread && !onGUIThread)
+  {
+    if (!abortEvent)
+    {
+      reply.Wait();
+      return &reply;
+    }
+    return XbmcThreads::CEventGroup{&reply, abortEvent}.wait();
+  }
+
+  // The thread that owns a queue has to keep it moving: the thread it waits for can be waiting
+  // for a message in that queue itself.
+  using namespace std::chrono_literals;
+  for (;;)
+  {
+    if (!abortEvent)
+    {
+      if (reply.Wait(10ms))
+        return &reply;
+    }
+    else if (CEvent* ended = XbmcThreads::CEventGroup{&reply, abortEvent}.wait(10ms))
+      return ended;
+
+    if (onGUIThread)
+      ProcessWindowMessages();
+    if (onProcessThread)
+      ProcessMessages();
+  }
+}
+
 bool CApplicationMessenger::IsProcessThread() const
 {
   return m_processThreadId == CThread::GetCurrentThreadId();
+}
+
+bool CApplicationMessenger::IsGUIThread() const
+{
+  return m_guiThreadId == CThread::GetCurrentThreadId();
+}
+
+bool CApplicationMessenger::IsHandlingThread(uint32_t messageId) const
+{
+  return IsGUIThreadMessage(messageId) ? IsGUIThread() : IsProcessThread();
 }
 }
 }

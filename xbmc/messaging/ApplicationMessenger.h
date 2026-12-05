@@ -148,6 +148,8 @@
 
 
 #define TMSG_CALLBACK                     800
+//! Like TMSG_CALLBACK, but runs the callback on the GUI thread
+#define TMSG_GUI_CALLBACK                 801
 // clang-format on
 
 class CGUIMessage;
@@ -415,14 +417,13 @@ public:
   void PostMsg(uint32_t messageId, int param1, int param2, void* payload, std::string strParam, std::vector<std::string> params);
 
   /*!
-   * \brief Called from any thread to dispatch messages
+   * \brief Called from the process thread to dispatch messages
    */
   void ProcessMessages();
 
   /*!
-   * \brief Called from the UI thread to dispatch UI messages
-   * This is only of value to implementers of the message pump, do not rely on a specific thread
-   * being used other than that it's appropriate for UI messages
+   * \brief Called from the GUI thread to dispatch the messages that use windows, the window system
+   * or rendering
    */
   void ProcessWindowMessages();
 
@@ -472,6 +473,9 @@ public:
     m_messageHandled = std::move(callback);
   }
 
+  //! \brief Returns true if this is the GUI thread, which owns windows and rendering.
+  bool IsGUIThread() const;
+
 private:
   CApplicationMessenger(const CApplicationMessenger&) = delete;
   CApplicationMessenger const& operator=(CApplicationMessenger const&) = delete;
@@ -479,6 +483,17 @@ private:
   int SendMsg(ThreadMessage&& msg, bool wait);
   //! Takes msg; false, and msg deleted, once the messenger has stopped
   bool Enqueue(ThreadMessage* msg);
+  //! \brief Whether the calling thread is the one that handles the message.
+  bool IsHandlingThread(uint32_t messageId) const;
+
+  /*!
+   * \brief Wait for the reply to a message, handling the messages queued for the calling thread
+   * meanwhile, as what it waits for can depend on them
+   * \param reply the event the handling thread sets
+   * \param abortEvent an event that ends the wait early, if given
+   * \return the event that ended the wait
+   */
+  CEvent* WaitForReply(CEvent& reply, CEvent* abortEvent = nullptr);
   void ProcessMessage(ThreadMessage *pMsg);
 
   std::queue<ThreadMessage*> m_vecMessages; /*!< queue for regular messages */

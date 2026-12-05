@@ -53,6 +53,7 @@ protected:
     CServiceBroker::RegisterWinSystem(&m_winSystem);
     auto messenger = std::make_shared<CApplicationMessenger>();
     messenger->SetProcessThread(std::this_thread::get_id());
+    messenger->SetGUIThread(std::this_thread::get_id());
     CServiceBroker::RegisterAppMessenger(messenger);
     m_gui = std::make_unique<CTestGUIComponent>(CTestGUIComponent::InfoManager::WITH);
   }

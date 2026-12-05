@@ -1040,6 +1040,7 @@ protected:
 
     CServiceBroker::RegisterJobManager(std::make_shared<CJobManager>());
     CServiceBroker::GetAppMessenger()->SetProcessThread(std::this_thread::get_id());
+    CServiceBroker::GetAppMessenger()->SetGUIThread(std::this_thread::get_id());
 
     m_previousWinSystem = CServiceBroker::GetWinSystem();
     CServiceBroker::RegisterWinSystem(&m_winSystem);
@@ -1077,6 +1078,7 @@ protected:
       CServiceBroker::UnregisterWinSystem();
 
     CServiceBroker::GetAppMessenger()->SetProcessThread({});
+    CServiceBroker::GetAppMessenger()->SetGUIThread({});
     CServiceBroker::GetJobManager()->CancelJobs();
     CServiceBroker::UnregisterJobManager();
   }
