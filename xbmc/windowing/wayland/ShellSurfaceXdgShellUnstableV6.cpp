@@ -62,6 +62,7 @@ CShellSurfaceXdgShellUnstableV6::CShellSurfaceXdgShellUnstableV6(IShellSurfaceHa
   m_xdgSurface.on_configure() = [this](std::uint32_t serial)
   {
     m_handler.OnConfigure(serial, m_configuredSize, m_configuredState);
+    m_initialConfigureHandled = true;
   };
   m_xdgToplevel.on_close() = [this]()
   {
@@ -88,8 +89,13 @@ void CShellSurfaceXdgShellUnstableV6::Initialize()
   // Commit surface to confirm role
   // Don't do it in constructor since SetFullScreen might be called before
   m_surface.commit();
-  // Make sure we get the initial configure before continuing
+  // Make sure we get the initial configure before continuing. The compositor may send it
+  // after answering the roundtrip, and no buffer may be attached before it is acked.
   m_display.roundtrip();
+  while (!m_initialConfigureHandled)
+  {
+    m_display.dispatch();
+  }
 }
 
 void CShellSurfaceXdgShellUnstableV6::AckConfigure(std::uint32_t serial)

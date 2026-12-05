@@ -70,6 +70,7 @@ private:
 
   CSizeInt m_configuredSize;
   StateBitset m_configuredState;
+  bool m_initialConfigureHandled{false};
 };
 
 }
