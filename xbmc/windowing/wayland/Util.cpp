@@ -8,9 +8,13 @@
 
 #include "Util.h"
 
+#include <cerrno>
 #include <map>
+#include <stdexcept>
 #include <string>
+#include <system_error>
 
+#include <poll.h>
 #include <wayland-cursor.hpp>
 
 namespace
@@ -85,4 +89,42 @@ wayland::cursor_t CCursorUtil::LoadFromTheme(wayland::cursor_theme_t const& them
       return theme.get_cursor(i->second);
     }
   }
+}
+
+bool KODI::WINDOWING::WAYLAND::DispatchUntil(wayland::display_t& display,
+                                             const std::function<bool()>& done,
+                                             std::chrono::milliseconds timeout)
+{
+  const auto deadline = std::chrono::steady_clock::now() + timeout;
+
+  while (!done())
+  {
+    const auto remaining = std::chrono::duration_cast<std::chrono::milliseconds>(
+        deadline - std::chrono::steady_clock::now());
+    if (remaining.count() <= 0)
+      return false;
+
+    // Dispatches already queued events first
+    auto readIntent = display.obtain_read_intent();
+    if (done())
+      return true;
+
+    display.flush();
+
+    pollfd fd{display.get_fd(), POLLIN, 0};
+    const int ret = poll(&fd, 1, static_cast<int>(remaining.count()));
+    if (ret < 0)
+    {
+      if (errno == EINTR)
+        continue;
+      throw std::system_error(errno, std::system_category(), "poll on the Wayland display failed");
+    }
+    if (fd.revents & (POLLERR | POLLHUP | POLLNVAL))
+      throw std::runtime_error("Wayland display connection lost");
+
+    if (ret > 0)
+      readIntent.read();
+    display.dispatch_pending();
+  }
+  return true;
 }

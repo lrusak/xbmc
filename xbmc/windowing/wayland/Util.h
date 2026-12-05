@@ -8,7 +8,9 @@
 
 #pragma once
 
+#include <chrono>
 #include <cstdint>
+#include <functional>
 #include <string>
 
 #include <wayland-client.hpp>
@@ -20,6 +22,20 @@ namespace WINDOWING
 {
 namespace WAYLAND
 {
+
+/**
+ * Dispatch events from the display until the condition holds
+ *
+ * Only for use while no event pump is running, since it reads from the display itself.
+ *
+ * \param display the wl_display to dispatch events from
+ * \param done condition to wait for, checked after events were dispatched
+ * \param timeout how long to wait at most
+ * \return whether the condition holds, false means the timeout was reached
+ */
+bool DispatchUntil(wayland::display_t& display,
+                   const std::function<bool()>& done,
+                   std::chrono::milliseconds timeout);
 
 struct WaylandCPtrCompare
 {

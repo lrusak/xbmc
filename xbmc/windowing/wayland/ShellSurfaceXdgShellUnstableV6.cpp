@@ -9,9 +9,12 @@
 #include "ShellSurfaceXdgShellUnstableV6.h"
 
 #include "Registry.h"
+#include "Util.h"
 #include "messaging/ApplicationMessenger.h"
+#include "utils/log.h"
 
 using namespace KODI::WINDOWING::WAYLAND;
+using namespace std::chrono_literals;
 
 namespace
 {
@@ -92,10 +95,8 @@ void CShellSurfaceXdgShellUnstableV6::Initialize()
   // Make sure we get the initial configure before continuing. The compositor may send it
   // after answering the roundtrip, and no buffer may be attached before it is acked.
   m_display.roundtrip();
-  while (!m_initialConfigureHandled)
-  {
-    m_display.dispatch();
-  }
+  if (!DispatchUntil(m_display, [this] { return m_initialConfigureHandled; }, 5s))
+    CLog::LogF(LOGWARNING, "Timed out waiting for the initial xdg_surface.configure");
 }
 
 void CShellSurfaceXdgShellUnstableV6::AckConfigure(std::uint32_t serial)
