@@ -199,9 +199,14 @@ bool CApplicationMessenger::Enqueue(ThreadMessage* msg)
   }
 
   if (IsGUIThreadMessage(msg->dwMessage))
+  {
     m_vecWindowMessages.push(msg);
+  }
   else
+  {
     m_vecMessages.push(msg);
+    m_messageQueued.Set();
+  }
   return true;
 }
 
@@ -357,6 +362,11 @@ void CApplicationMessenger::ProcessMessages()
 
     lock.lock();
   }
+}
+
+void CApplicationMessenger::WaitForMessages(std::chrono::milliseconds timeout)
+{
+  m_messageQueued.Wait(timeout);
 }
 
 void CApplicationMessenger::ProcessMessage(ThreadMessage *pMsg)
