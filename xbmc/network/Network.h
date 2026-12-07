@@ -99,7 +99,7 @@ public:
   bool HasIPAddress(std::string_view address) const;
 
   //! \brief Whether a connected interface is on the same subnet as the address.
-  bool HasInterfaceForIP(unsigned long address) const;
+  bool HasInterfaceForIP(const KODI::NETWORK::CIpAddress& address) const;
 
 private:
   struct State
@@ -155,6 +155,7 @@ public:
 
   // Return true if there is a interface for the same network as address
   bool HasInterfaceForIP(unsigned long address);
+  bool HasInterfaceForIP(const KODI::NETWORK::CIpAddress& address);
 
   // Return true if there's at least one connected interface
   bool IsAvailable(void);

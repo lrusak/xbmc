@@ -122,11 +122,16 @@ TEST(TestNetworkInterfaces, MatchesSubnetOfAnyConnectedInterface)
                                            {true, "198.51.100.1", ""},
                                            {false, "203.0.113.1", ""}}));
 
-  EXPECT_TRUE(interfaces.HasInterfaceForIP(ntohl(inet_addr("192.0.2.77"))));
-  EXPECT_TRUE(interfaces.HasInterfaceForIP(ntohl(inet_addr("198.51.100.77"))));
-  EXPECT_FALSE(interfaces.HasInterfaceForIP(ntohl(inet_addr("203.0.113.77"))));
+  EXPECT_TRUE(interfaces.HasInterfaceForIP(*NETWORK::CIpAddress::Parse("192.0.2.77")));
+  EXPECT_TRUE(interfaces.HasInterfaceForIP(*NETWORK::CIpAddress::Parse("198.51.100.77")));
+  EXPECT_FALSE(interfaces.HasInterfaceForIP(*NETWORK::CIpAddress::Parse("203.0.113.77")));
   EXPECT_TRUE(interfaces.HasIPAddress("203.0.113.1"));
   EXPECT_FALSE(interfaces.HasIPAddress("203.0.113.2"));
+
+  interfaces.SetInterfaces({MakeInterface(true, "2001:db8:1::5", "", 64)});
+  EXPECT_TRUE(interfaces.HasInterfaceForIP(*NETWORK::CIpAddress::Parse("2001:db8:1::77")));
+  EXPECT_FALSE(interfaces.HasInterfaceForIP(*NETWORK::CIpAddress::Parse("2001:db8:2::77")));
+  EXPECT_FALSE(interfaces.HasInterfaceForIP(*NETWORK::CIpAddress::Parse("192.0.2.77")));
 }
 
 TEST(TestNetworkInterfaces, DefaultInterfaceWins)

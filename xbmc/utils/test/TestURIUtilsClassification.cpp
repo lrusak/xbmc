@@ -472,6 +472,8 @@ const TestIsHostOnLANData values[] = {
 
     { false, false, false, false, "0.0.0.0" },
     { false, false, false, false, "127.0.0.1" },
+    { false, false, false, false, "[::1]" },
+    { false, false, false, false, "[2001:4860:4860::8888]" },
     /*
      * The following checks cannot be reliable tested on build machines
      * These tests pass for a class B network (172.16.0.0/16) but cannot be guaranteed to work under different network configurations
@@ -479,6 +481,8 @@ const TestIsHostOnLANData values[] = {
     { true,  true,  false, false, "192.168.0.3", TestIsHostOnLANData::DONT_TEST_LOCAL_NETWORK },
     { true,  true,  true,  true,  "172.16.0.2",  TestIsHostOnLANData::DONT_TEST_LOCAL_NETWORK },
     { true,  true,  false, false, "10.0.0.9",    TestIsHostOnLANData::DONT_TEST_LOCAL_NETWORK },
+    { true,  true,  false, false, "[fd12:3456:789a::5]", TestIsHostOnLANData::DONT_TEST_LOCAL_NETWORK },
+    { true,  true,  false, false, "[fe80::1]",   TestIsHostOnLANData::DONT_TEST_LOCAL_NETWORK },
     // clang-format on
 };
 

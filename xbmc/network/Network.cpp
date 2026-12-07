@@ -316,10 +316,8 @@ bool CNetworkInterfaces::HasIPAddress(std::string_view address) const
                              });
 }
 
-bool CNetworkInterfaces::HasInterfaceForIP(unsigned long address) const
+bool CNetworkInterfaces::HasInterfaceForIP(const NETWORK::CIpAddress& ip) const
 {
-  const NETWORK::CIpAddress ip = NETWORK::CIpAddress::FromIPv4(htonl(address));
-
   const State state = GetState();
   return std::ranges::any_of(
       *state.interfaces,
@@ -418,6 +416,11 @@ bool CNetworkBase::GetHostMacAddress(unsigned long host, std::string& mac)
 }
 
 bool CNetworkBase::HasInterfaceForIP(unsigned long address)
+{
+  return HasInterfaceForIP(NETWORK::CIpAddress::FromIPv4(htonl(address)));
+}
+
+bool CNetworkBase::HasInterfaceForIP(const NETWORK::CIpAddress& address)
 {
   UpdateInterfaces();
   return GetInterfaces().HasInterfaceForIP(address);
