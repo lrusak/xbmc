@@ -187,6 +187,9 @@ inline bool ATTR_DLL_LOCAL IsLocalHost(const std::string& hostname)
 /// @param[in] offLineCheck Check if in private range, see https://en.wikipedia.org/wiki/Private_network
 /// @return True if host is on a LAN, false otherwise
 ///
+/// @note Works for IPv6 hosts too; unique local (fc00::/7) and link-local (fe80::/10)
+/// addresses count as private.
+///
 inline bool ATTR_DLL_LOCAL IsHostOnLAN(const std::string& hostname, bool offLineCheck = false)
 {
   using namespace kodi::addon;
