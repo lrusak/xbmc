@@ -1,4 +1,5 @@
-set(SOURCES VulkanCapabilities.cpp
+set(SOURCES RenderSystemVulkan.cpp
+            VulkanCapabilities.cpp
             VulkanDebug.cpp
             VulkanDevice.cpp
             VulkanRenderTarget.cpp
@@ -6,7 +7,8 @@ set(SOURCES VulkanCapabilities.cpp
             VulkanShader.cpp
             VulkanShaderCompiler.cpp)
 
-set(HEADERS VertexBuffer.h
+set(HEADERS RenderSystemVulkan.h
+            VertexBuffer.h
             VulkanCapabilities.h
             VulkanDebug.h
             VulkanDevice.h
