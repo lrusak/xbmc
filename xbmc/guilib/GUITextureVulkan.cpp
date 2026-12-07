@@ -1,0 +1,188 @@
+/*
+ *  Copyright (C) 2005-2018 Team Kodi
+ *  This file is part of Kodi - https://kodi.tv
+ *
+ *  SPDX-License-Identifier: GPL-2.0-or-later
+ *  See LICENSES/README.md for more information.
+ */
+
+#include "GUITextureVulkan.h"
+
+#include "GUIQuadDrawerVulkan.h"
+#include "ServiceBroker.h"
+#include "TextureVulkan.h"
+#include "rendering/vulkan/VulkanResources.h"
+#include "rendering/vulkan/VulkanShader.h"
+#include "utils/log.h"
+
+void CGUITextureVulkan::Register(CGUIQuadDrawerVulkan& quadDrawer)
+{
+  CGUITexture::Register(
+      CGUITextureVulkan::CreateTexture,
+      [&quadDrawer](const CRect& coords, KODI::UTILS::COLOR::Color color, CTexture* texture,
+                    const CRect* texCoords, const float depth, const bool blending)
+      { quadDrawer.DrawQuad(coords, color, texture, texCoords, depth, blending); },
+      [&quadDrawer](const CRect& coords, const STENCIL_LAYER mask)
+      { quadDrawer.DrawStencilQuad(coords, mask); });
+}
+
+CGUITexture* CGUITextureVulkan::CreateTexture(
+    float posX, float posY, float width, float height, const CTextureInfo& texture)
+{
+  return new CGUITextureVulkan(posX, posY, width, height, texture);
+}
+
+CGUITextureVulkan::CGUITextureVulkan(
+    float posX, float posY, float width, float height, const CTextureInfo& texture)
+  : CGUITexture(posX, posY, width, height, texture),
+    m_renderSystem(static_cast<KODI::RENDERING::VULKAN::CRenderSystemVulkan*>(
+        CServiceBroker::GetRenderSystem())),
+    m_device(m_renderSystem->GetDevice())
+{
+}
+
+CGUITextureVulkan::CGUITextureVulkan(const CGUITextureVulkan& texture)
+  : CGUITexture(texture),
+    m_renderSystem(texture.m_renderSystem),
+    m_device(texture.m_device)
+{
+}
+
+CGUITextureVulkan::~CGUITextureVulkan() = default;
+
+CGUITextureVulkan* CGUITextureVulkan::Clone() const
+{
+  return new CGUITextureVulkan(*this);
+}
+
+void CGUITextureVulkan::Begin(KODI::UTILS::COLOR::Color color)
+{
+  auto texture = static_cast<CTextureVulkan*>(m_texture.m_textures[m_currentFrame].get());
+  texture->LoadToGPU();
+
+  if (m_diffuse.size())
+    m_diffuse.m_textures[0]->LoadToGPU();
+
+  // the indices only depend on the number of quads, so they are written once
+  if (!m_indexBuffer && !m_indexBufferMemory)
+  {
+    std::tie(m_indexBuffer, m_indexBufferMemory) =
+        m_device.GetResources().CreateUniqueIndexBuffer(MAX_QUADS * 6);
+
+    std::vector<uint16_t> indices;
+    for (size_t i = 0; i < MAX_QUADS; i++)
+    {
+      const auto first = static_cast<uint16_t>(4 * i);
+      indices.insert(indices.end(),
+                     {first, static_cast<uint16_t>(first + 1), static_cast<uint16_t>(first + 2),
+                      static_cast<uint16_t>(first + 2), static_cast<uint16_t>(first + 3), first});
+    }
+    m_device.GetResources().UpdateIndexBuffer(*m_indexBufferMemory, indices);
+  }
+
+  m_vertices.clear();
+  m_indices.clear();
+
+  auto channels = CGUIQuadDrawerVulkan::GetChannels(color);
+  m_color = channels;
+
+  bool hasAlpha = m_texture.m_textures[m_currentFrame]->HasAlpha() || channels.a < 1.0f;
+
+  if (m_diffuse.size() > 0)
+  {
+    if (channels.r == 1.0f && channels.g == 1.0f && channels.b == 1.0f && channels.a == 1.0f)
+      m_shaderMethod = KODI::RENDERING::VULKAN::VULKANSHADER::MULTI;
+    else
+      m_shaderMethod = KODI::RENDERING::VULKAN::VULKANSHADER::MULTI_BLENDCOLOR;
+
+    hasAlpha |= m_diffuse.m_textures[0]->HasAlpha();
+  }
+  else
+  {
+    if (channels.r == 1.0f && channels.g == 1.0f && channels.b == 1.0f && channels.a == 1.0f)
+      m_shaderMethod = KODI::RENDERING::VULKAN::VULKANSHADER::TEXTURE_NOBLEND;
+    else
+      m_shaderMethod = KODI::RENDERING::VULKAN::VULKANSHADER::TEXTURE;
+  }
+
+  auto& shader = m_renderSystem->GetShader(m_shaderMethod);
+
+  shader.SetAlpha(hasAlpha);
+
+  // the texture can be reloaded, which destroys the view the descriptors were written with
+  vk::ImageView diffuseView{};
+  if (m_diffuse.size() > 0)
+    diffuseView = *static_cast<CTextureVulkan*>(m_diffuse.m_textures[0].get())->GetImageView();
+
+  if (!m_descriptorSet || m_imageView != *texture->GetImageView() ||
+      m_diffuseImageView != diffuseView)
+  {
+    // the previous set can still be used by the frames in flight
+    m_descriptorSet.reset();
+    m_descriptorPool = shader.CreateUniqueDescriptorPool();
+    m_descriptorSet = shader.CreateUniqueDescriptorSet(*m_descriptorPool);
+
+    m_imageView = *texture->GetImageView();
+    m_diffuseImageView = diffuseView;
+    shader.UpdateDescriptorWrites(*m_descriptorSet, m_imageView,
+                                  diffuseView ? diffuseView : m_imageView);
+  }
+}
+
+void CGUITextureVulkan::End()
+{
+  if (m_indices.empty())
+    return;
+
+  auto& shader = m_renderSystem->GetShader(m_shaderMethod);
+
+  // the same texture can be drawn more than once per frame, so every draw has its own
+  // vertices and command buffer
+  vk::Buffer vertexBuffer;
+  vk::DeviceSize vertexOffset{0};
+  if (!m_device.AllocateFrameVertices(m_vertices, vertexBuffer, vertexOffset))
+  {
+    CLog::LogF(LOGWARNING, "the vertex buffer of the frame is full");
+    return;
+  }
+
+  auto& commandBuffer = m_device.AcquireFrameCommandBuffer();
+  shader.RecordDraw(commandBuffer, **m_descriptorSet, vertexBuffer, vertexOffset, **m_indexBuffer,
+                    static_cast<uint32_t>(m_indices.size()));
+  m_device.AddFrameCommandBuffer(commandBuffer);
+}
+
+void CGUITextureVulkan::Draw(
+    float* x, float* y, float* z, const CRect& texture, const CRect& diffuse, int orientation)
+{
+  // a texture with borders is drawn as several quads between Begin() and End()
+  if (m_vertices.size() >= MAX_QUADS * 4)
+    return;
+
+  const auto first = static_cast<uint16_t>(m_vertices.size());
+
+  KODI::RENDERING::VULKAN::Vertex quad[4];
+  for (int i = 0; i < 4; i++)
+  {
+    quad[i].pos = glm::vec3(x[i], y[i], z[i]);
+    quad[i].color = m_color;
+  }
+
+  quad[0].texCoord0 = glm::vec2(texture.x1, texture.y1);
+  quad[1].texCoord0 = glm::vec2(texture.x2, texture.y1);
+  quad[2].texCoord0 = glm::vec2(texture.x2, texture.y2);
+  quad[3].texCoord0 = glm::vec2(texture.x1, texture.y2);
+
+  if (m_diffuse.size() > 0)
+  {
+    quad[0].texCoord1 = glm::vec2(diffuse.x1, diffuse.y1);
+    quad[1].texCoord1 = glm::vec2(diffuse.x2, diffuse.y1);
+    quad[2].texCoord1 = glm::vec2(diffuse.x2, diffuse.y2);
+    quad[3].texCoord1 = glm::vec2(diffuse.x1, diffuse.y2);
+  }
+
+  m_vertices.insert(m_vertices.end(), std::begin(quad), std::end(quad));
+  m_indices.insert(m_indices.end(),
+                   {first, static_cast<uint16_t>(first + 1), static_cast<uint16_t>(first + 2),
+                    static_cast<uint16_t>(first + 2), static_cast<uint16_t>(first + 3), first});
+}
