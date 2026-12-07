@@ -130,14 +130,17 @@ bool CNetworkBase::GetHostName(std::string& hostname)
   return true;
 }
 
-bool CNetworkBase::IsLocalHost(const std::string& hostname)
+bool CNetworkBase::IsLocalHost(const std::string& name)
 {
+  // An IPv6 address may carry a zone, which does not parse as part of the address
+  std::string_view hostname = name;
+  hostname = hostname.substr(0, hostname.find('%'));
+
   if (hostname.empty())
     return false;
 
-  if (StringUtils::StartsWith(hostname, "127.")
-      || (hostname == "::1")
-      || StringUtils::EqualsNoCase(hostname, "localhost"))
+  if (hostname.starts_with("127.") || hostname == "::1" ||
+      StringUtils::EqualsNoCase(hostname, "localhost"))
     return true;
 
   std::string myhostname;
