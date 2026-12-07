@@ -11,6 +11,7 @@
 #include "CompileInfo.h"
 #include "VulkanShader.h"
 #include "guilib/GUIImage.h"
+#include "guilib/GUITextureVulkan.h"
 #include "utils/log.h"
 
 #include <algorithm>
@@ -109,6 +110,8 @@ bool CRenderSystemVulkan::InitRenderSystem()
     return false;
   }
 
+  CGUITextureVulkan::Register(m_quadDrawer);
+
   m_initialized = true;
 
   return true;
@@ -117,6 +120,8 @@ bool CRenderSystemVulkan::InitRenderSystem()
 bool CRenderSystemVulkan::DestroyRenderSystem()
 {
   m_splashImage.reset();
+  CGUITexture::UnregisterDrawQuad();
+  m_quadDrawer.Release();
 
   // the shaders own pipelines and samplers that submitted frames can still use
   if (m_device)
