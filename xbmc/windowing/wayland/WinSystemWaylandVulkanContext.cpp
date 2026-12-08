@@ -8,6 +8,7 @@
 
 #include "WinSystemWaylandVulkanContext.h"
 
+#include "OptionalsReg.h"
 #include "cores/RetroPlayer/process/wayland/RPProcessInfoWaylandVulkan.h"
 #include "cores/RetroPlayer/rendering/VideoRenderers/RPRendererGuiTexture.h"
 #include "cores/VideoPlayer/VideoRenderers/RendererVulkan.h"
@@ -71,6 +72,16 @@ bool CWinSystemWaylandVulkanContext::CreateNewWindow(const std::string& name,
   if (!ResetRenderSystem(res.iWidth, res.iHeight))
     return false;
 
+  // the renderer imports the surfaces with the device
+  bool general;
+  bool deepColor;
+  m_vaapiProxy.reset(WAYLAND::VaapiProxyCreate());
+  WAYLAND::VaapiProxyConfig(m_vaapiProxy.get(), GetConnection()->GetDisplay(), nullptr);
+  WAYLAND::VAAPIRegisterRenderVulkan(
+      m_vaapiProxy.get(), GetDevice().GetCapabilities().GetRenderNode(), general, deepColor);
+  if (general)
+    WAYLAND::VAAPIRegister(m_vaapiProxy.get(), deepColor);
+
   return true;
 }
 
@@ -127,4 +138,9 @@ bool CWinSystemWaylandVulkanContext::CreateSurface()
     return false;
 
   return true;
+}
+
+void CWinSystemWaylandVulkanContext::delete_CVaapiProxy::operator()(CVaapiProxy* p) const
+{
+  WAYLAND::VaapiProxyDelete(p);
 }

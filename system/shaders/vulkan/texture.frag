@@ -1,7 +1,8 @@
 #version 450
 
-// Variants: XBMC_YUV420 converts the planes Y, Cb and Cr of three textures, XBMC_FONTS takes
-// the alpha of the texture, XBMC_NOBLEND ignores the colour, XBMC_MULTI multiplies a second
+// Variants: XBMC_YUV420 converts the planes Y, Cb and Cr of three textures, XBMC_YUV converts a
+// Y'CbCr image that the sampler gives as it is (Cr, Y, Cb in R, G, B), XBMC_FONTS takes the
+// alpha of the texture, XBMC_NOBLEND ignores the colour, XBMC_MULTI multiplies a second
 // texture, XBMC_BLENDCOLOR also multiplies the colour
 
 layout(binding = 1) uniform sampler2D texSampler0;
@@ -20,7 +21,7 @@ layout(location = 2) in vec2 fragTexCoord1;
 
 layout(location = 0) out vec4 outColor;
 
-#if defined(XBMC_YUV420)
+#if defined(XBMC_YUV) || defined(XBMC_YUV420)
 layout(push_constant) uniform PushConstants {
     layout(offset = 64) mat4 yuvMat;
 } pc;
@@ -33,6 +34,9 @@ void main() {
                     texture(texSampler2, fragTexCoord0).r,
                     1.0);
     outColor = vec4((pc.yuvMat * yuv).rgb, fragColor.a);
+#elif defined(XBMC_YUV)
+    vec3 raw = texture(texSampler0, fragTexCoord0).rgb;
+    outColor = vec4((pc.yuvMat * vec4(raw.g, raw.b, raw.r, 1.0)).rgb, fragColor.a);
 #elif defined(XBMC_FONTS)
     outColor.rgb = fragColor.rgb;
     outColor.a = texture(texSampler0, fragTexCoord0).a * fragColor.a;
