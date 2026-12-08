@@ -10,6 +10,8 @@
 
 #include <algorithm>
 
+#include <sys/sysmacros.h>
+
 using namespace KODI::RENDERING::VULKAN;
 
 CVulkanCapabilities::CVulkanCapabilities(const vk::raii::PhysicalDevice& physicalDevice,
@@ -40,6 +42,18 @@ CVulkanCapabilities::CVulkanCapabilities(const vk::raii::PhysicalDevice& physica
                                     vk::PhysicalDeviceSamplerYcbcrConversionFeatures>();
     m_features.samplerYcbcrConversion =
         chain.get<vk::PhysicalDeviceSamplerYcbcrConversionFeatures>().samplerYcbcrConversion;
+  }
+
+  if (m_apiVersion >= VK_API_VERSION_1_1 &&
+      IsExtensionAvailable(VK_EXT_PHYSICAL_DEVICE_DRM_EXTENSION_NAME))
+  {
+    const auto chain =
+        physicalDevice
+            .getProperties2<vk::PhysicalDeviceProperties2, vk::PhysicalDeviceDrmPropertiesEXT>();
+    const auto& drm = chain.get<vk::PhysicalDeviceDrmPropertiesEXT>();
+    if (drm.hasRender)
+      m_renderNode = makedev(static_cast<unsigned int>(drm.renderMajor),
+                             static_cast<unsigned int>(drm.renderMinor));
   }
 
 #ifdef VK_VERSION_1_3

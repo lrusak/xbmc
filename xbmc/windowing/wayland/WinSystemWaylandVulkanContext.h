@@ -18,6 +18,8 @@ namespace WINDOWING
 namespace WAYLAND
 {
 
+class CVaapiProxy;
+
 class CWinSystemWaylandVulkanContext : public CWinSystemWayland,
                                        public KODI::RENDERING::VULKAN::CRenderSystemVulkan
 {
@@ -45,6 +47,12 @@ protected:
   bool CreateSurface() override;
 
 private:
+  struct delete_CVaapiProxy
+  {
+    void operator()(CVaapiProxy* p) const;
+  };
+  std::unique_ptr<CVaapiProxy, delete_CVaapiProxy> m_vaapiProxy;
+
   bool m_sizeChanged;
 };
 

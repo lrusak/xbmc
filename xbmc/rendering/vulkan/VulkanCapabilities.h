@@ -11,6 +11,7 @@
 #include <string_view>
 #include <vector>
 
+#include <sys/types.h>
 #include <vulkan/vulkan_raii.hpp>
 
 namespace KODI
@@ -46,6 +47,9 @@ public:
   const vk::PhysicalDeviceLimits& GetLimits() const { return m_properties.limits; }
   const Features& GetFeatures() const { return m_features; }
 
+  //! \brief The device number of the DRM render node of the GPU, 0 if it has none or is unknown
+  dev_t GetRenderNode() const { return m_renderNode; }
+
   bool IsExtensionAvailable(std::string_view extension) const;
 
   //! \brief Enable an extension of the device if it is available, true if it is enabled
@@ -58,6 +62,7 @@ private:
   vk::PhysicalDeviceProperties m_properties;
   std::vector<vk::ExtensionProperties> m_extensions;
   Features m_features;
+  dev_t m_renderNode{0};
   std::vector<const char*> m_enabled;
 };
 

@@ -8,6 +8,7 @@
 
 #pragma once
 
+#include <sys/types.h>
 
 //-----------------------------------------------------------------------------
 // VAAPI
@@ -30,6 +31,13 @@ void VAAPIRegisterRenderGL(CVaapiProxy* winSystem, bool& general, bool& deepColo
 #endif
 #if defined(HAS_GLES)
 void VAAPIRegisterRenderGLES(CVaapiProxy* winSystem, bool& general, bool& deepColor);
+#endif
+#if defined(HAS_VULKAN)
+//! \param renderNode device number of the render node of the GPU that draws, 0 for the compositor's
+void VAAPIRegisterRenderVulkan(CVaapiProxy* winSystem,
+                               dev_t renderNode,
+                               bool& general,
+                               bool& deepColor);
 #endif
 
 } // namespace WAYLAND
