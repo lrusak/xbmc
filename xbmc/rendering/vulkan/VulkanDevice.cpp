@@ -9,6 +9,7 @@
 #include "VulkanDevice.h"
 
 #include "VertexBuffer.h"
+#include "VulkanDmaBuf.h"
 #include "VulkanResources.h"
 #include "filesystem/Directory.h"
 #include "filesystem/File.h"
@@ -201,6 +202,18 @@ void CVulkanDevice::CreateLogicalDevice(const vk::raii::SurfaceKHR& surface)
   // the selection only takes a GPU that has it
   m_capabilities->Enable(VK_KHR_SWAPCHAIN_EXTENSION_NAME);
 
+  // importing decoded pictures as dma-bufs
+  bool dmaBuf = m_capabilities->GetFeatures().samplerYcbcrConversion;
+  for (const char* extension : DMABUF_REQUIRED_EXTENSIONS)
+    dmaBuf = dmaBuf && m_capabilities->IsExtensionAvailable(extension);
+  if (dmaBuf)
+  {
+    for (const char* extension : DMABUF_REQUIRED_EXTENSIONS)
+      m_capabilities->Enable(extension);
+    for (const char* extension : DMABUF_OPTIONAL_EXTENSIONS)
+      m_capabilities->Enable(extension);
+  }
+
   float queuePriority{0.0f};
 
   std::set<uint32_t> queueFamilyIndices = {m_graphicsQueueFamilyIndex, m_presentQueueFamilyIndex};
@@ -214,11 +227,17 @@ void CVulkanDevice::CreateLogicalDevice(const vk::raii::SurfaceKHR& surface)
     queueCreateInfos.emplace_back(deviceQueueCreateInfo);
   }
 
-  vk::DeviceCreateInfo deviceCreateInfo;
-  deviceCreateInfo.setQueueCreateInfos(queueCreateInfos)
+  // features are enabled by chaining their structures, the ones the device has are the ones used
+  vk::StructureChain<vk::DeviceCreateInfo, vk::PhysicalDeviceSamplerYcbcrConversionFeatures>
+      deviceCreateInfo;
+  deviceCreateInfo.get<vk::DeviceCreateInfo>()
+      .setQueueCreateInfos(queueCreateInfos)
       .setPEnabledExtensionNames(m_capabilities->GetEnabledExtensions());
+  deviceCreateInfo.get<vk::PhysicalDeviceSamplerYcbcrConversionFeatures>()
+      .setSamplerYcbcrConversion(m_capabilities->GetFeatures().samplerYcbcrConversion);
 
-  m_device = std::make_unique<vk::raii::Device>(*m_physicalDevice, deviceCreateInfo);
+  m_device = std::make_unique<vk::raii::Device>(*m_physicalDevice,
+                                                deviceCreateInfo.get<vk::DeviceCreateInfo>());
 
   m_graphicsQueue =
       std::make_unique<vk::raii::Queue>(m_device->getQueue(m_graphicsQueueFamilyIndex, 0));
@@ -490,6 +509,7 @@ void CVulkanDevice::CreateRenderTarget()
 
 void CVulkanDevice::ResetFramePasses()
 {
+  m_frameBarriers.clear();
   m_passes.clear();
   m_passes.push_back({m_renderTarget.get(), m_imageIndex, {}});
 }
@@ -635,6 +655,13 @@ void CVulkanDevice::RecordFrameCommandBuffer()
 
   auto& commandBuffer = m_frameCommandBuffers[m_imageIndex];
   commandBuffer.begin(vk::CommandBufferBeginInfo(vk::CommandBufferUsageFlagBits::eOneTimeSubmit));
+
+  if (!m_frameBarriers.empty())
+  {
+    commandBuffer.pipelineBarrier(vk::PipelineStageFlagBits::eTopOfPipe,
+                                  vk::PipelineStageFlagBits::eFragmentShader, {}, {}, {},
+                                  m_frameBarriers);
+  }
 
   const std::array<vk::ClearValue, 2> clearValues{};
   for (const auto& pass : m_passes)

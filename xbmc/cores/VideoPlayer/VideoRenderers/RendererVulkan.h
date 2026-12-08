@@ -48,6 +48,9 @@ public:
   bool Supports(ERENDERFEATURE feature) const override;
   bool Supports(ESCALINGMETHOD method) const override;
 
+protected:
+  virtual AVPixelFormat GetPixelFormat(CVideoBuffer& buffer) const;
+
 private:
   struct Buffer
   {

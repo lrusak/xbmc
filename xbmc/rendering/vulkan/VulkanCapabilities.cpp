@@ -10,6 +10,8 @@
 
 #include <algorithm>
 
+#include <sys/sysmacros.h>
+
 using namespace KODI::RENDERING::VULKAN;
 
 CVulkanCapabilities::CVulkanCapabilities(const vk::raii::PhysicalDevice& physicalDevice,
@@ -18,6 +20,39 @@ CVulkanCapabilities::CVulkanCapabilities(const vk::raii::PhysicalDevice& physica
     m_extensions(physicalDevice.enumerateDeviceExtensionProperties())
 {
   m_apiVersion = std::min(m_properties.apiVersion, instanceApiVersion);
+
+  // the features of a version can only be asked for when the instance has that version
+#ifdef VK_VERSION_1_2
+  if (m_apiVersion >= VK_API_VERSION_1_2)
+  {
+    const auto chain =
+        physicalDevice
+            .getFeatures2<vk::PhysicalDeviceFeatures2, vk::PhysicalDeviceVulkan11Features>();
+    m_features.samplerYcbcrConversion =
+        chain.get<vk::PhysicalDeviceVulkan11Features>().samplerYcbcrConversion;
+  }
+  else
+#endif
+      if (m_apiVersion >= VK_API_VERSION_1_1)
+  {
+    const auto chain =
+        physicalDevice.getFeatures2<vk::PhysicalDeviceFeatures2,
+                                    vk::PhysicalDeviceSamplerYcbcrConversionFeatures>();
+    m_features.samplerYcbcrConversion =
+        chain.get<vk::PhysicalDeviceSamplerYcbcrConversionFeatures>().samplerYcbcrConversion;
+  }
+
+  if (m_apiVersion >= VK_API_VERSION_1_1 &&
+      IsExtensionAvailable(VK_EXT_PHYSICAL_DEVICE_DRM_EXTENSION_NAME))
+  {
+    const auto chain =
+        physicalDevice
+            .getProperties2<vk::PhysicalDeviceProperties2, vk::PhysicalDeviceDrmPropertiesEXT>();
+    const auto& drm = chain.get<vk::PhysicalDeviceDrmPropertiesEXT>();
+    if (drm.hasRender)
+      m_renderNode = makedev(static_cast<unsigned int>(drm.renderMajor),
+                             static_cast<unsigned int>(drm.renderMinor));
+  }
 }
 
 bool CVulkanCapabilities::IsExtensionAvailable(std::string_view extension) const

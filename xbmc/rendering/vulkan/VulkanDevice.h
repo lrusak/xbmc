@@ -13,6 +13,7 @@
 #include "VulkanShaderCompiler.h"
 #include "utils/Geometry.h"
 
+#include <algorithm>
 #include <array>
 #include <atomic>
 #include <concepts>
@@ -38,6 +39,13 @@ struct Vertex;
 class CVulkanDevice;
 class CVulkanResources;
 
+//! \brief Base of the objects that are not Vulkan handles but have to outlive the frames in flight
+class IVulkanRetirable
+{
+public:
+  virtual ~IVulkanRetirable() = default;
+};
+
 //! \brief The objects that the device can retire, monostate is one that is destroyed
 using CVulkanRetired = std::variant<std::monostate,
                                     std::unique_ptr<vk::raii::Buffer>,
@@ -46,7 +54,10 @@ using CVulkanRetired = std::variant<std::monostate,
                                     std::unique_ptr<vk::raii::DescriptorSet>,
                                     std::unique_ptr<vk::raii::DeviceMemory>,
                                     std::unique_ptr<vk::raii::Image>,
-                                    std::unique_ptr<vk::raii::ImageView>>;
+                                    std::unique_ptr<vk::raii::ImageView>,
+                                    std::unique_ptr<vk::raii::Sampler>,
+                                    std::unique_ptr<vk::raii::SamplerYcbcrConversion>,
+                                    std::unique_ptr<IVulkanRetirable>>;
 
 //! \brief The types of the objects that the device can retire
 template<typename T>
@@ -143,6 +154,13 @@ public:
   vk::raii::PipelineCache& GetPipelineCache() { return *m_pipelineCache; }
 
   vk::raii::Device& GetDevice() { return *m_device; }
+  //! \brief True if something was drawn since the frame began
+  bool HasFrameCommands() const
+  {
+    return std::ranges::any_of(m_passes,
+                               [](const FramePass& pass) { return !pass.buffers.empty(); });
+  }
+  uint32_t GetGraphicsQueueFamilyIndex() const { return m_graphicsQueueFamilyIndex; }
   vk::raii::PhysicalDevice& GetPhysicalDevice() { return *m_physicalDevice; }
   vk::raii::Queue& GetGraphicsQueue() { return *m_graphicsQueue; }
   vk::raii::CommandPool& GetCommandPool() { return *m_commandPool; }
@@ -162,6 +180,12 @@ public:
 
   //! \brief The size of the swapchain images
   const vk::Extent2D& GetExtent() const { return m_extent; }
+
+  //! \brief Record a barrier before the passes of this frame, for images that something else wrote
+  void AddFrameBarrier(const vk::ImageMemoryBarrier& barrier)
+  {
+    m_frameBarriers.push_back(barrier);
+  }
 
   //! \brief The target that draws are recorded for
   const CVulkanRenderTarget& GetRenderTarget() const { return *m_passes.back().target; }
@@ -226,6 +250,7 @@ private:
   std::vector<FramePass> m_passes;
   //! \brief Start the passes of the next frame with the swapchain pass
   void ResetFramePasses();
+  std::vector<vk::ImageMemoryBarrier> m_frameBarriers;
   std::vector<vk::raii::CommandBuffer> m_frameCommandBuffers;
 
   struct RetiredObject

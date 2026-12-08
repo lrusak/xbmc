@@ -23,6 +23,7 @@ enum class VULKANSHADER
   TEXTURE_NOBLEND,
   MULTI_BLENDCOLOR,
   VIDEO_YUV420,
+  VIDEO_YUV,
 };
 } // namespace VULKAN
 } // namespace RENDERING

@@ -36,7 +36,10 @@ uint32_t GetStencilCompareMask(STENCIL_LAYER layer);
 class CVulkanShader
 {
 public:
-  explicit CVulkanShader(CVulkanDevice& device, VULKANSHADER method);
+  //! \param immutableSampler the sampler of the shader, if the set layout has to be made with one
+  explicit CVulkanShader(CVulkanDevice& device,
+                         VULKANSHADER method,
+                         vk::Sampler immutableSampler = {});
   CVulkanShader() = delete;
   ~CVulkanShader() = default;
 
@@ -82,6 +85,8 @@ private:
 
   CVulkanDevice& m_device;
   VULKANSHADER m_method;
+
+  vk::Sampler m_immutableSampler;
 
   bool m_alpha = false;
   bool m_premultiplied = false;

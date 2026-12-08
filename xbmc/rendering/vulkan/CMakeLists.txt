@@ -2,6 +2,7 @@ set(SOURCES RenderSystemVulkan.cpp
             VulkanCapabilities.cpp
             VulkanDebug.cpp
             VulkanDevice.cpp
+            VulkanDmaBuf.cpp
             VulkanRenderTarget.cpp
             VulkanResources.cpp
             VulkanShader.cpp
@@ -12,6 +13,7 @@ set(HEADERS RenderSystemVulkan.h
             VulkanCapabilities.h
             VulkanDebug.h
             VulkanDevice.h
+            VulkanDmaBuf.h
             VulkanRenderTarget.h
             VulkanResources.h
             VulkanShader.h
