@@ -44,7 +44,7 @@ CRendererVulkan::~CRendererVulkan()
 
 bool CRendererVulkan::Configure(const VideoPicture& picture, float fps, unsigned int orientation)
 {
-  m_format = picture.videoBuffer->GetFormat();
+  m_format = GetPixelFormat(*picture.videoBuffer);
   if (m_format != AV_PIX_FMT_YUV420P && m_format != AV_PIX_FMT_NV12)
   {
     CLog::LogF(LOGERROR, "unsupported pixel format {}", static_cast<int>(m_format));
@@ -70,7 +70,7 @@ bool CRendererVulkan::Configure(const VideoPicture& picture, float fps, unsigned
 
 bool CRendererVulkan::ConfigChanged(const VideoPicture& picture)
 {
-  return picture.videoBuffer->GetFormat() != m_format;
+  return GetPixelFormat(*picture.videoBuffer) != m_format;
 }
 
 void CRendererVulkan::AddVideoPicture(const VideoPicture& picture, int index)
@@ -149,6 +149,11 @@ bool CRendererVulkan::Supports(ERENDERFEATURE feature) const
 bool CRendererVulkan::Supports(ESCALINGMETHOD method) const
 {
   return method == VS_SCALINGMETHOD_LINEAR || method == VS_SCALINGMETHOD_NEAREST;
+}
+
+AVPixelFormat CRendererVulkan::GetPixelFormat(CVideoBuffer& buffer) const
+{
+  return buffer.GetFormat();
 }
 
 void CRendererVulkan::DeleteImages(Buffer& buffer)

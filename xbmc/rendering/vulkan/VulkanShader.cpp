@@ -22,6 +22,12 @@
 
 using namespace KODI::RENDERING::VULKAN;
 
+namespace
+{
+//! \brief The most descriptors a Y'CbCr sampler takes, one for each plane
+constexpr uint32_t MAX_YCBCR_PLANES = 3;
+} // namespace
+
 std::vector<std::string> KODI::RENDERING::VULKAN::GetDefines(VULKANSHADER method)
 {
   switch (method)
@@ -36,6 +42,8 @@ std::vector<std::string> KODI::RENDERING::VULKAN::GetDefines(VULKANSHADER method
       return {"XBMC_MULTI", "XBMC_BLENDCOLOR"};
     case VULKANSHADER::VIDEO_YUV420:
       return {"XBMC_YUV420"};
+    case VULKANSHADER::VIDEO_YUV:
+      return {"XBMC_YUV"};
     default:
       return {};
   }
@@ -49,9 +57,12 @@ uint32_t KODI::RENDERING::VULKAN::GetStencilCompareMask(STENCIL_LAYER layer)
   return 1U << static_cast<unsigned int>(layer);
 }
 
-CVulkanShader::CVulkanShader(CVulkanDevice& device, VULKANSHADER method)
+CVulkanShader::CVulkanShader(CVulkanDevice& device,
+                             VULKANSHADER method,
+                             vk::Sampler immutableSampler)
   : m_device(device),
-    m_method(method)
+    m_method(method),
+    m_immutableSampler(immutableSampler)
 {
 }
 
@@ -82,6 +93,8 @@ void CVulkanShader::CreateUniqueDescriptorLayout()
       .setDescriptorType(vk::DescriptorType::eCombinedImageSampler)
       .setDescriptorCount(1)
       .setStageFlags(vk::ShaderStageFlagBits::eFragment);
+  if (m_immutableSampler)
+    descriptorSetLayoutBinding.setImmutableSamplers(m_immutableSampler);
 
   descriptorSetLayoutBindings.emplace_back(descriptorSetLayoutBinding);
 
@@ -128,7 +141,7 @@ void CVulkanShader::CreateUniquePipelineLayout()
                                                sizeof(glm::mat4), sizeof(glm::mat4));
   const std::array<vk::PushConstantRange, 2> pushConstantRanges{pushConstantRange,
                                                                 yuvConstantRange};
-  if (m_method == VULKANSHADER::VIDEO_YUV420)
+  if (m_method == VULKANSHADER::VIDEO_YUV420 || m_method == VULKANSHADER::VIDEO_YUV)
     pipelineLayoutCreateInfo.setPushConstantRanges(pushConstantRanges);
   else
     pipelineLayoutCreateInfo.setPushConstantRanges(pushConstantRange);
@@ -312,7 +325,8 @@ void CVulkanShader::CreateUniqueTextureSampler()
 
 CVulkanUnique<vk::raii::DescriptorPool> CVulkanShader::CreateUniqueDescriptorPool()
 {
-  uint32_t samplers = 1;
+  // a sampler with a Y'CbCr conversion takes a descriptor for each plane of its format
+  uint32_t samplers = m_immutableSampler ? MAX_YCBCR_PLANES : 1;
   if (m_method == VULKANSHADER::MULTI || m_method == VULKANSHADER::MULTI_BLENDCOLOR)
     samplers = 2;
   else if (m_method == VULKANSHADER::VIDEO_YUV420)
