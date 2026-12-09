@@ -44,6 +44,7 @@ public:
   void UpdateDescriptorWrites(const vk::raii::DescriptorSet& descriptorSet,
                               vk::ImageView imageView,
                               vk::ImageView diffuseImageView,
+                              vk::ImageView thirdImageView = {},
                               bool nearest = false);
 
   //! \brief Record a draw of indexed triangles into a secondary command buffer for this frame
@@ -55,6 +56,7 @@ public:
                   vk::DeviceSize vertexOffset,
                   vk::Buffer indexBuffer,
                   uint32_t indexCount,
+                  const glm::mat4* fragmentMatrix = nullptr,
                   STENCIL_LAYER stencilWrite = STENCIL_LAYER::NONE);
 
   void SetAlpha(bool alpha) { m_alpha = alpha; }

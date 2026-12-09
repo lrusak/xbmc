@@ -120,7 +120,7 @@ void CGUIQuadDrawerVulkan::Draw(const float (&x)[4],
 
   auto& commandBuffer = device.AcquireFrameCommandBuffer();
   shader.RecordDraw(commandBuffer, **m_descriptorSet, vertexBuffer, vertexOffset, **m_indexBuffer,
-                    6, stencilWrite);
+                    6, nullptr, stencilWrite);
   device.AddFrameCommandBuffer(commandBuffer);
 }
 

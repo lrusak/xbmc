@@ -14,6 +14,7 @@
 #include "VulkanShaderCompiler.h"
 #include "windowing/WinSystem.h"
 
+#include <array>
 #include <map>
 #include <optional>
 #include <stdexcept>
@@ -37,6 +38,8 @@ std::vector<std::string> GetDefines(VULKANSHADER method)
       return {"XBMC_MULTI"};
     case VULKANSHADER::MULTI_BLENDCOLOR:
       return {"XBMC_MULTI", "XBMC_BLENDCOLOR"};
+    case VULKANSHADER::VIDEO_YUV420:
+      return {"XBMC_YUV420"};
     default:
       return {};
   }
@@ -91,6 +94,19 @@ void CVulkanShader::CreateUniqueDescriptorLayout()
     descriptorSetLayoutBindings.emplace_back(descriptorSetLayoutBinding);
   }
 
+  if (m_method == VULKANSHADER::VIDEO_YUV420)
+  {
+    for (uint32_t binding : {2, 3})
+    {
+      descriptorSetLayoutBinding.setBinding(binding)
+          .setDescriptorType(vk::DescriptorType::eCombinedImageSampler)
+          .setDescriptorCount(1)
+          .setStageFlags(vk::ShaderStageFlagBits::eFragment);
+
+      descriptorSetLayoutBindings.emplace_back(descriptorSetLayoutBinding);
+    }
+  }
+
   vk::DescriptorSetLayoutCreateInfo descriptorSetLayoutCreateInfo;
   descriptorSetLayoutCreateInfo.setBindings(descriptorSetLayoutBindings);
 
@@ -106,7 +122,15 @@ void CVulkanShader::CreateUniquePipelineLayout()
   // the projection of the draw
   const vk::PushConstantRange pushConstantRange(vk::ShaderStageFlagBits::eVertex, 0,
                                                 sizeof(glm::mat4));
-  pipelineLayoutCreateInfo.setPushConstantRanges(pushConstantRange);
+  // the matrix of the YUV shader follows the projection
+  const vk::PushConstantRange yuvConstantRange(vk::ShaderStageFlagBits::eFragment,
+                                               sizeof(glm::mat4), sizeof(glm::mat4));
+  const std::array<vk::PushConstantRange, 2> pushConstantRanges{pushConstantRange,
+                                                                yuvConstantRange};
+  if (m_method == VULKANSHADER::VIDEO_YUV420)
+    pipelineLayoutCreateInfo.setPushConstantRanges(pushConstantRanges);
+  else
+    pipelineLayoutCreateInfo.setPushConstantRanges(pushConstantRange);
 
   m_pipelineLayout =
       std::make_unique<vk::raii::PipelineLayout>(m_device.GetDevice(), pipelineLayoutCreateInfo);
@@ -290,6 +314,8 @@ CVulkanUnique<vk::raii::DescriptorPool> CVulkanShader::CreateUniqueDescriptorPoo
   uint32_t samplers = 1;
   if (m_method == VULKANSHADER::MULTI || m_method == VULKANSHADER::MULTI_BLENDCOLOR)
     samplers = 2;
+  else if (m_method == VULKANSHADER::VIDEO_YUV420)
+    samplers = 3;
 
   const vk::DescriptorPoolSize descriptorPoolSize(vk::DescriptorType::eCombinedImageSampler,
                                                   samplers);
@@ -317,6 +343,7 @@ CVulkanUnique<vk::raii::DescriptorSet> CVulkanShader::CreateUniqueDescriptorSet(
 void CVulkanShader::UpdateDescriptorWrites(const vk::raii::DescriptorSet& descriptorSet,
                                            vk::ImageView imageView,
                                            vk::ImageView diffuseImageView,
+                                           vk::ImageView thirdImageView,
                                            bool nearest)
 {
   const vk::Sampler sampler = nearest ? **m_nearestSampler : **m_sampler;
@@ -330,6 +357,11 @@ void CVulkanShader::UpdateDescriptorWrites(const vk::raii::DescriptorSet& descri
       .setImageView(diffuseImageView)
       .setImageLayout(vk::ImageLayout::eShaderReadOnlyOptimal);
 
+  vk::DescriptorImageInfo thirdImageInfo;
+  thirdImageInfo.setSampler(sampler)
+      .setImageView(thirdImageView)
+      .setImageLayout(vk::ImageLayout::eShaderReadOnlyOptimal);
+
   std::vector<vk::WriteDescriptorSet> descriptorWrites;
 
   vk::WriteDescriptorSet writeDescriptorSet;
@@ -341,9 +373,17 @@ void CVulkanShader::UpdateDescriptorWrites(const vk::raii::DescriptorSet& descri
 
   descriptorWrites.emplace_back(writeDescriptorSet);
 
-  if (m_method == VULKANSHADER::MULTI || m_method == VULKANSHADER::MULTI_BLENDCOLOR)
+  if (m_method == VULKANSHADER::MULTI || m_method == VULKANSHADER::MULTI_BLENDCOLOR ||
+      m_method == VULKANSHADER::VIDEO_YUV420)
   {
     writeDescriptorSet.setDstBinding(2).setImageInfo(diffuseImageInfo);
+
+    descriptorWrites.emplace_back(writeDescriptorSet);
+  }
+
+  if (m_method == VULKANSHADER::VIDEO_YUV420)
+  {
+    writeDescriptorSet.setDstBinding(3).setImageInfo(thirdImageInfo);
 
     descriptorWrites.emplace_back(writeDescriptorSet);
   }
@@ -357,6 +397,7 @@ void CVulkanShader::RecordDraw(vk::raii::CommandBuffer& commandBuffer,
                                vk::DeviceSize vertexOffset,
                                vk::Buffer indexBuffer,
                                uint32_t indexCount,
+                               const glm::mat4* fragmentMatrix,
                                STENCIL_LAYER stencilWrite)
 {
   const auto& target = m_device.GetRenderTarget();
@@ -390,6 +431,11 @@ void CVulkanShader::RecordDraw(vk::raii::CommandBuffer& commandBuffer,
                                    descriptorSet, {});
   commandBuffer.pushConstants<glm::mat4>(*(*m_pipelineLayout), vk::ShaderStageFlagBits::eVertex, 0,
                                          m_device.GetProjection());
+  if (fragmentMatrix)
+  {
+    commandBuffer.pushConstants<glm::mat4>(*(*m_pipelineLayout), vk::ShaderStageFlagBits::eFragment,
+                                           sizeof(glm::mat4), *fragmentMatrix);
+  }
   commandBuffer.drawIndexed(indexCount, 1, 0, 0, 0);
   commandBuffer.end();
 }
