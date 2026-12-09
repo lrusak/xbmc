@@ -131,7 +131,7 @@ void CGUIQuadDrawerVulkan::DrawTexturedQuad(const CPoint corners[4],
                                             const float depth)
 {
   auto& vulkanTexture = static_cast<CTextureVulkan&>(texture);
-  vulkanTexture.LoadToGPU();
+  const vk::DescriptorSet descriptorSet = vulkanTexture.GetDescriptorSet();
 
   auto* renderSystem = static_cast<CRenderSystemVulkan*>(CServiceBroker::GetRenderSystem());
   auto& device = renderSystem->GetDevice();
@@ -142,18 +142,6 @@ void CGUIQuadDrawerVulkan::DrawTexturedQuad(const CPoint corners[4],
     std::tie(m_texturedIndexBuffer, m_texturedIndexBufferMemory) =
         device.GetResources().CreateUniqueIndexBuffer(6);
     device.GetResources().UpdateIndexBuffer(*m_texturedIndexBufferMemory, {0, 1, 2, 2, 3, 0});
-  }
-
-  // the texture can be reloaded, which destroys the view the descriptors were written with
-  TexturedQuadDescriptors& descriptors = m_texturedQuads[&texture];
-  const vk::ImageView view = *vulkanTexture.GetImageView();
-  if (!descriptors.set || descriptors.view != view)
-  {
-    descriptors.set.reset();
-    descriptors.pool = shader.CreateUniqueDescriptorPool();
-    descriptors.set = shader.CreateUniqueDescriptorSet(*descriptors.pool);
-    descriptors.view = view;
-    shader.UpdateDescriptorWrites(*descriptors.set, view, view);
   }
 
   const glm::vec4 channels = GetChannels(color);
@@ -181,14 +169,13 @@ void CGUIQuadDrawerVulkan::DrawTexturedQuad(const CPoint corners[4],
   shader.SetAlpha(true);
 
   auto& commandBuffer = device.AcquireFrameCommandBuffer();
-  shader.RecordDraw(commandBuffer, **descriptors.set, vertexBuffer, vertexOffset,
+  shader.RecordDraw(commandBuffer, descriptorSet, vertexBuffer, vertexOffset,
                     **m_texturedIndexBuffer, 6);
   device.AddFrameCommandBuffer(commandBuffer);
 }
 
 void CGUIQuadDrawerVulkan::Release()
 {
-  m_texturedQuads.clear();
   m_texturedIndexBuffer.reset();
   m_texturedIndexBufferMemory.reset();
 

@@ -13,7 +13,6 @@
 #include "utils/Geometry.h"
 #include "windowing/GraphicContext.h"
 
-#include <map>
 #include <memory>
 
 #include <glm/glm.hpp>
@@ -69,14 +68,6 @@ private:
   KODI::RENDERING::VULKAN::CVulkanUnique<vk::raii::DescriptorPool> m_descriptorPool;
   KODI::RENDERING::VULKAN::CVulkanUnique<vk::raii::DescriptorSet> m_descriptorSet;
 
-  //! \brief The descriptors DrawTexturedQuad() draws a texture with
-  struct TexturedQuadDescriptors
-  {
-    vk::ImageView view;
-    KODI::RENDERING::VULKAN::CVulkanUnique<vk::raii::DescriptorPool> pool;
-    KODI::RENDERING::VULKAN::CVulkanUnique<vk::raii::DescriptorSet> set;
-  };
-  std::map<const CTexture*, TexturedQuadDescriptors> m_texturedQuads;
   KODI::RENDERING::VULKAN::CVulkanUnique<vk::raii::Buffer> m_texturedIndexBuffer;
   KODI::RENDERING::VULKAN::CVulkanUnique<vk::raii::DeviceMemory> m_texturedIndexBufferMemory;
 };
