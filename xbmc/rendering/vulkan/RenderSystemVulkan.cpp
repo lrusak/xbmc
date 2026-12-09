@@ -121,6 +121,7 @@ bool CRenderSystemVulkan::DestroyRenderSystem()
 {
   m_splashImage.reset();
   CGUITexture::UnregisterDrawQuad();
+  CGUITexture::UnregisterDrawTexturedQuad();
   m_quadDrawer.Release();
 
   // the shaders own pipelines and samplers that submitted frames can still use

@@ -126,6 +126,51 @@ void CGUIQuadDrawerVulkan::Draw(std::span<const float, 4> x,
   device.AddFrameCommandBuffer(commandBuffer);
 }
 
+void CGUIQuadDrawerVulkan::DrawTexturedQuad(std::span<const CPoint, 4> corners,
+                                            const CRect& texCoords,
+                                            KODI::UTILS::COLOR::Color color,
+                                            CTexture& texture,
+                                            const float depth)
+{
+  auto& vulkanTexture = static_cast<CTextureVulkan&>(texture);
+  const vk::DescriptorSet descriptorSet = vulkanTexture.GetDescriptorSet();
+  if (!descriptorSet)
+    return;
+
+  auto* renderSystem = static_cast<CRenderSystemVulkan*>(CServiceBroker::GetRenderSystem());
+  auto& device = renderSystem->GetDevice();
+  auto& shader = renderSystem->GetShader(VULKANSHADER::TEXTURE);
+
+  const glm::vec4 channels = GetChannels(color);
+  const auto uv = std::to_array<glm::vec2>({{texCoords.x1, texCoords.y1},
+                                            {texCoords.x2, texCoords.y1},
+                                            {texCoords.x2, texCoords.y2},
+                                            {texCoords.x1, texCoords.y2}});
+  std::vector<Vertex> vertices(4);
+  for (int i = 0; i < 4; i++)
+  {
+    vertices[i].pos = glm::vec3(corners[i].x, corners[i].y, 0.0f);
+    vertices[i].color = channels;
+    vertices[i].texCoord0 = uv[i];
+    vertices[i].texCoord1 = glm::vec2(0.0f);
+  }
+
+  vk::Buffer vertexBuffer;
+  vk::DeviceSize vertexOffset{0};
+  if (!device.AllocateFrameVertices(vertices, vertexBuffer, vertexOffset))
+  {
+    CLog::LogF(LOGWARNING, "the vertex buffer of the frame is full");
+    return;
+  }
+
+  shader.SetAlpha(true);
+
+  auto& commandBuffer = device.AcquireFrameCommandBuffer();
+  shader.RecordDraw(commandBuffer, descriptorSet, vertexBuffer, vertexOffset,
+                    device.GetResources().GetQuadIndexBuffer(), 6);
+  device.AddFrameCommandBuffer(commandBuffer);
+}
+
 void CGUIQuadDrawerVulkan::Release()
 {
   // the set is freed to the pool
