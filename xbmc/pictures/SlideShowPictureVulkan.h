@@ -14,10 +14,6 @@ class CTexture;
 
 class CSlideShowPicVulkan : public CSlideShowPic
 {
-public:
-  CSlideShowPicVulkan() = default;
-  ~CSlideShowPicVulkan() override = default;
-
 protected:
   void Render(float* x, float* y, CTexture* pTexture, KODI::UTILS::COLOR::Color color) override;
 };
