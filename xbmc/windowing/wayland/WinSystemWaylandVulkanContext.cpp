@@ -9,6 +9,7 @@
 #include "WinSystemWaylandVulkanContext.h"
 
 #include "ServiceBroker.h"
+#include "cores/RetroPlayer/process/wayland/RPProcessInfoWaylandVulkan.h"
 #include "cores/VideoPlayer/VideoRenderers/RendererVulkan.h"
 #include "guilib/IDirtyRegionSolver.h"
 #include "settings/AdvancedSettings.h"
@@ -47,6 +48,7 @@ bool CWinSystemWaylandVulkanContext::InitWindowSystem()
     return false;
 
   CRendererVulkan::Register();
+  RETRO::CRPProcessInfoWaylandVulkan::Register();
 
   return true;
 }

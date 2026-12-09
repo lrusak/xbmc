@@ -1,6 +1,14 @@
-if(TARGET ${APP_NAME_LC}::EGL)
-  set(SOURCES RPProcessInfoWaylandEGL.cpp)
-  set(HEADERS RPProcessInfoWaylandEGL.h)
+set(SOURCES)
+set(HEADERS)
 
-  core_add_library(rp-process-wayland)
+if(TARGET ${APP_NAME_LC}::EGL)
+  list(APPEND SOURCES RPProcessInfoWaylandEGL.cpp)
+  list(APPEND HEADERS RPProcessInfoWaylandEGL.h)
 endif()
+
+if(TARGET ${APP_NAME_LC}::Vulkan)
+  list(APPEND SOURCES RPProcessInfoWaylandVulkan.cpp)
+  list(APPEND HEADERS RPProcessInfoWaylandVulkan.h)
+endif()
+
+core_add_library(rp-process-wayland)
