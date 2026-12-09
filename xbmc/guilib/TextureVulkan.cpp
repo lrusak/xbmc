@@ -139,7 +139,7 @@ vk::DescriptorSet CTextureVulkan::GetDescriptorSet()
     m_descriptorPool = shader.CreateUniqueDescriptorPool();
     m_descriptorSet = shader.CreateUniqueDescriptorSet(*m_descriptorPool);
     m_descriptorViewId = m_imageViewId;
-    shader.UpdateDescriptorWrites(*m_descriptorSet, view, view,
+    shader.UpdateDescriptorWrites(*m_descriptorSet, view, view, {},
                                   m_scalingMethod == TEXTURE_SCALING::NEAREST);
   }
 
