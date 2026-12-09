@@ -18,6 +18,7 @@
 
 #include <functional>
 #include <optional>
+#include <span>
 #include <vector>
 
 class CTextureInfo
@@ -65,6 +66,12 @@ using DrawQuadFunc = std::function<void(const CRect& coords,
                                         const float depth,
                                         const bool blending)>;
 
+using DrawTexturedQuadFunc = std::function<void(std::span<const CPoint, 4> corners,
+                                                const CRect& texCoords,
+                                                KODI::UTILS::COLOR::Color color,
+                                                CTexture& texture,
+                                                const float depth)>;
+
 using DrawStencilQuadFunc = std::function<void(const CRect& coords, const STENCIL_LAYER mask)>;
 
 class CGUITexture
@@ -78,6 +85,8 @@ public:
                        const DrawQuadFunc& drawQuadFunction,
                        const DrawStencilQuadFunc& drawStencilQuadFunction);
   static void UnregisterDrawQuad();
+  static void RegisterDrawTexturedQuad(const DrawTexturedQuadFunc& drawTexturedQuadFunction);
+  static void UnregisterDrawTexturedQuad();
 
   static CGUITexture* CreateTexture(
       float posX, float posY, float width, float height, const CTextureInfo& texture);
@@ -106,6 +115,14 @@ public:
                        const CRect* texCoords = nullptr,
                        const float depth = 1.0,
                        const bool blending = true);
+
+  //! \brief Draw a texture on a quad given by its corners: top left, top right, bottom
+  //! right, bottom left
+  static void DrawTexturedQuad(std::span<const CPoint, 4> corners,
+                               const CRect& texCoords,
+                               KODI::UTILS::COLOR::Color color,
+                               CTexture& texture,
+                               const float depth);
 
   static void DrawStencilQuad(const CRect& coords, const STENCIL_LAYER mask);
 
@@ -280,5 +297,6 @@ private:
 
   static CreateGUITextureFunc m_createGUITextureFunc;
   static DrawQuadFunc m_drawQuadFunc;
+  static DrawTexturedQuadFunc m_drawTexturedQuadFunc;
   static DrawStencilQuadFunc m_drawStencilQuadFunc;
 };
