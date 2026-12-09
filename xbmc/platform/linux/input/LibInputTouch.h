@@ -42,6 +42,8 @@ private:
     CPoint position;
     // The generic handler expects the pointers that are down to be numbered 0, 1, ...
     int32_t pointer = -1;
+    // The handler does not track this finger, so it takes no pointer number
+    bool ignored = false;
   };
 
   // by libinput seat slot

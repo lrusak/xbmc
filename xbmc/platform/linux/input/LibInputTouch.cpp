@@ -99,11 +99,11 @@ void CLibInputTouch::TouchFrame(uint64_t nanotime)
   auto& handler = CGenericTouchInputHandler::GetInstance();
 
   // the handler expects every pointer that is down to be updated before an event is handled
-  for (const auto& point : m_points)
+  for (auto& point : m_points)
   {
     if (point.second.pointer >= 0 && point.second.event != TouchInputUp)
-      handler.UpdateTouchPointer(point.second.pointer, point.second.position.x,
-                                 point.second.position.y, nanotime);
+      point.second.ignored = !handler.UpdateTouchPointer(
+          point.second.pointer, point.second.position.x, point.second.position.y, nanotime);
   }
 
   // Lifted pointers first. The generic handler moves the pointers after a lifted one down a
@@ -117,13 +117,13 @@ void CLibInputTouch::TouchFrame(uint64_t nanotime)
       continue;
     }
 
-    if (point.pointer >= 0)
+    if (point.pointer >= 0 && !point.ignored)
     {
       handler.HandleTouchInput(TouchInputUp, point.position.x, point.position.y, nanotime,
                                point.pointer);
       for (auto& other : m_points)
       {
-        if (other.second.pointer > point.pointer)
+        if (!other.second.ignored && other.second.pointer > point.pointer)
           --other.second.pointer;
       }
     }
@@ -133,7 +133,7 @@ void CLibInputTouch::TouchFrame(uint64_t nanotime)
   int32_t pointers = 0;
   for (const auto& point : m_points)
   {
-    if (point.second.pointer >= 0)
+    if (point.second.pointer >= 0 && !point.second.ignored)
       ++pointers;
   }
   for (auto& point : m_points)
@@ -144,7 +144,8 @@ void CLibInputTouch::TouchFrame(uint64_t nanotime)
 
   for (auto& point : m_points)
   {
-    if (point.second.event == TouchInputDown || point.second.event == TouchInputMove)
+    if (!point.second.ignored &&
+        (point.second.event == TouchInputDown || point.second.event == TouchInputMove))
     {
       CLog::Log(LOGDEBUG, "CLibInputTouch::{} - touch input frame: event {}, pointer {}",
                 __FUNCTION__, point.second.event, point.second.pointer);
