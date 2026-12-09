@@ -124,8 +124,73 @@ void CGUIQuadDrawerVulkan::Draw(const float (&x)[4],
   device.AddFrameCommandBuffer(commandBuffer);
 }
 
+void CGUIQuadDrawerVulkan::DrawTexturedQuad(const CPoint corners[4],
+                                            const CRect& texCoords,
+                                            KODI::UTILS::COLOR::Color color,
+                                            CTexture& texture,
+                                            const float depth)
+{
+  auto& vulkanTexture = static_cast<CTextureVulkan&>(texture);
+  vulkanTexture.LoadToGPU();
+
+  auto* renderSystem = static_cast<CRenderSystemVulkan*>(CServiceBroker::GetRenderSystem());
+  auto& device = renderSystem->GetDevice();
+  auto& shader = renderSystem->GetShader(VULKANSHADER::TEXTURE);
+
+  if (!m_texturedIndexBuffer)
+  {
+    std::tie(m_texturedIndexBuffer, m_texturedIndexBufferMemory) =
+        device.GetResources().CreateUniqueIndexBuffer(6);
+    device.GetResources().UpdateIndexBuffer(*m_texturedIndexBufferMemory, {0, 1, 2, 2, 3, 0});
+  }
+
+  // the texture can be reloaded, which destroys the view the descriptors were written with
+  TexturedQuadDescriptors& descriptors = m_texturedQuads[&texture];
+  const vk::ImageView view = *vulkanTexture.GetImageView();
+  if (!descriptors.set || descriptors.view != view)
+  {
+    descriptors.set.reset();
+    descriptors.pool = shader.CreateUniqueDescriptorPool();
+    descriptors.set = shader.CreateUniqueDescriptorSet(*descriptors.pool);
+    descriptors.view = view;
+    shader.UpdateDescriptorWrites(*descriptors.set, view, view);
+  }
+
+  const glm::vec4 channels = GetChannels(color);
+  const glm::vec2 uv[4] = {{texCoords.x1, texCoords.y1},
+                           {texCoords.x2, texCoords.y1},
+                           {texCoords.x2, texCoords.y2},
+                           {texCoords.x1, texCoords.y2}};
+  std::vector<Vertex> vertices(4);
+  for (int i = 0; i < 4; i++)
+  {
+    vertices[i].pos = glm::vec3(corners[i].x, corners[i].y, depth);
+    vertices[i].color = channels;
+    vertices[i].texCoord0 = uv[i];
+    vertices[i].texCoord1 = glm::vec2(0.0f);
+  }
+
+  vk::Buffer vertexBuffer;
+  vk::DeviceSize vertexOffset{0};
+  if (!device.AllocateFrameVertices(vertices, vertexBuffer, vertexOffset))
+  {
+    CLog::LogF(LOGWARNING, "the vertex buffer of the frame is full");
+    return;
+  }
+
+  shader.SetAlpha(true);
+
+  auto& commandBuffer = device.AcquireFrameCommandBuffer();
+  shader.RecordDraw(commandBuffer, **descriptors.set, vertexBuffer, vertexOffset,
+                    **m_texturedIndexBuffer, 6);
+  device.AddFrameCommandBuffer(commandBuffer);
+}
+
 void CGUIQuadDrawerVulkan::Release()
 {
+  m_texturedQuads.clear();
+  m_texturedIndexBuffer.reset();
+  m_texturedIndexBufferMemory.reset();
 
   // the set is freed to the pool
   m_descriptorSet.reset();
