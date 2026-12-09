@@ -9,6 +9,7 @@
 #include "WinSystemWaylandVulkanContext.h"
 
 #include "ServiceBroker.h"
+#include "cores/VideoPlayer/VideoRenderers/RendererVulkan.h"
 #include "guilib/IDirtyRegionSolver.h"
 #include "settings/AdvancedSettings.h"
 #include "settings/SettingsComponent.h"
@@ -44,6 +45,8 @@ bool CWinSystemWaylandVulkanContext::InitWindowSystem()
 
   if (!CRenderSystemVulkan::InitRenderSystem())
     return false;
+
+  CRendererVulkan::Register();
 
   return true;
 }

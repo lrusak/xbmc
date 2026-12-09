@@ -122,7 +122,7 @@ void CGUIQuadDrawerVulkan::Draw(std::span<const float, 4> x,
 
   auto& commandBuffer = device.AcquireFrameCommandBuffer();
   shader.RecordDraw(commandBuffer, **m_descriptorSet, vertexBuffer, vertexOffset,
-                    device.GetResources().GetQuadIndexBuffer(), 6, stencilWrite);
+                    device.GetResources().GetQuadIndexBuffer(), 6, nullptr, stencilWrite);
   device.AddFrameCommandBuffer(commandBuffer);
 }
 

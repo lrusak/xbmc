@@ -185,7 +185,7 @@ cmake ../kodi -DCMAKE_INSTALL_PREFIX=/usr/local -DCORE_PLATFORM_NAME=wayland -DA
 ```
 
 > [!NOTE]  
-> Vulkan is only available with Wayland windowing, and needs the libraries from [3.1](#31-build-missing-dependencies). It only renders the GUI, video is not shown yet.
+> Vulkan is only available with Wayland windowing, and needs the libraries from [3.1](#31-build-missing-dependencies).
 
 Or configure build for GBM:
 ```
