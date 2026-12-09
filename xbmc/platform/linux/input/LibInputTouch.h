@@ -42,7 +42,8 @@ private:
     CPoint position;
     // The generic handler expects the pointers that are down to be numbered 0, 1, ...
     int32_t pointer = -1;
-    // The handler does not track this finger, so it takes no pointer number
+    // The handler does not track this finger or has no pointer number for it: it stays out of
+    // the gesture until it lifts
     bool ignored = false;
   };
 

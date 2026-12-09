@@ -119,7 +119,7 @@ TEST_F(TestLibInputTouch, MoveInTheFrameOfALiftCountsForTheSwipe)
   }
 
   // the first finger turns back as the second one lifts, so it is no swipe to the right
-  m_touch.TouchMotion(0, CPoint(460, 400));
+  m_touch.TouchMotion(0, CPoint(400, 400));
   m_touch.TouchUp(1);
   m_touch.TouchFrame(11 * FRAME);
   m_touch.TouchUp(0);
@@ -128,30 +128,27 @@ TEST_F(TestLibInputTouch, MoveInTheFrameOfALiftCountsForTheSwipe)
   EXPECT_EQ(m_recorder.swipes, 0);
 }
 
-// A finger the handler ignores must not take a pointer number from the next tap.
-TEST_F(TestLibInputTouch, TapAfterPanWithIgnoredFingerResting)
+// A third finger gets no pointer number, so it can't take one from the next tap.
+TEST_F(TestLibInputTouch, TapWhileAThirdFingerRests)
 {
-  m_touch.TouchDown(0, CPoint(100, 400));
+  m_touch.TouchDown(0, CPoint(400, 500));
+  m_touch.TouchDown(1, CPoint(600, 500));
   m_touch.TouchFrame(0);
-  for (int step = 1; step <= 5; ++step)
-  {
-    m_touch.TouchMotion(0, CPoint(100.0f + 40.0f * static_cast<float>(step), 400));
-    m_touch.TouchFrame(step * FRAME);
-  }
+  m_touch.TouchDown(2, CPoint(800, 500));
+  m_touch.TouchFrame(FRAME);
 
-  // the second finger lands in the middle of the pan and is ignored
-  m_touch.TouchDown(1, CPoint(800, 600));
-  m_touch.TouchFrame(6 * FRAME);
-  m_touch.TouchMotion(0, CPoint(340, 400));
-  m_touch.TouchFrame(7 * FRAME);
   m_touch.TouchUp(0);
-  m_touch.TouchFrame(8 * FRAME);
+  m_touch.TouchFrame(2 * FRAME);
+  m_touch.TouchUp(1);
+  m_touch.TouchFrame(3 * FRAME);
+  EXPECT_EQ(m_recorder.taps, 1);
+  EXPECT_EQ(m_recorder.tapPointers, 2);
 
   m_touch.TouchDown(0, CPoint(400, 500));
-  m_touch.TouchFrame(9 * FRAME);
+  m_touch.TouchFrame(4 * FRAME);
   m_touch.TouchUp(0);
-  m_touch.TouchFrame(10 * FRAME);
+  m_touch.TouchFrame(5 * FRAME);
 
-  EXPECT_EQ(m_recorder.taps, 1);
+  EXPECT_EQ(m_recorder.taps, 2);
   EXPECT_EQ(m_recorder.tapPointers, 1);
 }
