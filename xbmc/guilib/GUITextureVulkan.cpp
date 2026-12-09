@@ -24,6 +24,10 @@ void CGUITextureVulkan::Register(CGUIQuadDrawerVulkan& quadDrawer)
       { quadDrawer.DrawQuad(coords, color, texture, texCoords, depth, blending); },
       [&quadDrawer](const CRect& coords, const STENCIL_LAYER mask)
       { quadDrawer.DrawStencilQuad(coords, mask); });
+  CGUITexture::RegisterDrawTexturedQuad(
+      [&quadDrawer](const CPoint corners[4], const CRect& texCoords,
+                    KODI::UTILS::COLOR::Color color, CTexture& texture, const float depth)
+      { quadDrawer.DrawTexturedQuad(corners, texCoords, color, texture, depth); });
 }
 
 CGUITexture* CGUITextureVulkan::CreateTexture(

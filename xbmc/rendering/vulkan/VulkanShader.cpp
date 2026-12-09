@@ -262,20 +262,26 @@ const vk::raii::Pipeline& CVulkanShader::GetPipeline(const CVulkanRenderTarget& 
 
 void CVulkanShader::CreateUniqueTextureSampler()
 {
-  vk::SamplerCreateInfo samplerCreateInfo;
-  samplerCreateInfo.setMagFilter(vk::Filter::eLinear)
-      .setMinFilter(vk::Filter::eLinear)
-      .setMipmapMode(vk::SamplerMipmapMode::eNearest)
-      .setAddressModeU(vk::SamplerAddressMode::eClampToEdge)
-      .setAddressModeV(vk::SamplerAddressMode::eClampToEdge)
-      .setAddressModeW(vk::SamplerAddressMode::eRepeat)
-      .setAnisotropyEnable(false)
-      .setCompareEnable(false)
-      .setCompareOp(vk::CompareOp::eAlways)
-      .setBorderColor(vk::BorderColor::eIntOpaqueBlack)
-      .setUnnormalizedCoordinates(false);
+  const auto create = [this](vk::Filter filter)
+  {
+    vk::SamplerCreateInfo samplerCreateInfo;
+    samplerCreateInfo.setMagFilter(filter)
+        .setMinFilter(filter)
+        .setMipmapMode(vk::SamplerMipmapMode::eNearest)
+        .setAddressModeU(vk::SamplerAddressMode::eClampToEdge)
+        .setAddressModeV(vk::SamplerAddressMode::eClampToEdge)
+        .setAddressModeW(vk::SamplerAddressMode::eRepeat)
+        .setAnisotropyEnable(false)
+        .setCompareEnable(false)
+        .setCompareOp(vk::CompareOp::eAlways)
+        .setBorderColor(vk::BorderColor::eIntOpaqueBlack)
+        .setUnnormalizedCoordinates(false);
 
-  m_sampler = std::make_unique<vk::raii::Sampler>(m_device.GetDevice(), samplerCreateInfo);
+    return std::make_unique<vk::raii::Sampler>(m_device.GetDevice(), samplerCreateInfo);
+  };
+
+  m_sampler = create(vk::Filter::eLinear);
+  m_nearestSampler = create(vk::Filter::eNearest);
 }
 
 CVulkanUnique<vk::raii::DescriptorPool> CVulkanShader::CreateUniqueDescriptorPool()
@@ -309,9 +315,10 @@ CVulkanUnique<vk::raii::DescriptorSet> CVulkanShader::CreateUniqueDescriptorSet(
 
 void CVulkanShader::UpdateDescriptorWrites(const vk::raii::DescriptorSet& descriptorSet,
                                            vk::ImageView imageView,
-                                           vk::ImageView diffuseImageView)
+                                           vk::ImageView diffuseImageView,
+                                           bool nearest)
 {
-  const vk::Sampler sampler = **m_sampler;
+  const vk::Sampler sampler = nearest ? **m_nearestSampler : **m_sampler;
 
   vk::DescriptorImageInfo descriptorImageInfo;
   descriptorImageInfo.setSampler(sampler).setImageView(imageView).setImageLayout(

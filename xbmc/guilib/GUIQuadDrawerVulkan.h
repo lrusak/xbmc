@@ -42,6 +42,14 @@ public:
   //! \brief Set a stencil layer where a rectangle is, for the draws that are clipped to it
   void DrawStencilQuad(const CRect& rect, STENCIL_LAYER mask);
 
+  //! \brief Draw a texture on a quad given by its corners: top left, top right, bottom right,
+  //! bottom left
+  void DrawTexturedQuad(const CPoint corners[4],
+                        const CRect& texCoords,
+                        KODI::UTILS::COLOR::Color color,
+                        CTexture& texture,
+                        float depth);
+
   //! \brief Release what is kept for the quads, before the device is destroyed
   void Release();
 
@@ -59,4 +67,7 @@ private:
   KODI::RENDERING::VULKAN::CVulkanUnique<vk::raii::DeviceMemory> m_indexBufferMemory;
   KODI::RENDERING::VULKAN::CVulkanUnique<vk::raii::DescriptorPool> m_descriptorPool;
   KODI::RENDERING::VULKAN::CVulkanUnique<vk::raii::DescriptorSet> m_descriptorSet;
+
+  KODI::RENDERING::VULKAN::CVulkanUnique<vk::raii::Buffer> m_texturedIndexBuffer;
+  KODI::RENDERING::VULKAN::CVulkanUnique<vk::raii::DeviceMemory> m_texturedIndexBufferMemory;
 };

@@ -10,6 +10,7 @@
 
 #include "ServiceBroker.h"
 #include "rendering/vulkan/VulkanResources.h"
+#include "rendering/vulkan/VulkanShader.h"
 #include "utils/log.h"
 
 #include <atomic>
@@ -125,6 +126,25 @@ CTextureVulkan::CTextureVulkan(unsigned int width, unsigned int height, XB_FMT f
 }
 
 CTextureVulkan::~CTextureVulkan() = default;
+
+vk::DescriptorSet CTextureVulkan::GetDescriptorSet()
+{
+  LoadToGPU();
+
+  const vk::ImageView view = **m_imageView;
+  if (!m_descriptorSet || m_descriptorViewId != m_imageViewId)
+  {
+    auto& shader = m_renderSystem->GetShader(KODI::RENDERING::VULKAN::VULKANSHADER::TEXTURE);
+    m_descriptorSet.reset();
+    m_descriptorPool = shader.CreateUniqueDescriptorPool();
+    m_descriptorSet = shader.CreateUniqueDescriptorSet(*m_descriptorPool);
+    m_descriptorViewId = m_imageViewId;
+    shader.UpdateDescriptorWrites(*m_descriptorSet, view, view,
+                                  m_scalingMethod == TEXTURE_SCALING::NEAREST);
+  }
+
+  return **m_descriptorSet;
+}
 
 void CTextureVulkan::LoadToGPU()
 {

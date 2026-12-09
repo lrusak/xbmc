@@ -30,6 +30,13 @@ public:
   //! Changes whenever the image view is recreated, unlike its handle that can be reused
   uint64_t GetImageViewId() const { return m_imageViewId; }
 
+  /*! \brief The descriptor set that draws the texture alone with the texture shader
+   *
+   *  Created on first use and written again when the image view changed, as it does when the
+   *  texture is loaded again. It goes with the texture.
+   */
+  vk::DescriptorSet GetDescriptorSet();
+
 private:
   KODI::RENDERING::VULKAN::CRenderSystemVulkan* m_renderSystem;
   KODI::RENDERING::VULKAN::CVulkanDevice& m_device;
@@ -38,4 +45,9 @@ private:
   KODI::RENDERING::VULKAN::CVulkanUnique<vk::raii::DeviceMemory> m_deviceMemory;
   KODI::RENDERING::VULKAN::CVulkanUnique<vk::raii::ImageView> m_imageView;
   uint64_t m_imageViewId{0};
+
+  // the set is freed to the pool, so it is declared after it
+  uint64_t m_descriptorViewId{0};
+  KODI::RENDERING::VULKAN::CVulkanUnique<vk::raii::DescriptorPool> m_descriptorPool;
+  KODI::RENDERING::VULKAN::CVulkanUnique<vk::raii::DescriptorSet> m_descriptorSet;
 };
