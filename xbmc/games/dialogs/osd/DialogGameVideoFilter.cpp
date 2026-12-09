@@ -307,6 +307,10 @@ const tinyxml2::XMLNode* GetFirstChildOfNode(const tinyxml2::XMLNode& node, cons
 
 void CDialogGameVideoFilter::InitVideoFilters()
 {
+#if defined(HAS_VULKAN)
+  // The Vulkan renderer doesn't support shader presets
+  return;
+#endif
 
   std::vector<VideoFilterProperties> videoFilters;
 

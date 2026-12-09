@@ -10,6 +10,7 @@
 
 #include "ServiceBroker.h"
 #include "cores/RetroPlayer/process/wayland/RPProcessInfoWaylandVulkan.h"
+#include "cores/RetroPlayer/rendering/VideoRenderers/RPRendererGuiTexture.h"
 #include "cores/VideoPlayer/VideoRenderers/RendererVulkan.h"
 #include "guilib/IDirtyRegionSolver.h"
 #include "settings/AdvancedSettings.h"
@@ -49,6 +50,7 @@ bool CWinSystemWaylandVulkanContext::InitWindowSystem()
 
   CRendererVulkan::Register();
   RETRO::CRPProcessInfoWaylandVulkan::Register();
+  RETRO::CRPProcessInfo::RegisterRendererFactory(new RETRO::CRendererFactoryGuiTexture);
 
   return true;
 }
