@@ -49,7 +49,8 @@ public:
 
   void UpdateDescriptorWrites(const vk::raii::DescriptorSet& descriptorSet,
                               vk::ImageView imageView,
-                              vk::ImageView diffuseImageView);
+                              vk::ImageView diffuseImageView,
+                              bool nearest = false);
 
   //! \brief Record a draw of indexed triangles into a secondary command buffer for this frame
   //! \details The draw is clipped to the stencil layer of the graphics context. With a
@@ -88,6 +89,7 @@ private:
   std::map<std::tuple<bool, vk::Format, bool>, vk::raii::Pipeline> m_pipelines;
 
   std::unique_ptr<vk::raii::Sampler> m_sampler;
+  std::unique_ptr<vk::raii::Sampler> m_nearestSampler;
 };
 
 } // namespace VULKAN

@@ -44,6 +44,14 @@ public:
   //! \brief Set a stencil layer where a rectangle is, for the draws that are clipped to it
   void DrawStencilQuad(const CRect& rect, STENCIL_LAYER mask);
 
+  //! \brief Draw a texture on a quad given by its corners: top left, top right, bottom right,
+  //! bottom left
+  void DrawTexturedQuad(std::span<const CPoint, 4> corners,
+                        const CRect& texCoords,
+                        KODI::UTILS::COLOR::Color color,
+                        CTexture& texture,
+                        float depth);
+
   //! \brief Release what is kept for the quads, before the device is destroyed
   void Release();
 
