@@ -24,6 +24,10 @@ using namespace DirectX;
 #include "rendering/gles/RenderSystemGLES.h"
 #endif
 
+#if defined(HAS_VULKAN)
+#include "guilib/GUITexture.h"
+#endif
+
 #if defined(HAS_GL) || defined(HAS_GLES)
 #include "utils/GLUtils.h"
 
@@ -273,6 +277,12 @@ void CRPRendererGuiTexture::RenderInternal(uint8_t alpha)
                    &texCoords);
 
   m_context.DisableGUIShader();
+
+#elif defined(HAS_VULKAN)
+
+  const CRect texCoords(u1, v1, u2, v2);
+  CGUITexture::DrawTexturedQuad(m_rotatedDestCoords.data(), texCoords, color,
+                                *renderBuffer->GetTexture(), -1.0f);
 
 #endif
 }
