@@ -25,6 +25,7 @@
 
 CreateGUITextureFunc CGUITexture::m_createGUITextureFunc;
 DrawQuadFunc CGUITexture::m_drawQuadFunc;
+DrawTexturedQuadFunc CGUITexture::m_drawTexturedQuadFunc;
 DrawStencilQuadFunc CGUITexture::m_drawStencilQuadFunc;
 
 CTextureInfo::CTextureInfo()
@@ -63,6 +64,16 @@ void CGUITexture::UnregisterDrawQuad()
   m_drawQuadFunc = nullptr;
 }
 
+void CGUITexture::UnregisterDrawTexturedQuad()
+{
+  m_drawTexturedQuadFunc = nullptr;
+}
+
+void CGUITexture::RegisterDrawTexturedQuad(const DrawTexturedQuadFunc& drawTexturedQuadFunction)
+{
+  m_drawTexturedQuadFunc = drawTexturedQuadFunction;
+}
+
 CGUITexture* CGUITexture::CreateTexture(
     float posX, float posY, float width, float height, const CTextureInfo& texture)
 {
@@ -90,6 +101,19 @@ void CGUITexture::DrawQuad(const CRect& coords,
         "No GUITexture DrawQuad function available. Did you forget to register?");
 
   m_drawQuadFunc(coords, color, texture, texCoords, depth, blending);
+}
+
+void CGUITexture::DrawTexturedQuad(const CPoint corners[4],
+                                   const CRect& texCoords,
+                                   KODI::UTILS::COLOR::Color color,
+                                   CTexture& texture,
+                                   const float depth)
+{
+  if (!m_drawTexturedQuadFunc)
+    throw std::runtime_error(
+        "No GUITexture DrawTexturedQuad function available. Did you forget to register?");
+
+  m_drawTexturedQuadFunc(corners, texCoords, color, texture, depth);
 }
 
 void CGUITexture::DrawStencilQuad(const CRect& coords, const STENCIL_LAYER mask)
