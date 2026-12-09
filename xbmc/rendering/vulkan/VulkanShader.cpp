@@ -166,7 +166,7 @@ void CVulkanShader::CreateUniqueFragmentShaderModule()
 const vk::raii::Pipeline& CVulkanShader::GetPipeline(const CVulkanRenderTarget& target,
                                                      bool stencilWrite)
 {
-  const auto key = std::make_tuple(m_alpha, target.GetFormat(), stencilWrite);
+  const auto key = std::make_tuple(m_alpha, m_premultiplied, target.GetFormat(), stencilWrite);
   if (const auto it = m_pipelines.find(key); it != m_pipelines.end())
     return it->second;
 
@@ -222,7 +222,7 @@ const vk::raii::Pipeline& CVulkanShader::GetPipeline(const CVulkanRenderTarget& 
 
   vk::PipelineColorBlendAttachmentState colorBlendAttachmentAlpha;
   colorBlendAttachmentAlpha.setBlendEnable(true)
-      .setSrcColorBlendFactor(vk::BlendFactor::eSrcAlpha)
+      .setSrcColorBlendFactor(m_premultiplied ? vk::BlendFactor::eOne : vk::BlendFactor::eSrcAlpha)
       .setDstColorBlendFactor(vk::BlendFactor::eOneMinusSrcAlpha)
       .setColorBlendOp(vk::BlendOp::eAdd)
       .setSrcAlphaBlendFactor(vk::BlendFactor::eOneMinusDstAlpha)

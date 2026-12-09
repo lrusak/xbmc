@@ -65,7 +65,12 @@ public:
                   const glm::mat4* fragmentMatrix = nullptr,
                   STENCIL_LAYER stencilWrite = STENCIL_LAYER::NONE);
 
-  void SetAlpha(bool alpha) { m_alpha = alpha; }
+  //! \param premultiplied the colour of the texture is already multiplied with its alpha
+  void SetAlpha(bool alpha, bool premultiplied = false)
+  {
+    m_alpha = alpha;
+    m_premultiplied = premultiplied;
+  }
 
 private:
   void CreateUniqueDescriptorLayout();
@@ -79,6 +84,7 @@ private:
   VULKANSHADER m_method;
 
   bool m_alpha = false;
+  bool m_premultiplied = false;
 
   std::unique_ptr<vk::raii::DescriptorSetLayout> m_descriptorSetLayout;
 
@@ -88,7 +94,7 @@ private:
   std::unique_ptr<vk::raii::ShaderModule> m_fragShaderModule;
 
   // one pipeline per blend mode, target format and stencil use, created when first drawn
-  std::map<std::tuple<bool, vk::Format, bool>, vk::raii::Pipeline> m_pipelines;
+  std::map<std::tuple<bool, bool, vk::Format, bool>, vk::raii::Pipeline> m_pipelines;
 
   std::unique_ptr<vk::raii::Sampler> m_sampler;
   std::unique_ptr<vk::raii::Sampler> m_nearestSampler;
