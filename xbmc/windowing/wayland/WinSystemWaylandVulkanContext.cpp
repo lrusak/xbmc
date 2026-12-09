@@ -8,6 +8,7 @@
 
 #include "WinSystemWaylandVulkanContext.h"
 
+#include "cores/RetroPlayer/process/wayland/RPProcessInfoWaylandVulkan.h"
 #include "cores/VideoPlayer/VideoRenderers/RendererVulkan.h"
 #include "utils/log.h"
 #include "windowing/WindowSystemFactory.h"
@@ -42,6 +43,7 @@ bool CWinSystemWaylandVulkanContext::InitWindowSystem()
     return false;
 
   CRendererVulkan::Register();
+  RETRO::CRPProcessInfoWaylandVulkan::Register();
 
   return true;
 }
