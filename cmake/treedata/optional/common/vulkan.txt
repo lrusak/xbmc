@@ -1,1 +1,2 @@
 xbmc/rendering/vulkan rendering/vulkan # VULKAN
+xbmc/cores/RetroPlayer/shaders/vulkan cores/RetroPlayer/shaders/vulkan # VULKAN

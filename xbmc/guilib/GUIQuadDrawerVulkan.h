@@ -50,6 +50,13 @@ public:
                         CTexture& texture,
                         float depth);
 
+  //! \brief Draw the image that a descriptor set of the texture shader has, on a quad like above
+  void DrawTexturedQuad(const CPoint corners[4],
+                        const CRect& texCoords,
+                        KODI::UTILS::COLOR::Color color,
+                        vk::DescriptorSet descriptorSet,
+                        float depth);
+
   //! \brief Release what is kept for the quads, before the device is destroyed
   void Release();
 

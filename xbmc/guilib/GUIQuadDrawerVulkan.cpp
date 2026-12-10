@@ -130,9 +130,16 @@ void CGUIQuadDrawerVulkan::DrawTexturedQuad(const CPoint corners[4],
                                             CTexture& texture,
                                             const float depth)
 {
-  auto& vulkanTexture = static_cast<CTextureVulkan&>(texture);
-  const vk::DescriptorSet descriptorSet = vulkanTexture.GetDescriptorSet();
+  DrawTexturedQuad(corners, texCoords, color,
+                   static_cast<CTextureVulkan&>(texture).GetDescriptorSet(), depth);
+}
 
+void CGUIQuadDrawerVulkan::DrawTexturedQuad(const CPoint corners[4],
+                                            const CRect& texCoords,
+                                            KODI::UTILS::COLOR::Color color,
+                                            const vk::DescriptorSet descriptorSet,
+                                            const float depth)
+{
   auto* renderSystem = static_cast<CRenderSystemVulkan*>(CServiceBroker::GetRenderSystem());
   auto& device = renderSystem->GetDevice();
   auto& shader = renderSystem->GetShader(VULKANSHADER::TEXTURE);
