@@ -104,6 +104,46 @@ CVulkanShaderCompiler::CVulkanShaderCompiler(uint32_t apiVersion)
 
 CVulkanShaderCompiler::~CVulkanShaderCompiler() = default;
 
+std::vector<uint32_t> CVulkanShaderCompiler::CompileSource(const std::string& source,
+                                                           const std::string& name,
+                                                           vk::ShaderStageFlagBits stage)
+{
+  shaderc::CompileOptions options;
+  options.SetSourceLanguage(shaderc_source_language_glsl);
+  options.SetTargetEnvironment(shaderc_target_env_vulkan, m_apiVersion >= VK_API_VERSION_1_1
+                                                              ? shaderc_env_version_vulkan_1_1
+                                                              : shaderc_env_version_vulkan_1_0);
+  options.SetOptimizationLevel(shaderc_optimization_level_performance);
+
+  const auto compiled = m_compiler->CompileGlslToSpv(source, GetKind(stage), name.c_str(), options);
+  if (compiled.GetCompilationStatus() != shaderc_compilation_status_success)
+  {
+    CLog::LogF(LOGERROR, "cannot compile the shader {}: {}", name, compiled.GetErrorMessage());
+    return {};
+  }
+
+  return {compiled.cbegin(), compiled.cend()};
+}
+
+std::string CVulkanShaderCompiler::PreprocessSource(const std::string& source,
+                                                    const std::string& name,
+                                                    vk::ShaderStageFlagBits stage)
+{
+  shaderc::CompileOptions options;
+  options.SetSourceLanguage(shaderc_source_language_glsl);
+
+  const auto preprocessed =
+      m_compiler->PreprocessGlsl(source, GetKind(stage), name.c_str(), options);
+  if (preprocessed.GetCompilationStatus() != shaderc_compilation_status_success)
+  {
+    CLog::LogF(LOGERROR, "cannot preprocess the shader {}: {}", name,
+               preprocessed.GetErrorMessage());
+    return {};
+  }
+
+  return {preprocessed.cbegin(), preprocessed.cend()};
+}
+
 std::vector<uint32_t> CVulkanShaderCompiler::Compile(const std::string& file,
                                                      vk::ShaderStageFlagBits stage,
                                                      const std::vector<std::string>& defines)
