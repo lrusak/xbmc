@@ -307,11 +307,6 @@ const tinyxml2::XMLNode* GetFirstChildOfNode(const tinyxml2::XMLNode& node, cons
 
 void CDialogGameVideoFilter::InitVideoFilters()
 {
-#if defined(HAS_VULKAN)
-  // The Vulkan renderer doesn't support shader presets
-  return;
-#endif
-
   std::vector<VideoFilterProperties> videoFilters;
 
   std::string xmlPath;
@@ -323,6 +318,8 @@ void CDialogGameVideoFilter::InitVideoFilters()
   xmlFilename = "ShaderPresetsGLSLP_GLES.xml";
 #elif defined(HAS_GL)
   xmlFilename = "ShaderPresetsGLSLP.xml";
+#elif defined(HAS_VULKAN)
+  xmlFilename = "ShaderPresetsSLANGP.xml";
 #else
   xmlFilename = "ShaderPresetsHLSLP.xml";
 #endif
