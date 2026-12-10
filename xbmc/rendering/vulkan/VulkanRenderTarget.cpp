@@ -20,7 +20,8 @@ CVulkanRenderTarget::CVulkanRenderTarget(const vk::raii::Device& device,
                                          const std::vector<vk::ImageView>& stencilViews,
                                          vk::ImageLayout finalLayout)
   : m_format(format),
-    m_extent(extent)
+    m_extent(extent),
+    m_hasStencil(stencilFormat != vk::Format::eUndefined)
 {
   vk::AttachmentDescription attachmentDescription;
   attachmentDescription.setFormat(format)
@@ -46,8 +47,9 @@ CVulkanRenderTarget::CVulkanRenderTarget(const vk::raii::Device& device,
 
   vk::SubpassDescription subpassDescription;
   subpassDescription.setPipelineBindPoint(vk::PipelineBindPoint::eGraphics)
-      .setColorAttachments(attachmentReference)
-      .setPDepthStencilAttachment(&stencilReference);
+      .setColorAttachments(attachmentReference);
+  if (m_hasStencil)
+    subpassDescription.setPDepthStencilAttachment(&stencilReference);
 
   vk::SubpassDependency subpassDependency;
   subpassDependency.setSrcSubpass(VK_SUBPASS_EXTERNAL)
@@ -75,8 +77,9 @@ CVulkanRenderTarget::CVulkanRenderTarget(const vk::raii::Device& device,
 
   const std::array<vk::SubpassDependency, 2> dependencies{subpassDependency, outputDependency};
 
-  const std::array<vk::AttachmentDescription, 2> attachmentDescriptions{attachmentDescription,
-                                                                        stencilDescription};
+  std::vector<vk::AttachmentDescription> attachmentDescriptions{attachmentDescription};
+  if (m_hasStencil)
+    attachmentDescriptions.emplace_back(stencilDescription);
 
   vk::RenderPassCreateInfo renderPassCreateInfo;
   renderPassCreateInfo.setAttachments(attachmentDescriptions)
@@ -87,7 +90,9 @@ CVulkanRenderTarget::CVulkanRenderTarget(const vk::raii::Device& device,
 
   for (size_t i = 0; i < imageViews.size(); i++)
   {
-    const std::array<vk::ImageView, 2> attachments{imageViews[i], stencilViews[i]};
+    std::vector<vk::ImageView> attachments{imageViews[i]};
+    if (m_hasStencil)
+      attachments.emplace_back(stencilViews[i]);
 
     vk::FramebufferCreateInfo framebufferCreateInfo;
     framebufferCreateInfo.setRenderPass(*m_renderPass)

@@ -98,8 +98,8 @@ private:
   std::unique_ptr<vk::raii::ShaderModule> m_vertShaderModule;
   std::unique_ptr<vk::raii::ShaderModule> m_fragShaderModule;
 
-  // one pipeline per blend mode, target format and stencil use, created when first drawn
-  std::map<std::tuple<bool, bool, vk::Format, bool>, vk::raii::Pipeline> m_pipelines;
+  // one pipeline per blend mode, target format, stencil use and whether the target has a stencil
+  std::map<std::tuple<bool, bool, vk::Format, bool, bool>, vk::raii::Pipeline> m_pipelines;
 
   std::unique_ptr<vk::raii::Sampler> m_sampler;
   std::unique_ptr<vk::raii::Sampler> m_nearestSampler;

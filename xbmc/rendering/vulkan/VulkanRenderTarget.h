@@ -25,6 +25,7 @@ namespace VULKAN
 class CVulkanRenderTarget
 {
 public:
+  //! \param stencilFormat eUndefined for a target without a stencil attachment
   //! \param stencilViews a view of a stencil image for each of the image views, which is cleared
   //! when the pass begins
   //! \param finalLayout the layout the images are left in when the pass ends
@@ -39,11 +40,13 @@ public:
   const vk::raii::RenderPass& GetRenderPass() const { return m_renderPass; }
   const vk::raii::Framebuffer& GetFramebuffer(size_t index) const { return m_framebuffers[index]; }
   vk::Format GetFormat() const { return m_format; }
+  bool HasStencil() const { return m_hasStencil; }
   const vk::Extent2D& GetExtent() const { return m_extent; }
 
 private:
   vk::Format m_format;
   vk::Extent2D m_extent;
+  bool m_hasStencil;
   vk::raii::RenderPass m_renderPass{nullptr};
   std::vector<vk::raii::Framebuffer> m_framebuffers;
 };

@@ -179,7 +179,8 @@ void CVulkanShader::CreateUniqueFragmentShaderModule()
 const vk::raii::Pipeline& CVulkanShader::GetPipeline(const CVulkanRenderTarget& target,
                                                      bool stencilWrite)
 {
-  const auto key = std::make_tuple(m_alpha, m_premultiplied, target.GetFormat(), stencilWrite);
+  const auto key = std::make_tuple(m_alpha, m_premultiplied, target.GetFormat(), stencilWrite,
+                                   target.HasStencil());
   if (const auto it = m_pipelines.find(key); it != m_pipelines.end())
     return it->second;
 
@@ -287,7 +288,7 @@ const vk::raii::Pipeline& CVulkanShader::GetPipeline(const CVulkanRenderTarget& 
       .setPRasterizationState(&rasterizer)
       .setPMultisampleState(&multisampling)
       .setPColorBlendState(&colorBlending)
-      .setPDepthStencilState(&depthStencil)
+      .setPDepthStencilState(target.HasStencil() ? &depthStencil : nullptr)
       .setPDynamicState(&dynamicState)
       .setLayout(*(*m_pipelineLayout))
       .setRenderPass(*target.GetRenderPass())
@@ -432,11 +433,14 @@ void CVulkanShader::RecordDraw(vk::raii::CommandBuffer& commandBuffer,
   commandBuffer.setScissor(0,
                            layer == STENCIL_LAYER::INVALID ? vk::Rect2D{} : m_device.GetScissor());
   // with no layer set the comparison passes everywhere, as no bit is compared
-  commandBuffer.setStencilCompareMask(vk::StencilFaceFlagBits::eFrontAndBack,
-                                      GetStencilCompareMask(layer));
-  commandBuffer.setStencilReference(vk::StencilFaceFlagBits::eFrontAndBack, 0xFF);
-  commandBuffer.setStencilWriteMask(vk::StencilFaceFlagBits::eFrontAndBack,
-                                    writing ? 1U << static_cast<unsigned int>(stencilWrite) : 0);
+  if (target.HasStencil())
+  {
+    commandBuffer.setStencilCompareMask(vk::StencilFaceFlagBits::eFrontAndBack,
+                                        GetStencilCompareMask(layer));
+    commandBuffer.setStencilReference(vk::StencilFaceFlagBits::eFrontAndBack, 0xFF);
+    commandBuffer.setStencilWriteMask(vk::StencilFaceFlagBits::eFrontAndBack,
+                                      writing ? 1U << static_cast<unsigned int>(stencilWrite) : 0);
+  }
   commandBuffer.bindVertexBuffers(0, vertexBuffer, vertexOffset);
   commandBuffer.bindIndexBuffer(indexBuffer, 0, vk::IndexType::eUint16);
   commandBuffer.bindDescriptorSets(vk::PipelineBindPoint::eGraphics, *(*m_pipelineLayout), 0,
