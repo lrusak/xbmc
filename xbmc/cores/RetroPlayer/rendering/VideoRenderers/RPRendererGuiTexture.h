@@ -15,6 +15,10 @@
 
 namespace KODI
 {
+namespace SHADER
+{
+class CShaderTextureVulkan;
+}
 namespace RETRO
 {
 class CRendererFactoryGuiTexture : public IRendererFactory
@@ -52,7 +56,7 @@ public:
   CRPRendererGuiTexture(const CRenderSettings& renderSettings,
                         CRenderContext& context,
                         std::shared_ptr<IRenderBufferPool> bufferPool);
-  ~CRPRendererGuiTexture() override = default;
+  ~CRPRendererGuiTexture() override;
 
   // Public implementation of CRPBaseRenderer
   bool Supports(RENDERFEATURE feature) const override;
@@ -61,6 +65,12 @@ public:
 protected:
   // Protected implementation of CRPBaseRenderer
   void RenderInternal(uint8_t alpha) override;
+
+private:
+#if defined(HAS_VULKAN)
+  //! \brief What the shader preset draws, at the size of the destination
+  std::unique_ptr<SHADER::CShaderTextureVulkan> m_targetTexture;
+#endif
 };
 } // namespace RETRO
 } // namespace KODI

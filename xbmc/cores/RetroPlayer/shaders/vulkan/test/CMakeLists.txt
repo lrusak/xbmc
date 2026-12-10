@@ -1,0 +1,3 @@
+set(SOURCES TestShaderSlang.cpp)
+
+core_add_test_library(retroplayer_shaders_vulkan_test)

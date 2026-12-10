@@ -52,6 +52,15 @@ public:
                         CTexture& texture,
                         float depth);
 
+  //! \brief Draw the image that a descriptor set of the texture shader has, on a quad like above
+  //! \param blending false to ignore the alpha of the image and the colour
+  void DrawTexturedQuad(std::span<const CPoint, 4> corners,
+                        const CRect& texCoords,
+                        KODI::UTILS::COLOR::Color color,
+                        vk::DescriptorSet descriptorSet,
+                        float depth,
+                        bool blending = true);
+
   //! \brief Release what is kept for the quads, before the device is destroyed
   void Release();
 
