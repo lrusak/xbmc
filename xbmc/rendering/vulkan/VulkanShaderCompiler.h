@@ -46,6 +46,23 @@ public:
                                 vk::ShaderStageFlagBits stage,
                                 const std::vector<std::string>& defines);
 
+  /*!
+   * \brief Compile GLSL that is not one of the shaders of the system
+   * \param name the name of the source for the messages
+   * \return the SPIR-V, empty if the shader doesn't compile, with the reason in the log
+   */
+  std::vector<uint32_t> CompileSource(const std::string& source,
+                                      const std::string& name,
+                                      vk::ShaderStageFlagBits stage);
+
+  /*!
+   * \brief Resolve the macros and the conditionals of GLSL that CompileSource compiles
+   * \return the text that is compiled, empty if it can't be preprocessed
+   */
+  std::string PreprocessSource(const std::string& source,
+                               const std::string& name,
+                               vk::ShaderStageFlagBits stage);
+
 private:
   uint32_t m_apiVersion;
   std::unique_ptr<shaderc::Compiler> m_compiler;
