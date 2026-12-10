@@ -457,7 +457,7 @@ case $host in
     platform_os="linux"
     meson_system="linux"
     ffmpeg_options_default="--enable-vaapi --enable-vdpau --cpu=$ffmpeg_cpu"
-    target_platform="x11 wayland gbm"
+    target_platform="wayland"
   ;;
   wasm32*-unknown-emscripten*)
     if test "x$use_cpu" = "xauto"; then
@@ -629,8 +629,8 @@ if test -z $use_tarballs; then
 fi
 
 if test "$platform_os" = "linux"; then
-  if test "$app_rendersystem" != "gl" && test "$app_rendersystem" != "gles"; then
-    AC_MSG_ERROR(Rendersystem is required for linux - must be gl or gles)
+  if test "$app_rendersystem" != "gl" && test "$app_rendersystem" != "gles" && test "$app_rendersystem" != "vulkan"; then
+    AC_MSG_ERROR(Rendersystem is required for linux - must be gl or gles or vulkan)
   fi
 fi
 
