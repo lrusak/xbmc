@@ -158,8 +158,18 @@ public:
   void AddCommandBuffers(std::vector<vk::raii::CommandBuffer>& commandBuffers);
   void AddFrameCommandBuffer(const vk::raii::CommandBuffer& commandBuffer)
   {
-    m_passes.back().buffers.emplace_back(*commandBuffer);
+    CurrentPass().buffers.emplace_back(*commandBuffer);
   }
+
+  /*!
+   * \brief Record the draws until EndOffscreenPass() to a target other than the swapchain
+   * \details The pass runs before the swapchain pass, so it can only read images that nothing
+   * draws to in the frame, or the output of an earlier offscreen pass. The viewport, scissor and
+   * projection are those of the target until the pass ends.
+   * \param framebufferIndex the framebuffer of the target to draw to
+   */
+  void BeginOffscreenPass(const CVulkanRenderTarget& target, uint32_t framebufferIndex);
+  void EndOffscreenPass();
 
   CVulkanCapabilities& GetCapabilities() { return *m_capabilities; }
   CVulkanShaderCompiler& GetShaderCompiler() { return *m_shaderCompiler; }
@@ -169,7 +179,10 @@ public:
   //! \brief True if something was drawn since the frame began
   bool HasFrameCommands() const
   {
-    return std::ranges::any_of(m_passes, [](const FramePass& pass) { return !pass.buffers.empty(); });
+    return std::ranges::any_of(m_passes,
+                               [](const FramePass& pass) { return !pass.buffers.empty(); }) ||
+           std::ranges::any_of(m_offscreenPasses,
+                               [](const FramePass& pass) { return !pass.buffers.empty(); });
   }
   uint32_t GetGraphicsQueueFamilyIndex() const { return m_graphicsQueueFamilyIndex; }
   vk::raii::PhysicalDevice& GetPhysicalDevice() { return *m_physicalDevice; }
@@ -203,9 +216,9 @@ public:
   }
 
   //! \brief The target that draws are recorded for
-  const CVulkanRenderTarget& GetRenderTarget() const { return *m_passes.back().target; }
+  const CVulkanRenderTarget& GetRenderTarget() const { return *CurrentPass().target; }
   //! \brief The framebuffer of the current target that draws are recorded for
-  uint32_t GetFramebufferIndex() const { return m_passes.back().framebufferIndex; }
+  uint32_t GetFramebufferIndex() const { return CurrentPass().framebufferIndex; }
 
 private:
   //! \brief The format and color space of the swapchain, none if the surface has no usable one
@@ -262,6 +275,23 @@ private:
   };
   //! \brief The passes of the frame in the order they run, the last is the one draws are added to
   std::vector<FramePass> m_passes;
+  //! \brief The passes that run before m_passes, and the one that draws are added to
+  std::vector<FramePass> m_offscreenPasses;
+  std::optional<size_t> m_activeOffscreenPass;
+  struct SavedState
+  {
+    vk::Viewport viewport;
+    vk::Rect2D scissor;
+    glm::mat4 projection;
+  } m_savedState;
+  FramePass& CurrentPass()
+  {
+    return m_activeOffscreenPass ? m_offscreenPasses[*m_activeOffscreenPass] : m_passes.back();
+  }
+  const FramePass& CurrentPass() const
+  {
+    return m_activeOffscreenPass ? m_offscreenPasses[*m_activeOffscreenPass] : m_passes.back();
+  }
   //! \brief Start the passes of the next frame with the swapchain pass
   void ResetFramePasses();
   std::vector<vk::ImageMemoryBarrier> m_frameBarriers;

@@ -415,6 +415,8 @@ void CVulkanDevice::CleanupSwapChain()
 {
   m_frameCommandBuffers.clear();
   m_passes.clear();
+  m_offscreenPasses.clear();
+  m_activeOffscreenPass.reset();
   m_renderTarget.reset();
   m_stencilAttachments.clear();
   m_imageViews.clear();
@@ -471,7 +473,28 @@ std::vector<vk::raii::CommandBuffer> CVulkanDevice::CreateUniqueCommandBuffers()
 
 void CVulkanDevice::AddCommandBuffers(std::vector<vk::raii::CommandBuffer>& commandBuffers)
 {
-  m_passes.back().buffers.emplace_back(*commandBuffers[m_imageIndex]);
+  CurrentPass().buffers.emplace_back(*commandBuffers[m_imageIndex]);
+}
+
+void CVulkanDevice::BeginOffscreenPass(const CVulkanRenderTarget& target, uint32_t framebufferIndex)
+{
+  m_savedState = {m_viewport, m_scissor, m_projection};
+
+  const vk::Extent2D& extent = target.GetExtent();
+  m_viewport = vk::Viewport(0.0f, 0.0f, static_cast<float>(extent.width),
+                            static_cast<float>(extent.height), 0.0f, 1.0f);
+  m_scissor = vk::Rect2D({0, 0}, extent);
+
+  m_offscreenPasses.push_back({&target, framebufferIndex, {}});
+  m_activeOffscreenPass = m_offscreenPasses.size() - 1;
+}
+
+void CVulkanDevice::EndOffscreenPass()
+{
+  m_activeOffscreenPass.reset();
+  m_viewport = m_savedState.viewport;
+  m_scissor = m_savedState.scissor;
+  m_projection = m_savedState.projection;
 }
 
 void CVulkanDevice::CreateRenderTarget()
@@ -525,6 +548,8 @@ void CVulkanDevice::ResetFramePasses()
 {
   m_frameBarriers.clear();
   m_passes.clear();
+  m_offscreenPasses.clear();
+  m_activeOffscreenPass.reset();
   m_passes.push_back({m_renderTarget.get(), m_imageIndex, {}});
 }
 
@@ -622,7 +647,7 @@ void CVulkanDevice::EndFrame()
   }
 
   // Nothing was drawn: the image is in an undefined layout and cannot be presented
-  if (std::ranges::all_of(m_passes, [](const FramePass& pass) { return pass.buffers.empty(); }))
+  if (!HasFrameCommands())
     return;
 
   auto it = m_imagesInFlightFences.find(m_imageIndex);
@@ -677,8 +702,15 @@ void CVulkanDevice::RecordFrameCommandBuffer()
   }
 
   const std::array<vk::ClearValue, 2> clearValues{};
+  std::vector<const FramePass*> passes;
+  for (const auto& pass : m_offscreenPasses)
+    passes.emplace_back(&pass);
   for (const auto& pass : m_passes)
+    passes.emplace_back(&pass);
+
+  for (const FramePass* passPtr : passes)
   {
+    const FramePass& pass = *passPtr;
     if (pass.buffers.empty())
       continue;
 

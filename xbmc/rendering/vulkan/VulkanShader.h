@@ -87,7 +87,7 @@ private:
   std::unique_ptr<vk::raii::ShaderModule> m_fragShaderModule;
 
   // one pipeline per blend mode and target format, created when first drawn
-  std::map<std::tuple<bool, vk::Format, bool>, vk::raii::Pipeline> m_pipelines;
+  std::map<std::tuple<bool, vk::Format, bool, bool>, vk::raii::Pipeline> m_pipelines;
 
   std::unique_ptr<vk::raii::CommandPool> m_commandPool;
 
