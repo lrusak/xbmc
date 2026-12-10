@@ -180,6 +180,13 @@ public:
   vk::raii::Queue& GetGraphicsQueue() { return *m_graphicsQueue; }
   vk::raii::CommandPool& GetCommandPool() { return *m_commandPool; }
 
+  //! \brief Incremented for every presented frame
+  uint64_t GetFrameNumber() const { return m_frameNumber; }
+
+  size_t GetSwapchainImagesSize() { return m_images.size(); }
+
+  uint32_t GetImageIndex() { return m_imageIndex; }
+
   //! \brief The viewport and the scissor rectangle the draws are recorded with
   //! \param rect in pixels, with the origin at the top left
   void SetViewport(const CRect& rect);

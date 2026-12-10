@@ -64,6 +64,7 @@ public:
   CVulkanDevice& GetDevice() { return *m_device; }
 
   CVulkanShader& GetShader(VULKANSHADER method);
+  CGUIQuadDrawerVulkan& GetQuadDrawer() { return m_quadDrawer; }
 
 protected:
   virtual bool CreateSurface() = 0;

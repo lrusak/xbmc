@@ -25,7 +25,11 @@ using namespace DirectX;
 #endif
 
 #if defined(HAS_VULKAN)
+#include "cores/RetroPlayer/shaders/vulkan/ShaderPresetVulkan.h"
+#include "cores/RetroPlayer/shaders/vulkan/ShaderTextureVulkan.h"
 #include "guilib/GUITexture.h"
+#include "guilib/TextureVulkan.h"
+#include "rendering/vulkan/RenderSystemVulkan.h"
 #endif
 
 #if defined(HAS_GL) || defined(HAS_GLES)
@@ -76,9 +80,11 @@ bool CRenderBufferPoolGuiTexture::IsCompatible(const CRenderVideoSettings& rende
   if (renderSettings.GetScalingMethod() != m_scalingMethod)
     return false;
 
+#if !defined(HAS_VULKAN)
   // Shaders not supported
   if (!renderSettings.GetShaderPreset().empty())
     return false;
+#endif
 
   return true;
 }
@@ -95,7 +101,12 @@ CRPRendererGuiTexture::CRPRendererGuiTexture(const CRenderSettings& renderSettin
                                              std::shared_ptr<IRenderBufferPool> bufferPool)
   : CRPBaseRenderer(renderSettings, context, std::move(bufferPool))
 {
+#if defined(HAS_VULKAN)
+  m_shaderPreset = std::make_unique<SHADER::CShaderPresetVulkan>(m_context);
+#endif
 }
+
+CRPRendererGuiTexture::~CRPRendererGuiTexture() = default;
 
 bool CRPRendererGuiTexture::Supports(RENDERFEATURE feature) const
 {
@@ -281,6 +292,45 @@ void CRPRendererGuiTexture::RenderInternal(uint8_t alpha)
 #elif defined(HAS_VULKAN)
 
   const CRect texCoords(u1, v1, u2, v2);
+
+  UpdateShaders();
+  if (m_bUseShaderPreset)
+  {
+    auto* texture = static_cast<CTextureVulkan*>(renderBuffer->GetTexture());
+    texture->LoadToGPU();
+
+    const auto width = static_cast<unsigned int>(m_fullDestWidth);
+    const auto height = static_cast<unsigned int>(m_fullDestHeight);
+    if (!m_targetTexture || static_cast<unsigned int>(m_targetTexture->GetWidth()) != width ||
+        static_cast<unsigned int>(m_targetTexture->GetHeight()) != height)
+    {
+      m_targetTexture =
+          std::make_unique<SHADER::CShaderTextureVulkan>(width, height, vk::Format::eR8G8B8A8Unorm);
+      if (!m_targetTexture->Create())
+        m_targetTexture.reset();
+    }
+
+    if (m_targetTexture)
+    {
+      SHADER::CShaderTextureVulkanRef source(static_cast<unsigned int>(renderBuffer->GetWidth()),
+                                             static_cast<unsigned int>(renderBuffer->GetHeight()),
+                                             *texture->GetImageView());
+      if (m_shaderPreset->RenderUpdate(source, *m_targetTexture))
+      {
+        auto& renderSystem =
+            static_cast<RENDERING::VULKAN::CRenderSystemVulkan&>(*m_context.Rendering());
+        renderSystem.GetQuadDrawer().DrawTexturedQuad(
+            m_rotatedDestCoords.data(), texCoords, color,
+            m_targetTexture->GetDescriptorSet(renderSystem.GetDevice().GetImageIndex()), -1.0f);
+        return;
+      }
+    }
+
+    // fall back to the plain frame, as the other renderers do
+    m_bShadersNeedUpdate = false;
+    m_bUseShaderPreset = false;
+  }
+
   CGUITexture::DrawTexturedQuad(m_rotatedDestCoords.data(), texCoords, color,
                                 *renderBuffer->GetTexture(), -1.0f);
 
