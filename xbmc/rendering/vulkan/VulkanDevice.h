@@ -52,9 +52,12 @@ using CVulkanRetired = std::variant<std::monostate,
                                     std::unique_ptr<vk::raii::CommandBuffer>,
                                     std::unique_ptr<vk::raii::DescriptorPool>,
                                     std::unique_ptr<vk::raii::DescriptorSet>,
+                                    std::unique_ptr<vk::raii::DescriptorSetLayout>,
                                     std::unique_ptr<vk::raii::DeviceMemory>,
                                     std::unique_ptr<vk::raii::Image>,
                                     std::unique_ptr<vk::raii::ImageView>,
+                                    std::unique_ptr<vk::raii::Pipeline>,
+                                    std::unique_ptr<vk::raii::PipelineLayout>,
                                     std::unique_ptr<vk::raii::Sampler>,
                                     std::unique_ptr<vk::raii::SamplerYcbcrConversion>,
                                     std::unique_ptr<IVulkanRetirable>>;
@@ -177,6 +180,13 @@ public:
   vk::raii::PhysicalDevice& GetPhysicalDevice() { return *m_physicalDevice; }
   vk::raii::Queue& GetGraphicsQueue() { return *m_graphicsQueue; }
   vk::raii::CommandPool& GetCommandPool() { return *m_commandPool; }
+
+  //! \brief Incremented for every presented frame
+  uint64_t GetFrameNumber() const { return m_frameNumber; }
+
+  size_t GetSwapchainImagesSize() { return m_images.size(); }
+
+  uint32_t GetImageIndex() { return m_imageIndex; }
 
   //! \brief The viewport and the scissor rectangle the draws are recorded with
   //! \param rect in pixels, with the origin at the top left
