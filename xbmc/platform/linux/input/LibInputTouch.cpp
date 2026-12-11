@@ -101,7 +101,7 @@ void CLibInputTouch::TouchFrame(uint64_t nanotime)
   // the handler expects every pointer that is down to be updated before an event is handled
   for (auto& point : m_points)
   {
-    if (point.second.pointer >= 0 && !point.second.ignored && point.second.event != TouchInputUp &&
+    if (point.second.pointer >= 0 && !point.second.ignored &&
         !handler.UpdateTouchPointer(point.second.pointer, point.second.position.x,
                                     point.second.position.y, nanotime))
       point.second.ignored = true;

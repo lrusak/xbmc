@@ -128,6 +128,26 @@ TEST_F(TestLibInputTouch, MoveInTheFrameOfALiftCountsForTheSwipe)
   EXPECT_EQ(m_recorder.swipes, 0);
 }
 
+// libinput can report a finger's last move and its lift in the same frame.
+TEST_F(TestLibInputTouch, MoveInTheFrameOfItsOwnLiftCountsForTheSwipe)
+{
+  m_touch.TouchDown(0, CPoint(100, 400));
+  m_touch.TouchFrame(0);
+
+  for (int step = 1; step <= 10; ++step)
+  {
+    m_touch.TouchMotion(0, CPoint(100.0f + 40.0f * static_cast<float>(step), 400));
+    m_touch.TouchFrame(step * FRAME);
+  }
+
+  // the finger turns back as it lifts, so it is no swipe to the right
+  m_touch.TouchMotion(0, CPoint(300, 400));
+  m_touch.TouchUp(0);
+  m_touch.TouchFrame(11 * FRAME);
+
+  EXPECT_EQ(m_recorder.swipes, 0);
+}
+
 // A third finger gets no pointer number, so it can't take one from the next tap.
 TEST_F(TestLibInputTouch, TapWhileAThirdFingerRests)
 {
