@@ -20,15 +20,67 @@ extern "C"
 
 #include <algorithm>
 #include <cmath>
+#include <cstdlib>
 #include <locale>
 #include <sstream>
+
+#include <sys/mman.h>
+
+namespace
+{
+// Diagnostic only: with KODI_RSS_PKT_MMAP set, packet data of 128 KB or more is mapped
+// directly and returned to the kernel on free, bypassing the malloc arenas
+const bool g_pktMmap = std::getenv("KODI_RSS_PKT_MMAP") != nullptr;
+constexpr size_t PKT_HDR = 16;
+constexpr size_t PKT_MMAP_MIN = 128 * 1024;
+struct PktHdr
+{
+  size_t mappedLen; // 0 when allocated with AlignedMalloc
+};
+
+uint8_t* AllocPacketData(size_t size)
+{
+  if (!g_pktMmap)
+    return static_cast<uint8_t*>(KODI::MEMORY::AlignedMalloc(size, 16));
+
+  uint8_t* base = nullptr;
+  size_t mappedLen = 0;
+  if (size >= PKT_MMAP_MIN)
+  {
+    mappedLen = (size + PKT_HDR + 4095) & ~static_cast<size_t>(4095);
+    void* m = mmap(nullptr, mappedLen, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+    base = m == MAP_FAILED ? nullptr : static_cast<uint8_t*>(m);
+  }
+  else
+    base = static_cast<uint8_t*>(KODI::MEMORY::AlignedMalloc(size + PKT_HDR, 16));
+  if (!base)
+    return nullptr;
+  reinterpret_cast<PktHdr*>(base)->mappedLen = mappedLen;
+  return base + PKT_HDR;
+}
+
+void FreePacketData(uint8_t* data)
+{
+  if (!g_pktMmap)
+  {
+    KODI::MEMORY::AlignedFree(data);
+    return;
+  }
+  uint8_t* base = data - PKT_HDR;
+  const size_t mappedLen = reinterpret_cast<PktHdr*>(base)->mappedLen;
+  if (mappedLen)
+    munmap(base, mappedLen);
+  else
+    KODI::MEMORY::AlignedFree(base);
+}
+} // namespace
 
 void CDVDDemuxUtils::FreeDemuxPacket(DemuxPacket* pPacket)
 {
   if (pPacket)
   {
     if (pPacket->pData)
-      KODI::MEMORY::AlignedFree(pPacket->pData);
+      FreePacketData(pPacket->pData);
     if (pPacket->iSideDataElems)
     {
       AVPacket* avPkt = av_packet_alloc();
@@ -71,7 +123,7 @@ DemuxPacket* CDVDDemuxUtils::AllocateDemuxPacket(int iDataSize)
      * Note, if the first 23 bits of the additional bytes are not 0 then damaged
      * MPEG bitstreams could cause overread and segfault
      */
-    pPacket->pData = static_cast<uint8_t*>(KODI::MEMORY::AlignedMalloc(iDataSize + AV_INPUT_BUFFER_PADDING_SIZE, 16));
+    pPacket->pData = AllocPacketData(iDataSize + AV_INPUT_BUFFER_PADDING_SIZE);
     if (!pPacket->pData)
     {
       FreeDemuxPacket(pPacket);
