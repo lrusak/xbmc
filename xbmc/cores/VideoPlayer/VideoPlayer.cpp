@@ -3137,6 +3137,54 @@ void CVideoPlayer::SendPlayerMessage(std::shared_ptr<CDVDMsg> pMsg, unsigned int
     player->SendMessage(std::move(pMsg), 0);
 }
 
+#if defined(__GLIBC__)
+#include <cstdio>
+#include <cstdlib>
+#include <fstream>
+#include <string>
+
+#include <malloc.h>
+
+namespace
+{
+// Diagnostic only: log process RSS next to the glibc allocator's view of its heap
+void LogHeapState(const char* when)
+{
+  long rssKb = 0;
+  long anonKb = 0;
+  {
+    std::ifstream status("/proc/self/status");
+    std::string key;
+    while (status >> key)
+    {
+      if (key == "VmRSS:")
+        status >> rssKb;
+      else if (key == "RssAnon:")
+        status >> anonKb;
+    }
+  }
+  const struct mallinfo2 mi = mallinfo2();
+  CLog::Log(LOGINFO,
+            "RSSDIAG {}: rss={} MB anon={} MB | malloc: in-use={} MB free-in-arenas={} MB "
+            "mmapped={} MB arena-total={} MB top-releasable={} MB",
+            when, rssKb / 1024, anonKb / 1024, mi.uordblks >> 20, mi.fordblks >> 20,
+            mi.hblkhd >> 20, mi.arena >> 20, mi.keepcost >> 20);
+
+  if (const char* dir = std::getenv("KODI_RSS_DUMP_DIR"))
+  {
+    static int n = 0;
+    const std::string path =
+        std::string(dir) + "/malloc_info." + std::to_string(n++) + "." + when + ".xml";
+    if (FILE* f = std::fopen(path.c_str(), "w"))
+    {
+      malloc_info(0, f);
+      std::fclose(f);
+    }
+  }
+}
+} // namespace
+#endif
+
 void CVideoPlayer::OnExit()
 {
   CLog::Log(LOGINFO, "CVideoPlayer::OnExit()");
@@ -3225,6 +3273,16 @@ void CVideoPlayer::OnExit()
   m_messenger.End();
 
   CFFmpegLog::ClearLogLevel();
+
+#if defined(__GLIBC__)
+  LogHeapState("stopped");
+  if (std::getenv("KODI_RSS_TRIM"))
+  {
+    malloc_trim(0);
+    LogHeapState("trimmed");
+  }
+#endif
+
   m_bStop = true;
 
   bool error = m_error;
