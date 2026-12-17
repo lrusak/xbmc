@@ -131,6 +131,8 @@ public:
   vk::raii::CommandBuffer& AcquireFrameCommandBuffer();
   void ClearColor(const std::array<float, 4>& color);
 
+  bool IsImageAcquired() const { return m_imageAcquired; }
+
   void CreateSyncObjects();
 
   //! \brief Acquire the image of the frame, false if the swapchain has to be recreated
@@ -195,6 +197,7 @@ public:
   void ResetScissor();
   const vk::Viewport& GetViewport() const { return m_viewport; }
   const vk::Rect2D& GetScissor() const { return m_scissor; }
+  const vk::Extent2D& GetExtent() const { return m_extent; }
 
   //! \brief The projection the draws are recorded with, as a push constant
   void SetProjection(const glm::mat4& projection) { m_projection = projection; }
