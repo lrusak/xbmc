@@ -132,6 +132,8 @@ public:
   vk::raii::CommandBuffer& AcquireFrameCommandBuffer();
   void ClearColor(const std::array<float, 4>& color);
 
+  bool IsImageAcquired() const { return m_imageAcquired; }
+
   void CreateSyncObjects();
 
   /*!
@@ -160,6 +162,8 @@ public:
   {
     CurrentPass().buffers.emplace_back(*commandBuffer);
   }
+  //! \brief Take a buffer back out of the frame, if it was not submitted yet
+  void RemoveFrameCommandBuffer(vk::CommandBuffer commandBuffer);
 
   /*!
    * \brief Record the draws until EndOffscreenPass() to a target other than the swapchain

@@ -5,6 +5,7 @@ set(HEADERS
   definitions.h
   general.h
   list_item.h
+  vulkan.h
   window.h
 )
 

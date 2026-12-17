@@ -364,3 +364,81 @@ CVulkanShader& CRenderSystemVulkan::GetShader(VULKANSHADER method)
 {
   return *m_shaders[method];
 }
+
+KODI_VULKAN_CONTEXT* CRenderSystemVulkan::GetAddonContext()
+{
+  if (!m_device || !m_instance)
+    return nullptr;
+
+  auto& context = m_addonContext;
+  context.magic = KODI_VULKAN_CONTEXT_MAGIC;
+  context.version = KODI_VULKAN_CONTEXT_VERSION;
+  context.size = sizeof(KODI_VULKAN_CONTEXT);
+  context.instance = reinterpret_cast<void*>(static_cast<VkInstance>(**m_instance));
+  context.physicalDevice =
+      reinterpret_cast<void*>(static_cast<VkPhysicalDevice>(*m_device->GetPhysicalDevice()));
+  context.device = reinterpret_cast<void*>(static_cast<VkDevice>(*m_device->GetDevice()));
+  context.graphicsQueueFamily = m_device->GetGraphicsQueueFamilyIndex();
+  context.apiVersion = m_apiVersion;
+  context.getInstanceProcAddr = [](void* instance, const char* name) -> void*
+  {
+    return reinterpret_cast<void*>(
+        vkGetInstanceProcAddr(reinterpret_cast<VkInstance>(instance), name));
+  };
+  context.renderPass = reinterpret_cast<uint64_t>(
+      static_cast<VkRenderPass>(*m_device->GetRenderTarget().GetRenderPass()));
+  context.framesInFlight = CVulkanDevice::FRAMES_IN_FLIGHT;
+  return &context;
+}
+
+bool CRenderSystemVulkan::BeginAddonRender()
+{
+  if (!GetAddonContext() || !m_device->IsImageAcquired() || m_addonCommandBuffer)
+    return false;
+
+  auto& commandBuffer = m_device->AcquireFrameCommandBuffer();
+  const auto& target = m_device->GetRenderTarget();
+  vk::CommandBufferInheritanceInfo inheritanceInfo(
+      *target.GetRenderPass(), 0, *target.GetFramebuffer(m_device->GetFramebufferIndex()));
+  commandBuffer.begin(
+      vk::CommandBufferBeginInfo(vk::CommandBufferUsageFlagBits::eRenderPassContinue |
+                                     vk::CommandBufferUsageFlagBits::eOneTimeSubmit,
+                                 &inheritanceInfo));
+  commandBuffer.setViewport(0, m_device->GetViewport());
+  commandBuffer.setScissor(0, m_device->GetScissor());
+
+  m_addonCommandBuffer = &commandBuffer;
+  m_addonContext.commandBuffer =
+      reinterpret_cast<void*>(static_cast<VkCommandBuffer>(*commandBuffer));
+  m_addonContext.frameIndex =
+      static_cast<uint32_t>(m_device->GetFrameNumber() % CVulkanDevice::FRAMES_IN_FLIGHT);
+  m_addonContext.extentWidth = m_device->GetExtent().width;
+  m_addonContext.extentHeight = m_device->GetExtent().height;
+  return true;
+}
+
+void CRenderSystemVulkan::EndAddonRender()
+{
+  if (!m_addonCommandBuffer)
+    return;
+
+  m_addonCommandBuffer->end();
+  m_device->AddFrameCommandBuffer(*m_addonCommandBuffer);
+  if (m_addonDrawsFrame != m_device->GetFrameNumber())
+    m_addonDraws.clear();
+  m_addonDrawsFrame = m_device->GetFrameNumber();
+  m_addonDraws.emplace_back(**m_addonCommandBuffer);
+  m_addonCommandBuffer = nullptr;
+  m_addonContext.commandBuffer = nullptr;
+}
+
+void CRenderSystemVulkan::DropAddonRender()
+{
+  // the buffers are recycled by later frames
+  if (m_device && m_addonDrawsFrame == m_device->GetFrameNumber())
+  {
+    for (const auto& commandBuffer : m_addonDraws)
+      m_device->RemoveFrameCommandBuffer(commandBuffer);
+  }
+  m_addonDraws.clear();
+}
