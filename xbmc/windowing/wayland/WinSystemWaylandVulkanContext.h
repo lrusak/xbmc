@@ -33,6 +33,7 @@ public:
 
   // Implementation of CWinSystemBase via CWinSystemWayland
   CRenderSystemBase* GetRenderSystem() override { return this; }
+  void* GetHWContext() override { return GetAddonContext(); }
   bool InitWindowSystem() override;
 
   bool CreateNewWindow(const std::string& name, bool fullScreen, RESOLUTION_INFO& res) override;

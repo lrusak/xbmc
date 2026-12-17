@@ -495,6 +495,12 @@ void CVulkanDevice::EndOffscreenPass()
   m_projection = m_savedState.projection;
 }
 
+void CVulkanDevice::RemoveFrameCommandBuffer(vk::CommandBuffer commandBuffer)
+{
+  for (auto& pass : m_passes)
+    std::erase(pass.buffers, commandBuffer);
+}
+
 void CVulkanDevice::CreateRenderTarget()
 {
   vk::Format stencilFormat = vk::Format::eUndefined;

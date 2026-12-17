@@ -12,6 +12,7 @@
 #include "VulkanDevice.h"
 #include "VulkanShader.h"
 #include "VulkanShaders.h"
+#include "addons/kodi-dev-kit/include/kodi/c-api/gui/vulkan.h"
 #include "guilib/GUIQuadDrawerVulkan.h"
 #include "rendering/RenderSystem.h"
 #include "utils/ColorUtils.h"
@@ -66,6 +67,15 @@ public:
   CVulkanShader& GetShader(VULKANSHADER method);
   CGUIQuadDrawerVulkan& GetQuadDrawer() { return m_quadDrawer; }
 
+  //! \brief What a visualization or screensaver draws with, nullptr until the device exists
+  KODI_VULKAN_CONTEXT* GetAddonContext();
+  //! \brief Begin the command buffer a Render() of an add-on records into
+  bool BeginAddonRender();
+  //! \brief End it and add it to the draws of the frame
+  void EndAddonRender();
+  //! \brief Take what add-ons drew out of the frame, before one of them destroys its resources
+  void DropAddonRender();
+
 protected:
   virtual bool CreateSurface() = 0;
 
@@ -98,6 +108,12 @@ private:
   };
 
   void UpdateProjection();
+
+  KODI_VULKAN_CONTEXT m_addonContext{};
+  vk::raii::CommandBuffer* m_addonCommandBuffer{nullptr};
+  //! What add-ons drew in the frame of the number
+  std::vector<vk::CommandBuffer> m_addonDraws;
+  uint64_t m_addonDrawsFrame{0};
 
   std::optional<Camera> m_camera;
   std::vector<StateBlock> m_stateBlocks;

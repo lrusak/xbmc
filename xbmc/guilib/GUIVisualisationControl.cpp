@@ -27,6 +27,9 @@
 #include "input/actions/Action.h"
 #include "input/actions/ActionIDs.h"
 #include "music/tags/MusicInfoTag.h"
+#if defined(HAS_VULKAN)
+#include "rendering/vulkan/RenderSystemVulkan.h"
+#endif
 #include "resources/LocalizeStrings.h"
 #include "resources/ResourcesComponent.h"
 #include "settings/AdvancedSettings.h"
@@ -210,7 +213,17 @@ void CGUIVisualisationControl::Render()
      */
     context.SetViewPort(m_posX, m_posY, m_width, m_height);
     context.CaptureStateBlock();
-    m_instance->Render();
+#if defined(HAS_VULKAN)
+    auto* vulkan = dynamic_cast<KODI::RENDERING::VULKAN::CRenderSystemVulkan*>(
+        CServiceBroker::GetWinSystem()->GetRenderSystem());
+    const bool addonFrame = vulkan && vulkan->BeginAddonRender();
+    if (!vulkan || addonFrame)
+#endif
+      m_instance->Render();
+#if defined(HAS_VULKAN)
+    if (addonFrame)
+      vulkan->EndAddonRender();
+#endif
     context.ApplyStateBlock();
     context.RestoreViewPort();
   }
@@ -447,6 +460,12 @@ void CGUIVisualisationControl::DeInitVisualization()
       m_alreadyStarted = false;
     }
 
+#if defined(HAS_VULKAN)
+    // a window can close after it was drawn, while the frame is not submitted yet
+    if (auto* vulkan = dynamic_cast<KODI::RENDERING::VULKAN::CRenderSystemVulkan*>(
+            winSystem->GetRenderSystem()))
+      vulkan->DropAddonRender();
+#endif
     m_instance->DeInit();
 
     context.ApplyStateBlock();
