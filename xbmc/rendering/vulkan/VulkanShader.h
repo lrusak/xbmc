@@ -89,6 +89,13 @@ private:
 
   std::unique_ptr<vk::raii::Sampler> m_sampler;
   std::unique_ptr<vk::raii::Sampler> m_nearestSampler;
+
+  // the matrix of ordered dither of the shaders that draw video
+  CVulkanUnique<vk::raii::Image> m_ditherImage;
+  CVulkanUnique<vk::raii::DeviceMemory> m_ditherMemory;
+  CVulkanUnique<vk::raii::ImageView> m_ditherView;
+
+  void CreateDitherImage();
 };
 
 } // namespace VULKAN

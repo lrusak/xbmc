@@ -4,7 +4,10 @@
 // Y'CbCr image that the sampler gives as it is (Cr, Y, Cb in R, G, B), XBMC_FONTS takes the
 // alpha of the texture, XBMC_NOBLEND ignores the colour, XBMC_MULTI multiplies a second
 // texture, XBMC_BLENDCOLOR also multiplies the colour, XBMC_CONVOLUTION_4X4 and XBMC_CONVOLUTION_6X6
-// scale the picture with the taps of a table of weights that the second texture holds
+// scale the picture with the taps of a table of weights that the second texture holds,
+// XBMC_DITHER dithers the color of the video variants with the matrix in binding 4 to the number
+// of levels that the fragment constants give (the last element of the matrix of the YUV variants,
+// the third of the step of the convolutions), without dither if it is 0
 
 layout(binding = 1) uniform sampler2D texSampler0;
 #if defined(XBMC_MULTI) || defined(XBMC_YUV420) || defined(XBMC_CONVOLUTION_4X4) || \
@@ -13,6 +16,19 @@ layout(binding = 2) uniform sampler2D texSampler1;
 #endif
 #if defined(XBMC_YUV420)
 layout(binding = 3) uniform sampler2D texSampler2;
+#endif
+
+#if defined(XBMC_DITHER)
+layout(binding = 4) uniform sampler2D ditherSampler;
+
+vec3 dither(vec3 rgb, float levels)
+{
+    if (levels <= 0.0)
+        return rgb;
+    // the matrix has values of 12 bits in 16, so the sum is in [0, 1[
+    float offset = texelFetch(ditherSampler, ivec2(gl_FragCoord.xy) & 63, 0).r * 16.0;
+    return floor(rgb * levels + offset) / levels;
+}
 #endif
 
 layout(location = 0) in vec4 fragColor;
@@ -85,7 +101,7 @@ void main() {
                line(start.y + texel.y, xpos, linetaps) * columntaps.g +
                line(start.y + texel.y * 2.0, xpos, linetaps) * columntaps.b +
                line(start.y + texel.y * 3.0, xpos, linetaps) * columntaps.a;
-    outColor = vec4(rgb, fragColor.a);
+    outColor = vec4(dither(rgb, cc.stepxy.z), fragColor.a);
 #elif defined(XBMC_CONVOLUTION_6X6)
     vec2 texel = cc.stepxy.xy;
     vec2 pos = fragTexCoord0 + texel * 0.5;
@@ -115,16 +131,17 @@ void main() {
                line(start.y + texel.y * 3.0, xpos1, xpos2, linetaps1, linetaps2) * columntaps2.g +
                line(start.y + texel.y * 4.0, xpos1, xpos2, linetaps1, linetaps2) * columntaps1.b +
                line(start.y + texel.y * 5.0, xpos1, xpos2, linetaps1, linetaps2) * columntaps2.b;
-    outColor = vec4(rgb, fragColor.a);
+    outColor = vec4(dither(rgb, cc.stepxy.z), fragColor.a);
 #elif defined(XBMC_YUV420)
     vec4 yuv = vec4(texture(texSampler0, fragTexCoord0).r,
                     texture(texSampler1, fragTexCoord0).r,
                     texture(texSampler2, fragTexCoord0).r,
                     1.0);
-    outColor = vec4((pc.yuvMat * yuv).rgb, fragColor.a);
+    outColor = vec4(dither((pc.yuvMat * yuv).rgb, pc.yuvMat[3][3]), fragColor.a);
 #elif defined(XBMC_YUV)
     vec3 raw = texture(texSampler0, fragTexCoord0).rgb;
-    outColor = vec4((pc.yuvMat * vec4(raw.g, raw.b, raw.r, 1.0)).rgb, fragColor.a);
+    outColor = vec4(dither((pc.yuvMat * vec4(raw.g, raw.b, raw.r, 1.0)).rgb, pc.yuvMat[3][3]),
+                    fragColor.a);
 #elif defined(XBMC_FONTS)
     outColor.rgb = fragColor.rgb;
     outColor.a = texture(texSampler0, fragTexCoord0).a * fragColor.a;

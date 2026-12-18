@@ -338,9 +338,13 @@ void CVulkanResources::UploadImage(const vk::raii::Image& image,
 }
 
 std::map<vk::Format, uint8_t> vulkanFormatSize = {
-    {vk::Format::eR8Snorm, 1},       {vk::Format::eR16G16B16A16Sfloat, 8},
-    {vk::Format::eR8Unorm, 1},       {vk::Format::eR8G8B8A8Unorm, 4},
-    {vk::Format::eR8G8B8Snorm, 3},   {vk::Format::eR8G8B8A8Snorm, 4},
+    {vk::Format::eR8Snorm, 1},
+    {vk::Format::eR16Unorm, 2},
+    {vk::Format::eR16G16B16A16Sfloat, 8},
+    {vk::Format::eR8Unorm, 1},
+    {vk::Format::eR8G8B8A8Unorm, 4},
+    {vk::Format::eR8G8B8Snorm, 3},
+    {vk::Format::eR8G8B8A8Snorm, 4},
     {vk::Format::eB8G8R8A8Unorm, 4},
 };
 
