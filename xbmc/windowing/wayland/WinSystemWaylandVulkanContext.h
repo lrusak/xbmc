@@ -11,6 +11,8 @@
 #include "WinSystemWayland.h"
 #include "rendering/vulkan/RenderSystemVulkan.h"
 
+#include <thread>
+
 namespace KODI
 {
 namespace WINDOWING
@@ -55,6 +57,8 @@ private:
   std::unique_ptr<CVaapiProxy, delete_CVaapiProxy> m_vaapiProxy;
 
   bool m_sizeChanged{false};
+
+  std::thread m_selfTest;
 };
 
 } // namespace WAYLAND

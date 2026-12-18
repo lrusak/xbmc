@@ -9,6 +9,7 @@
 #include "WinSystemWaylandVulkanContext.h"
 
 #include "OptionalsReg.h"
+#include "cores/RetroPlayer/buffers/RenderBufferPoolVulkanSelfTest.h"
 #include "cores/RetroPlayer/process/wayland/RPProcessInfoWaylandVulkan.h"
 #include "cores/RetroPlayer/rendering/VideoRenderers/RPRendererGuiTexture.h"
 #include "cores/VideoPlayer/VideoRenderers/RendererVulkan.h"
@@ -82,11 +83,17 @@ bool CWinSystemWaylandVulkanContext::CreateNewWindow(const std::string& name,
   if (general)
     WAYLAND::VAAPIRegister(m_vaapiProxy.get(), deepColor);
 
+  if (std::getenv("KODI_VULKAN_CORE_SELFTEST"))
+    m_selfTest = std::thread(&RETRO::RunVulkanCoreSelfTest);
+
   return true;
 }
 
 bool CWinSystemWaylandVulkanContext::DestroyWindow()
 {
+  if (m_selfTest.joinable())
+    m_selfTest.join();
+
   DestroyRenderSystem();
 
   return CWinSystemWayland::DestroyWindow();
