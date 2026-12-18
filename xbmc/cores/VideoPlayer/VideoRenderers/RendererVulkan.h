@@ -9,6 +9,7 @@
 #pragma once
 
 #include "BaseRenderer.h"
+#include "VideoScalerVulkan.h"
 #include "rendering/vulkan/VulkanDevice.h"
 
 #include <array>
@@ -76,6 +77,7 @@ private:
   void DeleteImages(Buffer& buffer);
 
   bool m_configured{false};
+  CVideoScalerVulkan m_scaler;
   std::array<Buffer, NUM_BUFFERS> m_buffers;
 
   KODI::RENDERING::VULKAN::CVulkanUnique<vk::raii::Buffer> m_indexBuffer;

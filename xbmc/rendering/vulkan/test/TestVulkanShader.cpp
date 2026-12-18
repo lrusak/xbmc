@@ -29,9 +29,10 @@ TEST(TestVulkanShader, CompilesEveryVariant)
   std::set<std::vector<uint32_t>> fragmentShaders;
   size_t variants{0};
 
-  for (const VULKANSHADER method : {VULKANSHADER::TEXTURE, VULKANSHADER::MULTI, VULKANSHADER::FONTS,
-                                    VULKANSHADER::TEXTURE_NOBLEND, VULKANSHADER::MULTI_BLENDCOLOR,
-                                    VULKANSHADER::VIDEO_YUV420, VULKANSHADER::VIDEO_YUV})
+  for (const VULKANSHADER method :
+       {VULKANSHADER::TEXTURE, VULKANSHADER::MULTI, VULKANSHADER::FONTS,
+        VULKANSHADER::TEXTURE_NOBLEND, VULKANSHADER::MULTI_BLENDCOLOR, VULKANSHADER::VIDEO_YUV420,
+        VULKANSHADER::VIDEO_YUV, VULKANSHADER::VIDEO_CONVOLUTION_4X4})
   {
     SCOPED_TRACE(static_cast<int>(method));
     const std::vector<std::string> defines = GetDefines(method);
