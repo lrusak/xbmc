@@ -25,6 +25,7 @@ using namespace DirectX;
 #endif
 
 #if defined(HAS_VULKAN)
+#include "cores/RetroPlayer/buffers/RenderBufferPoolVulkan.h"
 #include "cores/RetroPlayer/shaders/vulkan/ShaderPresetVulkan.h"
 #include "cores/RetroPlayer/shaders/vulkan/ShaderTextureVulkan.h"
 #include "guilib/GUITexture.h"
@@ -65,6 +66,9 @@ RenderBufferPoolVector CRendererFactoryGuiTexture::CreateBufferPools(CRenderCont
       std::make_shared<CRenderBufferPoolGuiTexture>(SCALINGMETHOD::NEAREST),
 #endif
       std::make_shared<CRenderBufferPoolGuiTexture>(SCALINGMETHOD::LINEAR),
+#if defined(HAS_VULKAN)
+      std::make_shared<CRenderBufferPoolVulkan>(),
+#endif
   };
 }
 
@@ -73,6 +77,16 @@ RenderBufferPoolVector CRendererFactoryGuiTexture::CreateBufferPools(CRenderCont
 CRenderBufferPoolGuiTexture::CRenderBufferPoolGuiTexture(SCALINGMETHOD scalingMethod)
   : m_scalingMethod(scalingMethod)
 {
+}
+
+bool CRenderBufferPoolGuiTexture::ConfigureInternal()
+{
+#if defined(HAS_VULKAN)
+  // Frames the client renders have no pixel format, the Vulkan pool takes those
+  return m_format != AV_PIX_FMT_NONE;
+#else
+  return true;
+#endif
 }
 
 bool CRenderBufferPoolGuiTexture::IsCompatible(const CRenderVideoSettings& renderSettings) const

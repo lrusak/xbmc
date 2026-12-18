@@ -46,6 +46,10 @@ public:
   // Implementation of CBaseRenderBufferPool
   IRenderBuffer* CreateRenderBuffer(void* header = nullptr) override;
 
+protected:
+  // Implementation of CBaseRenderBufferPool
+  bool ConfigureInternal() override;
+
 private:
   SCALINGMETHOD m_scalingMethod;
 };

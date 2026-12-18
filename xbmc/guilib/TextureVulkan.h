@@ -40,6 +40,14 @@ public:
   void BindToUnit(unsigned int unit) override {}
   bool SupportsFormat(KD_TEX_FMT textureFormat, KD_TEX_SWIZ textureSwizzle) override;
 
+  /*! \brief Create the image without pixels, for something else to write to
+   *
+   *  The caller puts the image in the shader read layout once it has written it. Does nothing
+   *  if the image exists.
+   */
+  bool CreateRenderTarget();
+  vk::Image GetImage() { return m_image ? **m_image : vk::Image{}; }
+
   vk::raii::ImageView& GetImageView() { return *m_imageView; }
   //! Changes whenever the image view is recreated, unlike its handle that can be reused
   uint64_t GetImageViewId() const { return m_imageViewId; }
