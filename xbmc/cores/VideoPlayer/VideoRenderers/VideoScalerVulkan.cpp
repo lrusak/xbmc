@@ -14,6 +14,7 @@
 #include "rendering/vulkan/VulkanResources.h"
 #include "rendering/vulkan/VulkanShader.h"
 #include "utils/log.h"
+#include "windowing/WinSystem.h"
 
 #include <array>
 #include <bit>
@@ -199,10 +200,21 @@ vk::DescriptorSet CVideoScalerVulkan::GetDescriptorSet()
   return **m_descriptors[index % m_descriptors.size()].set;
 }
 
+float CVideoScalerVulkan::GetDitherLevels()
+{
+  const auto [enabled, depth] = CServiceBroker::GetWinSystem()->GetDitherSettings();
+  if (!enabled)
+    return 0.0f;
+
+  // the swapchain has 8 bits, which a depth of 0 takes as it is
+  return static_cast<float>((1 << (depth == 0 ? 8 : depth)) - 1);
+}
+
 glm::mat4 CVideoScalerVulkan::GetConstants() const
 {
   glm::mat4 constants(0.0f);
   constants[0][0] = 1.0f / static_cast<float>(m_width);
   constants[0][1] = 1.0f / static_cast<float>(m_height);
+  constants[0][2] = GetDitherLevels();
   return constants;
 }

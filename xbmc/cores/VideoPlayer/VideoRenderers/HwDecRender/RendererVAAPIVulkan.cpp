@@ -557,6 +557,8 @@ void CRendererVAAPIVulkan::RenderUpdate(
   Matrix4 yuvMatrix = convertMatrix.GetYuvMat();
   glm::mat4 matrix;
   std::copy_n(yuvMatrix.ToRaw(), 16, &matrix[0][0]);
+  // the picture is only dithered when it is drawn to the screen
+  matrix[3][3] = 0.0f;
 
   device->AddFrameBarrier(buffer.surface->image->GetAcquireBarrier());
 
@@ -594,6 +596,7 @@ void CRendererVAAPIVulkan::RenderUpdate(
     return;
   }
 
+  matrix[3][3] = CVideoScalerVulkan::GetDitherLevels();
   shader.SetAlpha(alpha < 255);
 
   auto& commandBuffer = device->AcquireFrameCommandBuffer();
