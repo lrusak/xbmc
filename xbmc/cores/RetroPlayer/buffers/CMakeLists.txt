@@ -63,4 +63,11 @@ if(FBO_GL_SUPPORTED AND NOT CORE_SYSTEM_NAME STREQUAL "wasm" AND
                       RenderBufferPoolFBO.h)
 endif()
 
+if(TARGET ${APP_NAME_LC}::Vulkan)
+  list(APPEND SOURCES RenderBufferPoolVulkan.cpp
+                      RenderBufferVulkan.cpp)
+  list(APPEND HEADERS RenderBufferPoolVulkan.h
+                      RenderBufferVulkan.h)
+endif()
+
 core_add_library(rp-buffers)

@@ -80,6 +80,12 @@ vk::Format GetVulkanFormat(KD_TEX_FMT format)
   }
 }
 
+uint64_t NextImageViewId()
+{
+  static std::atomic<uint64_t> lastImageViewId{0};
+  return ++lastImageViewId;
+}
+
 vk::ComponentMapping GetComponentMapping(KD_TEX_SWIZ swizzle)
 {
   using S = vk::ComponentSwizzle;
@@ -175,9 +181,25 @@ void CTextureVulkan::LoadToGPU()
 
     m_imageView = m_device.GetResources().CreateImageView(*m_image, format,
                                                           GetComponentMapping(m_textureSwizzle));
-    static std::atomic<uint64_t> lastImageViewId{0};
-    m_imageViewId = ++lastImageViewId;
+    m_imageViewId = NextImageViewId();
   }
+}
+
+bool CTextureVulkan::CreateRenderTarget()
+{
+  if (m_image)
+    return true;
+
+  const vk::Format format = vk::Format::eR8G8B8A8Unorm;
+  const vk::Extent2D extent(m_textureWidth, m_textureHeight);
+  std::tie(m_image, m_deviceMemory) = m_device.GetResources().CreateImage(
+      extent, format, vk::ImageTiling::eOptimal,
+      vk::ImageUsageFlagBits::eTransferDst | vk::ImageUsageFlagBits::eTransferSrc |
+          vk::ImageUsageFlagBits::eSampled | vk::ImageUsageFlagBits::eColorAttachment,
+      vk::MemoryPropertyFlagBits::eDeviceLocal);
+  m_imageView = m_device.GetResources().CreateImageView(*m_image, format);
+  m_imageViewId = NextImageViewId();
+  return true;
 }
 
 bool CTextureVulkan::SupportsFormat(KD_TEX_FMT textureFormat, KD_TEX_SWIZ textureSwizzle)
