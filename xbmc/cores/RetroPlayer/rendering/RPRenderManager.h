@@ -103,6 +103,7 @@ public:
                 unsigned int orientationDegCW);
   void Flush();
   bool CreateContext(const HwContextProperties& properties);
+  IRenderBufferPool* GetHardwareBufferPool() const { return m_hwBufferPool; }
   bool BeginClientFrame();
   void EndClientFrame();
   void DestroyContext();

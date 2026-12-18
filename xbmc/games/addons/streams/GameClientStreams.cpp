@@ -7,6 +7,9 @@
  */
 
 #include "GameClientStreams.h"
+#if defined(HAS_VULKAN)
+#include "cores/RetroPlayer/buffers/RenderBufferPoolVulkan.h"
+#endif
 
 #include "GameClientStreamAudio.h"
 #include "GameClientStreamHwFramebuffer.h"
@@ -193,6 +196,8 @@ bool CGameClientStreams::EnableHardwareRendering(const game_hw_rendering_propert
 #elif defined(HAS_GL)
   const bool supported = properties.context_type == GAME_HW_CONTEXT_OPENGL ||
                          properties.context_type == GAME_HW_CONTEXT_OPENGL_CORE;
+#elif defined(HAS_VULKAN)
+  const bool supported = properties.context_type == GAME_HW_CONTEXT_VULKAN;
 #else
   const bool supported = false;
 #endif
@@ -293,6 +298,16 @@ game_proc_address_t CGameClientStreams::GetHwProcedureAddress(const char* symbol
 
   return nullptr;
 }
+
+#if defined(HAS_VULKAN)
+RETRO::CRenderBufferPoolVulkan* CGameClientStreams::GetVulkanPool() const
+{
+  if (m_streamManager == nullptr)
+    return nullptr;
+
+  return dynamic_cast<RETRO::CRenderBufferPoolVulkan*>(m_streamManager->GetHardwareBufferPool());
+}
+#endif
 
 std::unique_ptr<IGameClientStream> CGameClientStreams::CreateStream(
     GAME_STREAM_TYPE streamType) const

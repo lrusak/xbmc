@@ -17,8 +17,9 @@ namespace KODI
 {
 namespace RETRO
 {
+class CRenderBufferPoolVulkan;
 class IStreamManager;
-}
+} // namespace RETRO
 
 namespace GAME
 {
@@ -47,6 +48,11 @@ public:
   // HW rendering functions
   bool EnableHardwareRendering(const game_hw_rendering_properties& properties);
   game_proc_address_t GetHwProcedureAddress(const char* sym);
+
+#if defined(HAS_VULKAN)
+  //! \brief The pool of a client that renders with Vulkan, or nullptr
+  RETRO::CRenderBufferPoolVulkan* GetVulkanPool() const;
+#endif
   /*!
    * \brief Make a hardware-rendering client's context current on this thread
    *
