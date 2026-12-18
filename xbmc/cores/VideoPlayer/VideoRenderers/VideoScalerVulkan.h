@@ -47,8 +47,10 @@ public:
   bool IsConfigured(ESCALINGMETHOD method, unsigned int width, unsigned int height) const;
   void Reset();
 
-  //! \brief The vertices that cover the image of the source with the whole picture
-  static std::vector<KODI::RENDERING::VULKAN::Vertex> GetSourceVertices();
+  //! \brief The vertices that cover the image of the source with the part of a texture that has the
+  //! picture
+  static std::vector<KODI::RENDERING::VULKAN::Vertex> GetSourceVertices(float uMax = 1.0f,
+                                                                        float vMax = 1.0f);
 
   void BeginSourcePass();
   void EndSourcePass();

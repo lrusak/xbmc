@@ -155,13 +155,13 @@ bool CVideoScalerVulkan::CreateWeights(ESCALINGMETHOD method)
   return true;
 }
 
-std::vector<Vertex> CVideoScalerVulkan::GetSourceVertices()
+std::vector<Vertex> CVideoScalerVulkan::GetSourceVertices(float uMax, float vMax)
 {
   // the pass has no projection, y points down in the clip space of Vulkan
   constexpr float x[4] = {-1.0f, 1.0f, 1.0f, -1.0f};
   constexpr float y[4] = {-1.0f, -1.0f, 1.0f, 1.0f};
-  constexpr float u[4] = {0.0f, 1.0f, 1.0f, 0.0f};
-  constexpr float v[4] = {0.0f, 0.0f, 1.0f, 1.0f};
+  const float u[4] = {0.0f, uMax, uMax, 0.0f};
+  const float v[4] = {0.0f, 0.0f, vMax, vMax};
 
   std::vector<Vertex> vertices(4);
   for (int i = 0; i < 4; i++)

@@ -11,6 +11,7 @@
 #include "cores/VideoPlayer/Buffers/DmaBufIdentityCache.h"
 #include "cores/VideoPlayer/DVDCodecs/Video/VAAPI.h"
 #include "cores/VideoPlayer/VideoRenderers/BaseRenderer.h"
+#include "cores/VideoPlayer/VideoRenderers/VideoScalerVulkan.h"
 #include "rendering/vulkan/VulkanDmaBuf.h"
 #include "rendering/vulkan/VulkanShader.h"
 
@@ -99,6 +100,7 @@ private:
   void ReleaseSurfaces();
 
   bool m_configured{false};
+  CVideoScalerVulkan m_scaler;
   //! The filter of the samplers in m_formats
   bool m_nearest{false};
   AVPixelFormat m_format{AV_PIX_FMT_NONE};

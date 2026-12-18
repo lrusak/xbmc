@@ -281,6 +281,7 @@ void CRendererVAAPIVulkan::ReleaseSurfaces()
   m_surfaces.clear();
   m_free.clear();
   m_formats.clear();
+  m_scaler.Reset();
 }
 
 void CRendererVAAPIVulkan::UnInit()
@@ -325,7 +326,8 @@ bool CRendererVAAPIVulkan::Supports(ERENDERFEATURE feature) const
 
 bool CRendererVAAPIVulkan::Supports(ESCALINGMETHOD method) const
 {
-  return method == VS_SCALINGMETHOD_LINEAR || method == VS_SCALINGMETHOD_NEAREST;
+  return method == VS_SCALINGMETHOD_LINEAR || method == VS_SCALINGMETHOD_NEAREST ||
+         CVideoScalerVulkan::Supports(method);
 }
 
 CRendererVAAPIVulkan::Format* CRendererVAAPIVulkan::GetFormat(uint32_t fourcc)
@@ -482,12 +484,20 @@ void CRendererVAAPIVulkan::RenderUpdate(
     device->GetResources().UpdateIndexBuffer(*m_indexBufferMemory, {0, 1, 2, 2, 3, 0});
   }
 
-  // the coordinates are those of the whole surface, which can be larger than the picture
+  // the coordinates are those of the whole surface, which can be larger than the picture, unless
+  // the scaler draws the picture to an image of its size first
+  const ESCALINGMETHOD method = m_videoSettings.m_ScalingMethod;
+  const bool scale = CVideoScalerVulkan::Supports(method) &&
+                     (m_scaler.IsConfigured(method, m_sourceWidth, m_sourceHeight) ||
+                      m_scaler.Configure(method, m_sourceWidth, m_sourceHeight));
   const vk::Extent2D extent = buffer.surface->image->GetExtent();
-  const float u1 = m_sourceRect.x1 / static_cast<float>(extent.width);
-  const float u2 = m_sourceRect.x2 / static_cast<float>(extent.width);
-  const float v1 = m_sourceRect.y1 / static_cast<float>(extent.height);
-  const float v2 = m_sourceRect.y2 / static_cast<float>(extent.height);
+  const float width = scale ? static_cast<float>(m_sourceWidth) : static_cast<float>(extent.width);
+  const float height =
+      scale ? static_cast<float>(m_sourceHeight) : static_cast<float>(extent.height);
+  const float u1 = m_sourceRect.x1 / width;
+  const float u2 = m_sourceRect.x2 / width;
+  const float v1 = m_sourceRect.y1 / height;
+  const float v2 = m_sourceRect.y2 / height;
   const float u[4] = {u1, u2, u2, u1};
   const float v[4] = {v1, v1, v2, v2};
 
@@ -527,6 +537,39 @@ void CRendererVAAPIVulkan::RenderUpdate(
   device->AddFrameBarrier(buffer.surface->image->GetAcquireBarrier());
 
   CVulkanShader& shader = *buffer.surface->format->shader;
+
+  if (scale)
+  {
+    vk::Buffer sourceBuffer;
+    vk::DeviceSize sourceOffset{0};
+    if (!device->AllocateFrameVertices(
+            CVideoScalerVulkan::GetSourceVertices(
+                static_cast<float>(m_sourceWidth) / static_cast<float>(extent.width),
+                static_cast<float>(m_sourceHeight) / static_cast<float>(extent.height)),
+            sourceBuffer, sourceOffset))
+    {
+      CLog::LogF(LOGWARNING, "the vertex buffer of the frame is full");
+      return;
+    }
+
+    shader.SetAlpha(false);
+    m_scaler.BeginSourcePass();
+    auto& sourceCommands = device->AcquireFrameCommandBuffer();
+    shader.RecordDraw(sourceCommands, **buffer.surface->set, sourceBuffer, sourceOffset,
+                      **m_indexBuffer, 6, &matrix);
+    device->AddFrameCommandBuffer(sourceCommands);
+    m_scaler.EndSourcePass();
+
+    auto& scalerShader = m_scaler.GetShader();
+    const glm::mat4 constants = m_scaler.GetConstants();
+    scalerShader.SetAlpha(alpha < 255);
+    auto& scalerCommands = device->AcquireFrameCommandBuffer();
+    scalerShader.RecordDraw(scalerCommands, m_scaler.GetDescriptorSet(), vertexBuffer, vertexOffset,
+                            **m_indexBuffer, 6, &constants);
+    device->AddFrameCommandBuffer(scalerCommands);
+    return;
+  }
+
   shader.SetAlpha(alpha < 255);
 
   auto& commandBuffer = device->AcquireFrameCommandBuffer();
