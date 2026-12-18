@@ -39,9 +39,11 @@ endif()
 
 if(TARGET ${APP_NAME_LC}::Vulkan)
   list(APPEND SOURCES OverlayRendererVulkan.cpp
-                      RendererVulkan.cpp)
+                      RendererVulkan.cpp
+                      VideoScalerVulkan.cpp)
   list(APPEND HEADERS OverlayRendererVulkan.h
-                      RendererVulkan.h)
+                      RendererVulkan.h
+                      VideoScalerVulkan.h)
 endif()
 
 if(TARGET ${APP_NAME_LC}::OpenGLES AND ("android" IN_LIST CORE_PLATFORM_NAME_LC OR

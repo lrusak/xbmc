@@ -182,13 +182,14 @@ bool CRenderSystemVulkan::ResetRenderSystem(int width, int height)
     m_device->CreateSyncObjects();
     UpdateProjection();
 
-    constexpr std::array<VULKANSHADER, 6> shaders = {
+    constexpr std::array<VULKANSHADER, 7> shaders = {
         VULKANSHADER::TEXTURE,
         VULKANSHADER::MULTI,
         VULKANSHADER::FONTS,
         VULKANSHADER::TEXTURE_NOBLEND,
         VULKANSHADER::MULTI_BLENDCOLOR,
         VULKANSHADER::VIDEO_YUV420,
+        VULKANSHADER::VIDEO_CONVOLUTION_4X4,
     };
 
     for (VULKANSHADER shader : shaders)

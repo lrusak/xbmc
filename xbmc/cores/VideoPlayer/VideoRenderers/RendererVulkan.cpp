@@ -112,6 +112,7 @@ void CRendererVulkan::UnInit()
     DeleteImages(m_buffers[i]);
   }
 
+  m_scaler.Reset();
   m_indexBuffer.reset();
   m_indexBufferMemory.reset();
   m_configured = false;
@@ -147,7 +148,8 @@ bool CRendererVulkan::Supports(ERENDERFEATURE feature) const
 
 bool CRendererVulkan::Supports(ESCALINGMETHOD method) const
 {
-  return method == VS_SCALINGMETHOD_LINEAR || method == VS_SCALINGMETHOD_NEAREST;
+  return method == VS_SCALINGMETHOD_LINEAR || method == VS_SCALINGMETHOD_NEAREST ||
+         CVideoScalerVulkan::Supports(method);
 }
 
 void CRendererVulkan::DeleteImages(Buffer& buffer)
@@ -288,6 +290,39 @@ void CRendererVulkan::RenderUpdate(
   Matrix4 yuvMatrix = convertMatrix.GetYuvMat();
   glm::mat4 matrix;
   std::copy_n(yuvMatrix.ToRaw(), 16, &matrix[0][0]);
+
+  const ESCALINGMETHOD method = m_videoSettings.m_ScalingMethod;
+  if (CVideoScalerVulkan::Supports(method) &&
+      (m_scaler.IsConfigured(method, m_sourceWidth, m_sourceHeight) ||
+       m_scaler.Configure(method, m_sourceWidth, m_sourceHeight)))
+  {
+    // the picture is drawn as it is to an image of its size, the scaler draws that to the screen
+    vk::Buffer sourceBuffer;
+    vk::DeviceSize sourceOffset{0};
+    if (!device.AllocateFrameVertices(CVideoScalerVulkan::GetSourceVertices(), sourceBuffer,
+                                      sourceOffset))
+    {
+      CLog::LogF(LOGWARNING, "the vertex buffer of the frame is full");
+      return;
+    }
+
+    shader.SetAlpha(false);
+    m_scaler.BeginSourcePass();
+    auto& sourceCommands = device.AcquireFrameCommandBuffer();
+    shader.RecordDraw(sourceCommands, **buffer.descriptorSet, sourceBuffer, sourceOffset,
+                      **m_indexBuffer, 6, &matrix);
+    device.AddFrameCommandBuffer(sourceCommands);
+    m_scaler.EndSourcePass();
+
+    auto& scalerShader = m_scaler.GetShader();
+    const glm::mat4 constants = m_scaler.GetConstants();
+    scalerShader.SetAlpha(alpha < 255);
+    auto& commandBuffer = device.AcquireFrameCommandBuffer();
+    scalerShader.RecordDraw(commandBuffer, m_scaler.GetDescriptorSet(), vertexBuffer, vertexOffset,
+                            **m_indexBuffer, 6, &constants);
+    device.AddFrameCommandBuffer(commandBuffer);
+    return;
+  }
 
   shader.SetAlpha(alpha < 255);
 
