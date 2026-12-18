@@ -51,12 +51,30 @@ CVulkanDevice::~CVulkanDevice()
   ReleaseRetired(ReleaseMode::All);
 }
 
+void CVulkanDevice::SubmitGraphics(const vk::SubmitInfo& submitInfo, vk::Fence fence)
+{
+  std::lock_guard lock(m_queueMutex);
+  m_graphicsQueue->submit(submitInfo, fence);
+}
+
+CVulkanDevice::CoreQueue CVulkanDevice::GetCoreQueue()
+{
+  if (m_coreQueue)
+    return {m_coreQueue.get(), m_graphicsQueueFamilyIndex, m_coreQueueIndex, &m_coreQueueMutex};
+
+  return {m_graphicsQueue.get(), m_graphicsQueueFamilyIndex, 0, &m_queueMutex};
+}
+
 void CVulkanDevice::WaitIdle()
 {
   try
   {
     if (m_device)
+    {
+      // waiting for the device needs every queue to be unused
+      std::scoped_lock lock(m_queueMutex, m_coreQueueMutex);
       m_device->waitIdle();
+    }
   }
   catch (const vk::DeviceLostError& err)
   {
@@ -222,7 +240,7 @@ void CVulkanDevice::CreateLogicalDevice(const vk::raii::SurfaceKHR& surface)
       m_capabilities->Enable(extension);
   }
 
-  float queuePriority{0.0f};
+  const std::array<float, 2> queuePriorities{0.0f, 0.0f};
 
   std::set<uint32_t> queueFamilyIndices = {m_graphicsQueueFamilyIndex, m_presentQueueFamilyIndex};
 
@@ -230,7 +248,14 @@ void CVulkanDevice::CreateLogicalDevice(const vk::raii::SurfaceKHR& surface)
   for (const auto& queueFamilyIndex : queueFamilyIndices)
   {
     vk::DeviceQueueCreateInfo deviceQueueCreateInfo;
-    deviceQueueCreateInfo.setQueueFamilyIndex(queueFamilyIndex).setQueuePriorities(queuePriority);
+    // a second queue in the graphics family is for code that submits on its own
+    const uint32_t queueCount = queueFamilyIndex == m_graphicsQueueFamilyIndex &&
+                                        m_queueFamilyProperties[queueFamilyIndex].queueCount > 1
+                                    ? 2
+                                    : 1;
+    deviceQueueCreateInfo.setQueueFamilyIndex(queueFamilyIndex)
+        .setQueuePriorities(queuePriorities)
+        .setQueueCount(queueCount);
 
     queueCreateInfos.emplace_back(deviceQueueCreateInfo);
   }
@@ -251,6 +276,12 @@ void CVulkanDevice::CreateLogicalDevice(const vk::raii::SurfaceKHR& surface)
       std::make_unique<vk::raii::Queue>(m_device->getQueue(m_graphicsQueueFamilyIndex, 0));
   m_presentQueue =
       std::make_unique<vk::raii::Queue>(m_device->getQueue(m_presentQueueFamilyIndex, 0));
+  if (m_queueFamilyProperties[m_graphicsQueueFamilyIndex].queueCount > 1)
+  {
+    m_coreQueueIndex = 1;
+    m_coreQueue =
+        std::make_unique<vk::raii::Queue>(m_device->getQueue(m_graphicsQueueFamilyIndex, 1));
+  }
 
   LoadPipelineCache();
 }
@@ -671,7 +702,7 @@ void CVulkanDevice::EndFrame()
 
   m_device->resetFences(**m_inFlightFences[m_currentFrame]);
 
-  m_graphicsQueue->submit(submitInfo, **m_inFlightFences[m_currentFrame]);
+  SubmitGraphics(submitInfo, **m_inFlightFences[m_currentFrame]);
   m_imageAcquired = false;
   m_frameSubmitted = true;
 }
@@ -783,7 +814,7 @@ std::unique_ptr<uint8_t[]> CVulkanDevice::SubmitAndReadFrame(const vk::Rect2D& r
         .setWaitDstStageMask(waitStage);
 
   const vk::raii::Fence fence = m_device->createFence({});
-  m_graphicsQueue->submit(submitInfo, *fence);
+  SubmitGraphics(submitInfo, *fence);
 
   // the rest of the frame is drawn on top of what was submitted
   ResetFramePasses();
@@ -885,6 +916,7 @@ bool CVulkanDevice::PresentFrame()
   try
   {
     // suboptimal still shows the frame, recreating would not change it
+    std::lock_guard lock(m_queueMutex);
     std::ignore = m_presentQueue->presentKHR(presentInfo);
   }
   catch (const vk::OutOfDateKHRError&)

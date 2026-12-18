@@ -191,7 +191,25 @@ public:
   }
   uint32_t GetGraphicsQueueFamilyIndex() const { return m_graphicsQueueFamilyIndex; }
   vk::raii::PhysicalDevice& GetPhysicalDevice() { return *m_physicalDevice; }
-  vk::raii::Queue& GetGraphicsQueue() { return *m_graphicsQueue; }
+
+  /*!
+   * \brief A queue for code outside the render system that submits its own work
+   *
+   * It is a queue of its own when the graphics family has a spare one and otherwise
+   * the graphics queue. Whoever submits on it holds \ref lock, which Kodi's own
+   * submits to the same queue also take.
+   */
+  struct CoreQueue
+  {
+    vk::raii::Queue* queue{nullptr};
+    uint32_t family{0};
+    uint32_t index{0};
+    std::mutex* lock{nullptr};
+  };
+  CoreQueue GetCoreQueue();
+
+  /*! \brief Submit to the graphics queue, serialised with the core queue */
+  void SubmitGraphics(const vk::SubmitInfo& submitInfo, vk::Fence fence);
   vk::raii::CommandPool& GetCommandPool() { return *m_commandPool; }
 
   //! \brief Incremented for every presented frame
@@ -257,6 +275,13 @@ private:
 
   std::unique_ptr<vk::raii::Queue> m_graphicsQueue;
   std::unique_ptr<vk::raii::Queue> m_presentQueue;
+  std::unique_ptr<vk::raii::Queue> m_coreQueue;
+  uint32_t m_coreQueueIndex{0};
+
+  // Held for every submit and present Kodi makes, and by the core for its own queue when it
+  // is the graphics queue. Device-wide calls take both.
+  std::mutex m_queueMutex;
+  std::mutex m_coreQueueMutex;
 
   vk::SurfaceFormatKHR m_surfaceFormat;
 
