@@ -11,7 +11,9 @@
 #include "ServiceBroker.h"
 #include "VertexBuffer.h"
 #include "VulkanDevice.h"
+#include "VulkanResources.h"
 #include "VulkanShaderCompiler.h"
+#include "cores/VideoPlayer/VideoRenderers/VideoShaders/dither.h"
 #include "windowing/WinSystem.h"
 
 #include <array>
@@ -27,36 +29,60 @@ namespace
 //! \brief The most descriptors a Y'CbCr sampler takes, one for each plane
 constexpr uint32_t MAX_YCBCR_PLANES = 3;
 
+constexpr uint32_t DITHER_BINDING = 4;
+
 bool IsConvolution(VULKANSHADER method)
 {
   return method == VULKANSHADER::VIDEO_CONVOLUTION_4X4 ||
          method == VULKANSHADER::VIDEO_CONVOLUTION_6X6;
 }
+
+//! \brief The shaders that draw video, which can dither the colors they output
+bool IsDithered(VULKANSHADER method)
+{
+  return method == VULKANSHADER::VIDEO_YUV420 || method == VULKANSHADER::VIDEO_YUV ||
+         IsConvolution(method);
+}
 } // namespace
 
 std::vector<std::string> KODI::RENDERING::VULKAN::GetDefines(VULKANSHADER method)
 {
+  std::vector<std::string> defines;
+  if (IsDithered(method))
+    defines.emplace_back("XBMC_DITHER");
+
   switch (method)
   {
     case VULKANSHADER::FONTS:
-      return {"XBMC_FONTS"};
+      defines.emplace_back("XBMC_FONTS");
+      break;
     case VULKANSHADER::TEXTURE_NOBLEND:
-      return {"XBMC_NOBLEND"};
+      defines.emplace_back("XBMC_NOBLEND");
+      break;
     case VULKANSHADER::MULTI:
-      return {"XBMC_MULTI"};
+      defines.emplace_back("XBMC_MULTI");
+      break;
     case VULKANSHADER::MULTI_BLENDCOLOR:
-      return {"XBMC_MULTI", "XBMC_BLENDCOLOR"};
+      defines.emplace_back("XBMC_MULTI");
+      defines.emplace_back("XBMC_BLENDCOLOR");
+      break;
     case VULKANSHADER::VIDEO_YUV420:
-      return {"XBMC_YUV420"};
+      defines.emplace_back("XBMC_YUV420");
+      break;
     case VULKANSHADER::VIDEO_YUV:
-      return {"XBMC_YUV"};
+      defines.emplace_back("XBMC_YUV");
+      break;
     case VULKANSHADER::VIDEO_CONVOLUTION_4X4:
-      return {"XBMC_CONVOLUTION_4X4"};
+      defines.emplace_back("XBMC_CONVOLUTION_4X4");
+      break;
     case VULKANSHADER::VIDEO_CONVOLUTION_6X6:
-      return {"XBMC_CONVOLUTION_6X6"};
+      defines.emplace_back("XBMC_CONVOLUTION_6X6");
+      break;
     default:
-      return {};
+      break;
   }
+
+  return defines;
 }
 
 uint32_t KODI::RENDERING::VULKAN::GetStencilCompareMask(STENCIL_LAYER layer)
@@ -92,6 +118,9 @@ void CVulkanShader::InitializeShader()
 
   if (!m_sampler)
     CreateUniqueTextureSampler();
+
+  if (IsDithered(m_method) && !m_ditherImage)
+    CreateDitherImage();
 }
 
 void CVulkanShader::CreateUniqueDescriptorLayout()
@@ -130,6 +159,17 @@ void CVulkanShader::CreateUniqueDescriptorLayout()
 
       descriptorSetLayoutBindings.emplace_back(descriptorSetLayoutBinding);
     }
+  }
+
+  if (IsDithered(m_method))
+  {
+    // the binding is without the immutable sampler of the picture
+    vk::DescriptorSetLayoutBinding ditherBinding;
+    ditherBinding.setBinding(DITHER_BINDING)
+        .setDescriptorType(vk::DescriptorType::eCombinedImageSampler)
+        .setDescriptorCount(1)
+        .setStageFlags(vk::ShaderStageFlagBits::eFragment);
+    descriptorSetLayoutBindings.emplace_back(ditherBinding);
   }
 
   vk::DescriptorSetLayoutCreateInfo descriptorSetLayoutCreateInfo;
@@ -336,6 +376,19 @@ void CVulkanShader::CreateUniqueTextureSampler()
   m_nearestSampler = create(vk::Filter::eNearest);
 }
 
+void CVulkanShader::CreateDitherImage()
+{
+  auto& resources = m_device.GetResources();
+
+  std::tie(m_ditherImage, m_ditherMemory) = resources.CreateImage(
+      vk::Extent2D(dither_size, dither_size), vk::Format::eR16Unorm, vk::ImageTiling::eOptimal,
+      vk::ImageUsageFlagBits::eTransferDst | vk::ImageUsageFlagBits::eSampled,
+      vk::MemoryPropertyFlagBits::eDeviceLocal);
+  m_ditherView = resources.CreateImageView(*m_ditherImage, vk::Format::eR16Unorm);
+  resources.UploadImage(*m_ditherImage, vk::Extent2D(dither_size, dither_size), dither_matrix,
+                        dither_size * dither_size * sizeof(uint16_t));
+}
+
 CVulkanUnique<vk::raii::DescriptorPool> CVulkanShader::CreateUniqueDescriptorPool()
 {
   // a sampler with a Y'CbCr conversion takes a descriptor for each plane of its format
@@ -345,6 +398,8 @@ CVulkanUnique<vk::raii::DescriptorPool> CVulkanShader::CreateUniqueDescriptorPoo
     samplers = 2;
   else if (m_method == VULKANSHADER::VIDEO_YUV420)
     samplers = 3;
+  if (IsDithered(m_method))
+    samplers++;
 
   const vk::DescriptorPoolSize descriptorPoolSize(vk::DescriptorType::eCombinedImageSampler,
                                                   samplers);
@@ -418,6 +473,16 @@ void CVulkanShader::UpdateDescriptorWrites(const vk::raii::DescriptorSet& descri
   {
     writeDescriptorSet.setDstBinding(3).setImageInfo(thirdImageInfo);
 
+    descriptorWrites.emplace_back(writeDescriptorSet);
+  }
+
+  vk::DescriptorImageInfo ditherImageInfo;
+  if (IsDithered(m_method))
+  {
+    ditherImageInfo.setSampler(**m_nearestSampler)
+        .setImageView(**m_ditherView)
+        .setImageLayout(vk::ImageLayout::eShaderReadOnlyOptimal);
+    writeDescriptorSet.setDstBinding(DITHER_BINDING).setImageInfo(ditherImageInfo);
     descriptorWrites.emplace_back(writeDescriptorSet);
   }
 

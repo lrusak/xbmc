@@ -60,6 +60,9 @@ public:
   //! \brief The set of the image the source pass drew in this frame
   vk::DescriptorSet GetDescriptorSet();
 
+  //! \brief The number of levels that the draws to the screen dither to, 0 for no dither
+  static float GetDitherLevels();
+
   //! \brief The fragment constants of the shader, the size of a texel of the source
   glm::mat4 GetConstants() const;
 
