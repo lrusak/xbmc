@@ -75,6 +75,11 @@ public:
   void EndAddonRender();
   //! \brief Take what add-ons drew out of the frame, before one of them destroys its resources
   void DropAddonRender();
+  //! \brief Compile GLSL for an add-on, not thread safe
+  std::vector<uint32_t> CompileGlsl(const std::string& source,
+                                    const std::string& name,
+                                    vk::ShaderStageFlagBits stage,
+                                    std::string* messages);
 
 protected:
   virtual bool CreateSurface() = 0;

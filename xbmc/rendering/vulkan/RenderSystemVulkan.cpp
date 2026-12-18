@@ -442,3 +442,14 @@ void CRenderSystemVulkan::DropAddonRender()
   }
   m_addonDraws.clear();
 }
+
+std::vector<uint32_t> CRenderSystemVulkan::CompileGlsl(const std::string& source,
+                                                       const std::string& name,
+                                                       vk::ShaderStageFlagBits stage,
+                                                       std::string* messages)
+{
+  if (!m_device)
+    return {};
+
+  return m_device->GetShaderCompiler().CompileSource(source, name, stage, messages);
+}

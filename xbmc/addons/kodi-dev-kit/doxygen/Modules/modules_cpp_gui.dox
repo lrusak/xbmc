@@ -94,3 +94,13 @@ and are mostly only intended to simplify an add-on development.
 
 
 */
+
+/*!
+@defgroup cpp_kodi_gui_vulkan 5. Vulkan
+@ingroup cpp_kodi_gui
+@brief **Functions for add-ons that draw with Vulkan**\n
+This is the context of Kodi's Vulkan render system that visualizations and
+screensavers draw with, and the shader compiler of Kodi to make the shaders of
+the add-on.
+
+*/

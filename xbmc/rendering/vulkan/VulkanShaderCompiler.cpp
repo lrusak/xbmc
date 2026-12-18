@@ -64,7 +64,8 @@ CVulkanShaderCompiler::~CVulkanShaderCompiler() = default;
 
 std::vector<uint32_t> CVulkanShaderCompiler::CompileSource(const std::string& source,
                                                            const std::string& name,
-                                                           vk::ShaderStageFlagBits stage)
+                                                           vk::ShaderStageFlagBits stage,
+                                                           std::string* messages)
 {
   shaderc::CompileOptions options;
   options.SetSourceLanguage(shaderc_source_language_glsl);
@@ -74,6 +75,8 @@ std::vector<uint32_t> CVulkanShaderCompiler::CompileSource(const std::string& so
   options.SetOptimizationLevel(shaderc_optimization_level_performance);
 
   const auto compiled = m_compiler->CompileGlslToSpv(source, GetKind(stage), name.c_str(), options);
+  if (messages)
+    *messages = compiled.GetErrorMessage();
   if (compiled.GetCompilationStatus() != shaderc_compilation_status_success)
   {
     CLog::LogF(LOGERROR, "cannot compile the shader {}: {}", name, compiled.GetErrorMessage());
