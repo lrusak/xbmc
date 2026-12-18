@@ -83,6 +83,12 @@ vk::Format KODI::RENDERING::VULKAN::GetVulkanFormat(KD_TEX_FMT format)
 
 namespace
 {
+uint64_t NextImageViewId()
+{
+  static std::atomic<uint64_t> lastImageViewId{0};
+  return ++lastImageViewId;
+}
+
 vk::ComponentMapping GetComponentMapping(KD_TEX_SWIZ swizzle)
 {
   using S = vk::ComponentSwizzle;
@@ -183,8 +189,7 @@ void CTextureVulkan::LoadToGPU()
   resources.UploadImage(*m_image, extent, pixels, size);
 
   m_imageView = resources.CreateImageView(*m_image, format, GetComponentMapping(m_textureSwizzle));
-  static std::atomic<uint64_t> lastImageViewId{0};
-  m_imageViewId = ++lastImageViewId;
+  m_imageViewId = NextImageViewId();
 
   if (!m_bCacheMemory)
   {
@@ -193,6 +198,28 @@ void CTextureVulkan::LoadToGPU()
   }
 
   m_loadedToGPU = true;
+}
+
+bool CTextureVulkan::CreateRenderTarget()
+{
+  if (m_image)
+    return true;
+
+  const vk::Format format = vk::Format::eR8G8B8A8Unorm;
+  const vk::Extent2D extent(m_textureWidth, m_textureHeight);
+  std::tie(m_image, m_deviceMemory) = m_renderSystem->GetDevice().GetResources().CreateImage(
+      extent, format, vk::ImageTiling::eOptimal,
+      vk::ImageUsageFlagBits::eTransferDst | vk::ImageUsageFlagBits::eTransferSrc |
+          vk::ImageUsageFlagBits::eSampled | vk::ImageUsageFlagBits::eColorAttachment,
+      vk::MemoryPropertyFlagBits::eDeviceLocal);
+  m_imageView = m_renderSystem->GetDevice().GetResources().CreateImageView(*m_image, format);
+  m_imageViewId = NextImageViewId();
+
+  // LoadToGPU() would put the pixels in place of what is written to the image
+  KODI::MEMORY::AlignedFree(m_pixels);
+  m_pixels = nullptr;
+  m_loadedToGPU = true;
+  return true;
 }
 
 bool CTextureVulkan::SupportsFormat(KD_TEX_FMT textureFormat, KD_TEX_SWIZ textureSwizzle)
