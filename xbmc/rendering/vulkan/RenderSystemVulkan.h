@@ -89,6 +89,7 @@ protected:
 
   std::vector<const char*> m_instanceExtensions;
   bool m_hasDebugUtils{false};
+  bool m_hasDebugReport{false};
 
   uint32_t m_apiVersion{VK_API_VERSION_1_0};
   std::unique_ptr<vk::raii::Context> m_context;

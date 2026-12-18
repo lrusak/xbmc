@@ -208,6 +208,15 @@ public:
   };
   CoreQueue GetCoreQueue();
 
+  /*!
+   * \brief Whether a device that the caller wanted created is this device
+   *
+   * Code that makes its own device can be given this one if it has what the code asks for.
+   * The core queue is the graphics queue from then on, since the code's own queues are the
+   * family's others.
+   */
+  bool AcceptsDeviceCreateInfo(const vk::DeviceCreateInfo& createInfo);
+
   /*! \brief Submit to the graphics queue, serialised with the core queue */
   void SubmitGraphics(const vk::SubmitInfo& submitInfo, vk::Fence fence);
   vk::raii::CommandPool& GetCommandPool() { return *m_commandPool; }
@@ -277,6 +286,9 @@ private:
   std::unique_ptr<vk::raii::Queue> m_presentQueue;
   std::unique_ptr<vk::raii::Queue> m_coreQueue;
   uint32_t m_coreQueueIndex{0};
+  bool m_coreSharesGraphicsQueue{false};
+  std::vector<uint32_t> m_createdQueueCounts;
+  vk::PhysicalDeviceFeatures m_enabledFeatures;
 
   // Held for every submit and present Kodi makes, and by the core for its own queue when it
   // is the graphics queue. Device-wide calls take both.
