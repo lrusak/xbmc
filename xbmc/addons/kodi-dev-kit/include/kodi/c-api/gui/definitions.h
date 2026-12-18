@@ -69,6 +69,7 @@ extern "C"
     KODI_HANDLE dialog_dummy10; /* This and above used to add new dialogs */
     struct AddonToKodiFuncTable_kodi_gui_listItem* listItem;
     struct AddonToKodiFuncTable_kodi_gui_window* window;
+    struct AddonToKodiFuncTable_kodi_gui_vulkan* vulkan;
   } AddonToKodiFuncTable_kodi_gui;
 
 #ifdef __cplusplus

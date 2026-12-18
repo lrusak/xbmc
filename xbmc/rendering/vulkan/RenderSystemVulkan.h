@@ -73,6 +73,11 @@ public:
   bool BeginAddonRender();
   //! \brief End it and add it to the draws of the frame
   void EndAddonRender();
+  //! \brief Compile GLSL for an add-on, not thread safe
+  std::vector<uint32_t> CompileGlsl(const std::string& source,
+                                    const std::string& name,
+                                    vk::ShaderStageFlagBits stage,
+                                    std::string* messages);
 
 protected:
   virtual bool CreateSurface() = 0;

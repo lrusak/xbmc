@@ -10,6 +10,7 @@
 
 #include "ListItem.h"
 #include "ServiceBroker.h"
+#include "Vulkan.h"
 #include "Window.h"
 #include "addons/binary-addons/AddonDll.h"
 #include "addons/kodi-dev-kit/include/kodi/gui/General.h"
@@ -76,6 +77,7 @@ void Interface_GUIGeneral::Init(AddonGlobalInterface* addonInterface)
   Interface_GUIDialogYesNo::Init(addonInterface);
   Interface_GUIListItem::Init(addonInterface);
   Interface_GUIWindow::Init(addonInterface);
+  Interface_GUIVulkan::Init(addonInterface);
 
   addonInterface->toKodi->kodi_gui->general = new AddonToKodiFuncTable_kodi_gui_general();
 
@@ -121,6 +123,7 @@ void Interface_GUIGeneral::DeInit(AddonGlobalInterface* addonInterface)
     Interface_GUIDialogYesNo::DeInit(addonInterface);
     Interface_GUIListItem::DeInit(addonInterface);
     Interface_GUIWindow::DeInit(addonInterface);
+    Interface_GUIVulkan::DeInit(addonInterface);
 
     delete addonInterface->toKodi->kodi_gui->general;
     delete addonInterface->toKodi->kodi_gui;

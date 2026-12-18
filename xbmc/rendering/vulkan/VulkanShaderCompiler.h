@@ -49,11 +49,13 @@ public:
   /*!
    * \brief Compile GLSL that is not one of the shaders of the system
    * \param name the name of the source for the messages
+   * \param messages receives the messages of the compiler if not nullptr
    * \return the SPIR-V, empty if the shader doesn't compile, with the reason in the log
    */
   std::vector<uint32_t> CompileSource(const std::string& source,
                                       const std::string& name,
-                                      vk::ShaderStageFlagBits stage);
+                                      vk::ShaderStageFlagBits stage,
+                                      std::string* messages = nullptr);
 
   /*!
    * \brief Resolve the macros and the conditionals of GLSL that CompileSource compiles
