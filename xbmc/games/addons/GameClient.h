@@ -347,6 +347,17 @@ private:
                                        KODI_GAME_STREAM_HANDLE stream,
                                        game_stream_buffer* buffer);
   static void cb_close_stream(KODI_HANDLE kodiInstance, KODI_GAME_STREAM_HANDLE stream);
+  static bool cb_hw_vulkan_get_device(KODI_HANDLE kodiInstance, game_hw_vulkan_device* device);
+  static void cb_hw_vulkan_lock_queue(KODI_HANDLE kodiInstance);
+  static void cb_hw_vulkan_unlock_queue(KODI_HANDLE kodiInstance);
+  static unsigned int cb_hw_vulkan_get_sync_index(KODI_HANDLE kodiInstance);
+  static unsigned int cb_hw_vulkan_get_sync_index_mask(KODI_HANDLE kodiInstance);
+  static void cb_hw_vulkan_wait_sync_index(KODI_HANDLE kodiInstance);
+  static void cb_hw_vulkan_set_image(KODI_HANDLE kodiInstance, const game_hw_vulkan_image* image);
+  static void cb_hw_vulkan_set_command_buffers(KODI_HANDLE kodiInstance,
+                                               unsigned int count,
+                                               void* const* commandBuffers);
+  static void cb_hw_vulkan_set_signal_semaphore(KODI_HANDLE kodiInstance, uint64_t semaphore);
   static game_proc_address_t cb_hw_get_proc_address(KODI_HANDLE kodiInstance, const char* sym);
   static bool cb_input_event(KODI_HANDLE kodiInstance, const game_input_event* event);
   static void cb_rc_on_game_loaded(KODI_HANDLE kodiInstance, const game_rc_game_loaded* data);
