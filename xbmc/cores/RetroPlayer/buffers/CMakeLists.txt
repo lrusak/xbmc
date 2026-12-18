@@ -65,8 +65,10 @@ endif()
 
 if(TARGET ${APP_NAME_LC}::Vulkan)
   list(APPEND SOURCES RenderBufferPoolVulkan.cpp
+                      RenderBufferPoolVulkanSelfTest.cpp
                       RenderBufferVulkan.cpp)
   list(APPEND HEADERS RenderBufferPoolVulkan.h
+                      RenderBufferPoolVulkanSelfTest.h
                       RenderBufferVulkan.h)
 endif()
 
