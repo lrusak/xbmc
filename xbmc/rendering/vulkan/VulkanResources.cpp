@@ -146,7 +146,7 @@ bool CVulkanResources::EndSingleTimeCommands(std::unique_ptr<vk::raii::CommandBu
 
   try
   {
-    m_device.GetGraphicsQueue().submit(submitInfo, fence);
+    m_device.SubmitGraphics(submitInfo, fence);
   }
   catch (const vk::DeviceLostError& err)
   {
