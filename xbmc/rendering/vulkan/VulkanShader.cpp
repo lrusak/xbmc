@@ -26,6 +26,12 @@ namespace
 {
 //! \brief The most descriptors a Y'CbCr sampler takes, one for each plane
 constexpr uint32_t MAX_YCBCR_PLANES = 3;
+
+bool IsConvolution(VULKANSHADER method)
+{
+  return method == VULKANSHADER::VIDEO_CONVOLUTION_4X4 ||
+         method == VULKANSHADER::VIDEO_CONVOLUTION_6X6;
+}
 } // namespace
 
 std::vector<std::string> KODI::RENDERING::VULKAN::GetDefines(VULKANSHADER method)
@@ -46,6 +52,8 @@ std::vector<std::string> KODI::RENDERING::VULKAN::GetDefines(VULKANSHADER method
       return {"XBMC_YUV"};
     case VULKANSHADER::VIDEO_CONVOLUTION_4X4:
       return {"XBMC_CONVOLUTION_4X4"};
+    case VULKANSHADER::VIDEO_CONVOLUTION_6X6:
+      return {"XBMC_CONVOLUTION_6X6"};
     default:
       return {};
   }
@@ -101,7 +109,7 @@ void CVulkanShader::CreateUniqueDescriptorLayout()
   descriptorSetLayoutBindings.emplace_back(descriptorSetLayoutBinding);
 
   if (m_method == VULKANSHADER::MULTI || m_method == VULKANSHADER::MULTI_BLENDCOLOR ||
-      m_method == VULKANSHADER::VIDEO_CONVOLUTION_4X4)
+      IsConvolution(m_method))
   {
     descriptorSetLayoutBinding.setBinding(2)
         .setDescriptorType(vk::DescriptorType::eCombinedImageSampler)
@@ -145,7 +153,7 @@ void CVulkanShader::CreateUniquePipelineLayout()
   const std::array<vk::PushConstantRange, 2> pushConstantRanges{pushConstantRange,
                                                                 yuvConstantRange};
   if (m_method == VULKANSHADER::VIDEO_YUV420 || m_method == VULKANSHADER::VIDEO_YUV ||
-      m_method == VULKANSHADER::VIDEO_CONVOLUTION_4X4)
+      IsConvolution(m_method))
     pipelineLayoutCreateInfo.setPushConstantRanges(pushConstantRanges);
   else
     pipelineLayoutCreateInfo.setPushConstantRanges(pushConstantRange);
@@ -333,7 +341,7 @@ CVulkanUnique<vk::raii::DescriptorPool> CVulkanShader::CreateUniqueDescriptorPoo
   // a sampler with a Y'CbCr conversion takes a descriptor for each plane of its format
   uint32_t samplers = m_immutableSampler ? MAX_YCBCR_PLANES : 1;
   if (m_method == VULKANSHADER::MULTI || m_method == VULKANSHADER::MULTI_BLENDCOLOR ||
-      m_method == VULKANSHADER::VIDEO_CONVOLUTION_4X4)
+      IsConvolution(m_method))
     samplers = 2;
   else if (m_method == VULKANSHADER::VIDEO_YUV420)
     samplers = 3;
@@ -367,7 +375,7 @@ void CVulkanShader::UpdateDescriptorWrites(const vk::raii::DescriptorSet& descri
                                            vk::ImageView thirdImageView,
                                            bool nearest)
 {
-  const bool convolution = m_method == VULKANSHADER::VIDEO_CONVOLUTION_4X4;
+  const bool convolution = IsConvolution(m_method);
   const vk::Sampler sampler = nearest ? **m_nearestSampler : **m_sampler;
   // the taps are read at the centres of the texels, the weights are interpolated
   const vk::Sampler imageSampler = convolution ? **m_nearestSampler : sampler;

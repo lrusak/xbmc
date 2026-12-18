@@ -69,6 +69,8 @@ bool CVideoScalerVulkan::Supports(ESCALINGMETHOD method)
     case VS_SCALINGMETHOD_LANCZOS2:
     case VS_SCALINGMETHOD_LANCZOS3_FAST:
     case VS_SCALINGMETHOD_SPLINE36_FAST:
+    case VS_SCALINGMETHOD_LANCZOS3:
+    case VS_SCALINGMETHOD_SPLINE36:
       return true;
     default:
       return false;
@@ -185,7 +187,10 @@ void CVideoScalerVulkan::EndSourcePass()
 
 CVulkanShader& CVideoScalerVulkan::GetShader() const
 {
-  return GetRenderSystem().GetShader(VULKANSHADER::VIDEO_CONVOLUTION_4X4);
+  const bool sixTaps =
+      m_method == VS_SCALINGMETHOD_LANCZOS3 || m_method == VS_SCALINGMETHOD_SPLINE36;
+  return GetRenderSystem().GetShader(sixTaps ? VULKANSHADER::VIDEO_CONVOLUTION_6X6
+                                             : VULKANSHADER::VIDEO_CONVOLUTION_4X4);
 }
 
 vk::DescriptorSet CVideoScalerVulkan::GetDescriptorSet()
