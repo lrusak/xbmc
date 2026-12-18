@@ -257,6 +257,7 @@ bool CGameClient::Initialize(void)
   m_ifc.game->toKodi->HwVulkanSetImage = cb_hw_vulkan_set_image;
   m_ifc.game->toKodi->HwVulkanSetCommandBuffers = cb_hw_vulkan_set_command_buffers;
   m_ifc.game->toKodi->HwVulkanSetSignalSemaphore = cb_hw_vulkan_set_signal_semaphore;
+  m_ifc.game->toKodi->HwVulkanAdoptDevice = cb_hw_vulkan_adopt_device;
   m_ifc.game->toKodi->InputEvent = cb_input_event;
   m_ifc.game->toKodi->RCOnGameLoaded = cb_rc_on_game_loaded;
   m_ifc.game->toKodi->RCOnAchievementTriggered = cb_rc_on_achievement_triggered;
@@ -1461,6 +1462,17 @@ void CGameClient::cb_hw_vulkan_set_signal_semaphore(KODI_HANDLE kodiInstance, ui
 #if defined(HAS_VULKAN)
   if (auto* pool = GetVulkanPool(kodiInstance))
     pool->SetSignalSemaphore(ToHandle<VkSemaphore>(semaphore));
+#endif
+}
+
+bool CGameClient::cb_hw_vulkan_adopt_device(KODI_HANDLE kodiInstance, const void* deviceCreateInfo)
+{
+#if defined(HAS_VULKAN)
+  auto* pool = GetVulkanPool(kodiInstance);
+  return pool != nullptr && deviceCreateInfo != nullptr &&
+         pool->AdoptDevice(*static_cast<const VkDeviceCreateInfo*>(deviceCreateInfo));
+#else
+  return false;
 #endif
 }
 

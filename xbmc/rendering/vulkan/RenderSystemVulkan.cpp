@@ -93,6 +93,14 @@ bool CRenderSystemVulkan::InitRenderSystem()
   if (m_hasDebugUtils)
     m_instanceExtensions.emplace_back(VK_EXT_DEBUG_UTILS_EXTENSION_NAME);
 
+  // the device extension for naming objects, which code that makes its own objects may use,
+  // needs it
+  m_hasDebugReport = std::ranges::any_of(
+      availableExtensions, [](const vk::ExtensionProperties& extension)
+      { return std::string_view(extension.extensionName) == VK_EXT_DEBUG_REPORT_EXTENSION_NAME; });
+  if (m_hasDebugReport)
+    m_instanceExtensions.emplace_back(VK_EXT_DEBUG_REPORT_EXTENSION_NAME);
+
   vk::InstanceCreateInfo instanceCreateInfo;
   instanceCreateInfo.setPApplicationInfo(&appInfo)
       .setPEnabledLayerNames(layers)
@@ -161,6 +169,8 @@ bool CRenderSystemVulkan::ResetRenderSystem(int width, int height)
     {
       m_device = std::make_unique<CVulkanDevice>();
       m_device->CreatePhysicalDevice(*m_instance, *m_nativeSurface, m_apiVersion);
+      if (m_hasDebugReport)
+        m_device->GetCapabilities().Enable(VK_EXT_DEBUG_MARKER_EXTENSION_NAME);
       m_device->CreateLogicalDevice(*m_nativeSurface);
 
       const auto& capabilities = m_device->GetCapabilities();

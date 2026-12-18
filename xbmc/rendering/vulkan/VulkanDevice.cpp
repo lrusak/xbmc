@@ -19,7 +19,7 @@
 
 #include <algorithm>
 #include <array>
-#include <set>
+#include <span>
 #include <string_view>
 
 using namespace KODI::RENDERING::VULKAN;
@@ -27,7 +27,16 @@ using namespace KODI::RENDERING::VULKAN;
 namespace
 {
 constexpr std::string_view PIPELINE_CACHE_PATH = "special://temp/shaders/vulkan/pipeline.cache";
-}
+
+// queues of the graphics family for code that submits on its own
+constexpr uint32_t MAX_CORE_QUEUES = 3;
+
+constexpr std::array CORE_EXTENSIONS = {
+    VK_KHR_DEDICATED_ALLOCATION_EXTENSION_NAME,
+    VK_KHR_GET_MEMORY_REQUIREMENTS_2_EXTENSION_NAME,
+    VK_KHR_STORAGE_BUFFER_STORAGE_CLASS_EXTENSION_NAME,
+};
+} // namespace
 
 CVulkanDevice::CVulkanDevice() = default;
 
@@ -51,7 +60,7 @@ void CVulkanDevice::SubmitGraphics(const vk::SubmitInfo& submitInfo, vk::Fence f
 
 CVulkanDevice::CoreQueue CVulkanDevice::GetCoreQueue()
 {
-  if (m_coreQueue)
+  if (m_coreQueue && !m_coreSharesGraphicsQueue)
     return {m_coreQueue.get(), m_graphicsQueueFamilyIndex, m_coreQueueIndex, &m_coreQueueMutex};
 
   return {m_graphicsQueue.get(), m_graphicsQueueFamilyIndex, 0, &m_queueMutex};
@@ -219,29 +228,69 @@ void CVulkanDevice::CreateLogicalDevice(const vk::raii::SurfaceKHR& surface)
       m_capabilities->Enable(extension);
   }
 
-  const std::array<float, 2> queuePriorities{0.0f, 0.0f};
+  // what code that creates its own objects on the device usually asks for
+  for (const char* extension : CORE_EXTENSIONS)
+    m_capabilities->Enable(extension);
 
-  std::set<uint32_t> queueFamilyIndices = {m_graphicsQueueFamilyIndex, m_presentQueueFamilyIndex};
+  const std::array<float, MAX_CORE_QUEUES> queuePriorities{0.0f, 0.0f, 0.0f};
 
+  // the other queues are for code that submits on its own and makes its own choice of families
+  constexpr vk::QueueFlags queueUses =
+      vk::QueueFlagBits::eGraphics | vk::QueueFlagBits::eCompute | vk::QueueFlagBits::eTransfer;
+  m_createdQueueCounts.assign(m_queueFamilyProperties.size(), 0);
   std::vector<vk::DeviceQueueCreateInfo> queueCreateInfos;
-  for (const auto& queueFamilyIndex : queueFamilyIndices)
+  for (uint32_t queueFamilyIndex = 0; queueFamilyIndex < m_queueFamilyProperties.size();
+       queueFamilyIndex++)
   {
-    vk::DeviceQueueCreateInfo deviceQueueCreateInfo;
-    // a second queue in the graphics family is for code that submits on its own
-    const uint32_t queueCount = queueFamilyIndex == m_graphicsQueueFamilyIndex &&
-                                        m_queueFamilyProperties[queueFamilyIndex].queueCount > 1
-                                    ? 2
-                                    : 1;
-    deviceQueueCreateInfo.setQueueFamilyIndex(queueFamilyIndex)
-        .setQueuePriorities(queuePriorities)
-        .setQueueCount(queueCount);
+    const auto& family = m_queueFamilyProperties[queueFamilyIndex];
+    if (queueFamilyIndex != m_graphicsQueueFamilyIndex &&
+        queueFamilyIndex != m_presentQueueFamilyIndex && !(family.queueFlags & queueUses))
+      continue;
 
-    queueCreateInfos.emplace_back(deviceQueueCreateInfo);
+    m_createdQueueCounts[queueFamilyIndex] = std::min(family.queueCount, MAX_CORE_QUEUES);
+    queueCreateInfos.emplace_back(vk::DeviceQueueCreateInfo(
+        {}, queueFamilyIndex, m_createdQueueCounts[queueFamilyIndex], queuePriorities.data()));
+  }
+
+  // extensions with features of their own that code with its own renderer is known to ask for
+  bool provokingVertex = false;
+  if (m_capabilities->IsExtensionAvailable(VK_EXT_PROVOKING_VERTEX_EXTENSION_NAME))
+  {
+    const auto chain =
+        m_physicalDevice->getFeatures2<vk::PhysicalDeviceFeatures2,
+                                       vk::PhysicalDeviceProvokingVertexFeaturesEXT>();
+    provokingVertex =
+        chain.get<vk::PhysicalDeviceProvokingVertexFeaturesEXT>().provokingVertexLast == VK_TRUE;
+    if (provokingVertex)
+      m_capabilities->Enable(VK_EXT_PROVOKING_VERTEX_EXTENSION_NAME);
+  }
+  bool bufferDeviceAddress = false;
+  if (m_capabilities->IsExtensionAvailable(VK_KHR_BUFFER_DEVICE_ADDRESS_EXTENSION_NAME))
+  {
+    const auto chain =
+        m_physicalDevice->getFeatures2<vk::PhysicalDeviceFeatures2,
+                                       vk::PhysicalDeviceBufferDeviceAddressFeatures>();
+    bufferDeviceAddress =
+        chain.get<vk::PhysicalDeviceBufferDeviceAddressFeatures>().bufferDeviceAddress == VK_TRUE;
+    if (bufferDeviceAddress)
+      m_capabilities->Enable(VK_KHR_BUFFER_DEVICE_ADDRESS_EXTENSION_NAME);
   }
 
   // features are enabled by chaining their structures, the ones the device has are the ones used
-  vk::StructureChain<vk::DeviceCreateInfo, vk::PhysicalDeviceSamplerYcbcrConversionFeatures>
+  vk::StructureChain<vk::DeviceCreateInfo, vk::PhysicalDeviceFeatures2,
+                     vk::PhysicalDeviceSamplerYcbcrConversionFeatures,
+                     vk::PhysicalDeviceProvokingVertexFeaturesEXT,
+                     vk::PhysicalDeviceBufferDeviceAddressFeatures>
       deviceCreateInfo;
+  deviceCreateInfo.get<vk::PhysicalDeviceProvokingVertexFeaturesEXT>().setProvokingVertexLast(
+      provokingVertex);
+  deviceCreateInfo.get<vk::PhysicalDeviceBufferDeviceAddressFeatures>().setBufferDeviceAddress(
+      bufferDeviceAddress);
+  // everything the device has, so code that picks features from what the GPU supports finds
+  // them on this device. Robust access costs speed and nobody asks for it by default.
+  m_enabledFeatures = m_physicalDevice->getFeatures();
+  m_enabledFeatures.setRobustBufferAccess(VK_FALSE);
+  deviceCreateInfo.get<vk::PhysicalDeviceFeatures2>().setFeatures(m_enabledFeatures);
   deviceCreateInfo.get<vk::DeviceCreateInfo>()
       .setQueueCreateInfos(queueCreateInfos)
       .setPEnabledExtensionNames(m_capabilities->GetEnabledExtensions());
@@ -848,4 +897,55 @@ void CVulkanDevice::ClearColor(const std::array<float, 4>& color)
   commandBuffer.end();
 
   AddFrameCommandBuffer(commandBuffer);
+}
+
+bool CVulkanDevice::AcceptsDeviceCreateInfo(const vk::DeviceCreateInfo& createInfo)
+{
+  bool accepted = true;
+
+  for (const char* name :
+       std::span(createInfo.ppEnabledExtensionNames, createInfo.enabledExtensionCount))
+  {
+    if (!m_capabilities->IsEnabled(name))
+    {
+      CLog::LogF(LOGERROR, "The device lacks the extension {}", name);
+      accepted = false;
+    }
+  }
+
+  if (createInfo.pEnabledFeatures)
+  {
+    // the features are all VkBool32, in the order of the structure
+    static_assert(sizeof(vk::PhysicalDeviceFeatures) % sizeof(VkBool32) == 0);
+    constexpr size_t count = sizeof(vk::PhysicalDeviceFeatures) / sizeof(VkBool32);
+    const auto* wanted = reinterpret_cast<const VkBool32*>(createInfo.pEnabledFeatures);
+    const auto* have = reinterpret_cast<const VkBool32*>(&m_enabledFeatures);
+    for (size_t i = 0; i < count; i++)
+    {
+      if (wanted[i] && !have[i])
+      {
+        CLog::LogF(LOGERROR, "The device lacks the feature number {}", i);
+        accepted = false;
+      }
+    }
+  }
+
+  for (const auto& queue : std::span(createInfo.pQueueCreateInfos, createInfo.queueCreateInfoCount))
+  {
+    const uint32_t available = queue.queueFamilyIndex < m_createdQueueCounts.size()
+                                   ? m_createdQueueCounts[queue.queueFamilyIndex]
+                                   : 0;
+    if (queue.queueCount > available)
+    {
+      CLog::LogF(LOGERROR, "The device lacks {} queues in the family {}", queue.queueCount,
+                 queue.queueFamilyIndex);
+      accepted = false;
+    }
+  }
+
+  // it runs on the device now and its queues are the family's, so Kodi's own copy goes on the
+  // graphics queue that the core is told to lock
+  if (accepted)
+    m_coreSharesGraphicsQueue = true;
+  return accepted;
 }

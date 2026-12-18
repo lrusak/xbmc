@@ -1845,6 +1845,11 @@ extern "C"
                                       unsigned int count,
                                       void* const* commandBuffers);
     void (*HwVulkanSetSignalSemaphore)(KODI_HANDLE kodiInstance, uint64_t semaphore);
+    /*!
+     * Asks whether Kodi's device can stand in for the one the client wants created
+     * (a VkDeviceCreateInfo). If so the client uses Kodi's device instead of creating its own.
+     */
+    bool (*HwVulkanAdoptDevice)(KODI_HANDLE kodiInstance, const void* deviceCreateInfo);
   } AddonToKodiFuncTable_Game;
 
   /*!
