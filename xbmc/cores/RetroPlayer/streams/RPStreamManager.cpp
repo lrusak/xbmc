@@ -142,3 +142,8 @@ bool CRPStreamManager::HasHardwareRendering() const
 {
   return m_processInfo.HasHardwareRendering();
 }
+
+IRenderBufferPool* CRPStreamManager::GetHardwareBufferPool() const
+{
+  return m_renderManager.GetHardwareBufferPool();
+}

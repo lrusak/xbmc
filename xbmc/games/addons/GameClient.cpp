@@ -7,6 +7,9 @@
  */
 
 #include "GameClient.h"
+#if defined(HAS_VULKAN)
+#include "cores/RetroPlayer/buffers/RenderBufferPoolVulkan.h"
+#endif
 
 #include "FileItem.h"
 #include "GameClientCallbacks.h"
@@ -245,6 +248,15 @@ bool CGameClient::Initialize(void)
   m_ifc.game->toKodi->ReleaseStreamBuffer = cb_release_stream_buffer;
   m_ifc.game->toKodi->CloseStream = cb_close_stream;
   m_ifc.game->toKodi->HwGetProcAddress = cb_hw_get_proc_address;
+  m_ifc.game->toKodi->HwVulkanGetDevice = cb_hw_vulkan_get_device;
+  m_ifc.game->toKodi->HwVulkanLockQueue = cb_hw_vulkan_lock_queue;
+  m_ifc.game->toKodi->HwVulkanUnlockQueue = cb_hw_vulkan_unlock_queue;
+  m_ifc.game->toKodi->HwVulkanGetSyncIndex = cb_hw_vulkan_get_sync_index;
+  m_ifc.game->toKodi->HwVulkanGetSyncIndexMask = cb_hw_vulkan_get_sync_index_mask;
+  m_ifc.game->toKodi->HwVulkanWaitSyncIndex = cb_hw_vulkan_wait_sync_index;
+  m_ifc.game->toKodi->HwVulkanSetImage = cb_hw_vulkan_set_image;
+  m_ifc.game->toKodi->HwVulkanSetCommandBuffers = cb_hw_vulkan_set_command_buffers;
+  m_ifc.game->toKodi->HwVulkanSetSignalSemaphore = cb_hw_vulkan_set_signal_semaphore;
   m_ifc.game->toKodi->InputEvent = cb_input_event;
   m_ifc.game->toKodi->RCOnGameLoaded = cb_rc_on_game_loaded;
   m_ifc.game->toKodi->RCOnAchievementTriggered = cb_rc_on_achievement_triggered;
@@ -1324,6 +1336,132 @@ game_proc_address_t CGameClient::cb_hw_get_proc_address(KODI_HANDLE kodiInstance
     return nullptr;
 
   return gameClient->Streams().GetHwProcedureAddress(sym);
+}
+
+#if defined(HAS_VULKAN)
+namespace
+{
+RETRO::CRenderBufferPoolVulkan* GetVulkanPool(KODI_HANDLE kodiInstance)
+{
+  CGameClient* gameClient = static_cast<CGameClient*>(kodiInstance);
+  return gameClient ? gameClient->Streams().GetVulkanPool() : nullptr;
+}
+
+template<typename Handle>
+Handle ToHandle(uint64_t handle)
+{
+  if constexpr (std::is_pointer_v<Handle>)
+    return reinterpret_cast<Handle>(static_cast<uintptr_t>(handle));
+  else
+    return static_cast<Handle>(handle);
+}
+} // namespace
+#endif
+
+bool CGameClient::cb_hw_vulkan_get_device(KODI_HANDLE kodiInstance, game_hw_vulkan_device* device)
+{
+#if defined(HAS_VULKAN)
+  RETRO::CRenderBufferPoolVulkan* pool = GetVulkanPool(kodiInstance);
+  RETRO::CRenderBufferPoolVulkan::DeviceInfo info;
+  if (device == nullptr || pool == nullptr || !pool->GetDeviceInfo(info))
+    return false;
+
+  device->instance = info.instance;
+  device->physical_device = info.physicalDevice;
+  device->device = info.device;
+  device->queue = info.queue;
+  device->queue_family = info.queueFamily;
+  device->queue_index = info.queueIndex;
+  device->get_instance_proc_addr = reinterpret_cast<game_proc_address_t>(info.getInstanceProcAddr);
+  device->get_device_proc_addr = reinterpret_cast<game_proc_address_t>(info.getDeviceProcAddr);
+  return true;
+#else
+  return false;
+#endif
+}
+
+void CGameClient::cb_hw_vulkan_lock_queue(KODI_HANDLE kodiInstance)
+{
+#if defined(HAS_VULKAN)
+  if (auto* pool = GetVulkanPool(kodiInstance))
+    pool->LockQueue();
+#endif
+}
+
+void CGameClient::cb_hw_vulkan_unlock_queue(KODI_HANDLE kodiInstance)
+{
+#if defined(HAS_VULKAN)
+  if (auto* pool = GetVulkanPool(kodiInstance))
+    pool->UnlockQueue();
+#endif
+}
+
+unsigned int CGameClient::cb_hw_vulkan_get_sync_index(KODI_HANDLE kodiInstance)
+{
+#if defined(HAS_VULKAN)
+  if (auto* pool = GetVulkanPool(kodiInstance))
+    return pool->GetSyncIndex();
+#endif
+  return 0;
+}
+
+unsigned int CGameClient::cb_hw_vulkan_get_sync_index_mask(KODI_HANDLE kodiInstance)
+{
+#if defined(HAS_VULKAN)
+  if (auto* pool = GetVulkanPool(kodiInstance))
+    return pool->GetSyncIndexMask();
+#endif
+  return 0;
+}
+
+void CGameClient::cb_hw_vulkan_wait_sync_index(KODI_HANDLE kodiInstance)
+{
+#if defined(HAS_VULKAN)
+  if (auto* pool = GetVulkanPool(kodiInstance))
+    pool->WaitSyncIndex();
+#endif
+}
+
+void CGameClient::cb_hw_vulkan_set_image(KODI_HANDLE kodiInstance,
+                                         const game_hw_vulkan_image* image)
+{
+#if defined(HAS_VULKAN)
+  auto* pool = GetVulkanPool(kodiInstance);
+  if (pool == nullptr || image == nullptr)
+    return;
+
+  RETRO::VulkanClientImage clientImage;
+  clientImage.image = ToHandle<VkImage>(image->image);
+  clientImage.view = ToHandle<VkImageView>(image->image_view);
+  clientImage.layout = static_cast<vk::ImageLayout>(image->layout);
+  for (unsigned int i = 0; i < image->semaphore_count; i++)
+    clientImage.semaphores.emplace_back(ToHandle<VkSemaphore>(image->semaphores[i]));
+  pool->SetImage(std::move(clientImage));
+#endif
+}
+
+void CGameClient::cb_hw_vulkan_set_command_buffers(KODI_HANDLE kodiInstance,
+                                                   unsigned int count,
+                                                   void* const* commandBuffers)
+{
+#if defined(HAS_VULKAN)
+  auto* pool = GetVulkanPool(kodiInstance);
+  if (pool == nullptr || (count > 0 && commandBuffers == nullptr))
+    return;
+
+  std::vector<vk::CommandBuffer> buffers;
+  for (unsigned int i = 0; i < count; i++)
+    buffers.emplace_back(static_cast<VkCommandBuffer>(commandBuffers[i]));
+  pool->SetCommandBuffers(std::move(buffers));
+#endif
+}
+
+void CGameClient::cb_hw_vulkan_set_signal_semaphore(KODI_HANDLE kodiInstance, uint64_t semaphore)
+{
+#if defined(HAS_VULKAN)
+  if (auto* pool = GetVulkanPool(kodiInstance))
+    pool->SetSignalSemaphore(ToHandle<VkSemaphore>(semaphore));
+#endif
 }
 
 bool CGameClient::cb_input_event(KODI_HANDLE kodiInstance, const game_input_event* event)

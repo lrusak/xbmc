@@ -15,6 +15,7 @@ namespace KODI
 {
 namespace RETRO
 {
+class IRenderBufferPool;
 
 class IStreamManager
 {
@@ -57,6 +58,11 @@ public:
    * \brief Whether a client can be given a framebuffer to render into
    */
   virtual bool HasHardwareRendering() const = 0;
+
+  /*!
+   * \brief The pool a hardware-rendering client's frames come from, if it has one
+   */
+  virtual IRenderBufferPool* GetHardwareBufferPool() const { return nullptr; }
 
   /*!
    * \brief Make a hardware-rendering client's context current on this thread

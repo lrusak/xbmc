@@ -762,6 +762,56 @@ public:
   }
   //----------------------------------------------------------------------------
 
+  //============================================================================
+  /// @brief **Callbacks to Kodi for a client that renders with Vulkan**
+  ///
+  /// For a client that asked for @ref GAME_HW_CONTEXT_VULKAN, from its thread.
+  /// Since game API 8.8.0.
+  ///
+  /// @remarks Only called from the add-on itself
+  ///
+  ///@{
+  bool HwVulkanGetDevice(game_hw_vulkan_device& device)
+  {
+    return m_instanceData->toKodi->HwVulkanGetDevice(m_instanceData->toKodi->kodiInstance, &device);
+  }
+  void HwVulkanLockQueue()
+  {
+    m_instanceData->toKodi->HwVulkanLockQueue(m_instanceData->toKodi->kodiInstance);
+  }
+  void HwVulkanUnlockQueue()
+  {
+    m_instanceData->toKodi->HwVulkanUnlockQueue(m_instanceData->toKodi->kodiInstance);
+  }
+  unsigned int HwVulkanGetSyncIndex()
+  {
+    return m_instanceData->toKodi->HwVulkanGetSyncIndex(m_instanceData->toKodi->kodiInstance);
+  }
+  unsigned int HwVulkanGetSyncIndexMask()
+  {
+    return m_instanceData->toKodi->HwVulkanGetSyncIndexMask(m_instanceData->toKodi->kodiInstance);
+  }
+  void HwVulkanWaitSyncIndex()
+  {
+    m_instanceData->toKodi->HwVulkanWaitSyncIndex(m_instanceData->toKodi->kodiInstance);
+  }
+  void HwVulkanSetImage(const game_hw_vulkan_image& image)
+  {
+    m_instanceData->toKodi->HwVulkanSetImage(m_instanceData->toKodi->kodiInstance, &image);
+  }
+  void HwVulkanSetCommandBuffers(unsigned int count, void* const* commandBuffers)
+  {
+    m_instanceData->toKodi->HwVulkanSetCommandBuffers(m_instanceData->toKodi->kodiInstance, count,
+                                                      commandBuffers);
+  }
+  void HwVulkanSetSignalSemaphore(uint64_t semaphore)
+  {
+    m_instanceData->toKodi->HwVulkanSetSignalSemaphore(m_instanceData->toKodi->kodiInstance,
+                                                       semaphore);
+  }
+  ///@}
+  //----------------------------------------------------------------------------
+
   ///@}
 
   //--==----==----==----==----==----==----==----==----==----==----==----==----==--

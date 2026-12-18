@@ -54,6 +54,7 @@ public:
   void SetVideoFps(float fps) override;
   HwProcedureAddress GetHwProcedureAddress(const char* symbol) override;
   bool HasHardwareRendering() const override;
+  IRenderBufferPool* GetHardwareBufferPool() const override;
   bool BeginClientFrame() override;
   void EndClientFrame() override;
 

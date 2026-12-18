@@ -60,6 +60,14 @@ constexpr bool HARDWARE_API_SUPPORTED = true;
 constexpr bool HARDWARE_API_SUPPORTED = false;
 #endif
 
+#if defined(HAS_VULKAN)
+constexpr GAME_HW_CONTEXT_TYPE REFUSED_CONTEXT = GAME_HW_CONTEXT_OPENGL;
+constexpr const char* REFUSED_CONTEXT_NAME = "OpenGL 2.x";
+#else
+constexpr GAME_HW_CONTEXT_TYPE REFUSED_CONTEXT = GAME_HW_CONTEXT_VULKAN;
+constexpr const char* REFUSED_CONTEXT_NAME = "Vulkan";
+#endif
+
 #if defined(HAS_GL)
 class GuiContext : public CWinSystemBase, public CRenderSystemGL
 {
@@ -1643,10 +1651,10 @@ TEST_F(TestGameClientHardwareRendering, AcceptedHardwarePreservesUnrelatedLoadEr
 TEST_F(TestGameClientHardwareRendering, RefusedHardwareClassifiesLoadFailure)
 {
   game_hw_rendering_properties properties{};
-  properties.context_type = GAME_HW_CONTEXT_VULKAN;
+  properties.context_type = REFUSED_CONTEXT;
   EXPECT_FALSE(m_client->Streams().EnableHardwareRendering(properties));
   EXPECT_TRUE(m_client->Streams().HardwareRenderingRefused());
-  EXPECT_EQ(m_client->Streams().HardwareRenderingRefusedWanted(), "Vulkan");
+  EXPECT_EQ(m_client->Streams().HardwareRenderingRefusedWanted(), REFUSED_CONTEXT_NAME);
 }
 
 TEST_F(TestGameClientHardwareRendering, ContextCreationFailureRecordsRequest)
@@ -1739,7 +1747,7 @@ TEST_F(TestGameClientHardwareRendering, SoftwareFallbackClearsHardwareRefusal)
   RETRO::CPlaybackTestEnvironment environment;
   ProcessInfo process;
   game_hw_rendering_properties hardware{};
-  hardware.context_type = GAME_HW_CONTEXT_VULKAN;
+  hardware.context_type = REFUSED_CONTEXT;
   ASSERT_FALSE(m_client->Streams().EnableHardwareRendering(hardware));
   ASSERT_TRUE(m_client->Streams().HardwareRenderingRefused());
   m_manager.factory = [&]

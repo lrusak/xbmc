@@ -392,6 +392,62 @@ extern "C"
   //------------------------------------------------------------------------------
 
   //==============================================================================
+  /// @brief **The Vulkan device a client renders with**
+  ///
+  /// Handles are passed as pointers (dispatchable) or 64 bit integers
+  /// (non-dispatchable), so that this header needs no Vulkan headers. Since
+  /// game API 8.8.0.
+  ///
+  typedef struct game_hw_vulkan_device
+  {
+    /// @brief VkInstance
+    void* instance;
+
+    /// @brief VkPhysicalDevice
+    void* physical_device;
+
+    /// @brief VkDevice
+    void* device;
+
+    /// @brief The VkQueue the client submits on, guarded by HwVulkanLockQueue()
+    void* queue;
+
+    /// @brief Queue family and index of @ref queue
+    unsigned int queue_family;
+    unsigned int queue_index;
+
+    /// @brief PFN_vkGetInstanceProcAddr
+    void (*get_instance_proc_addr)(void);
+
+    /// @brief PFN_vkGetDeviceProcAddr
+    void (*get_device_proc_addr)(void);
+  } ATTR_PACKED game_hw_vulkan_device;
+  //------------------------------------------------------------------------------
+
+  //==============================================================================
+  /// @brief **An image a Vulkan client has rendered a frame into**
+  ///
+  /// The image needs transfer source and sampled usage, and is in the general
+  /// or the shader read only layout. Since game API 8.8.0.
+  ///
+  typedef struct game_hw_vulkan_image
+  {
+    /// @brief VkImage
+    uint64_t image;
+
+    /// @brief VkImageView of the image, which is sampled
+    uint64_t image_view;
+
+    /// @brief VkImageLayout the image is in
+    int layout;
+
+    /// @brief VkSemaphores to wait for, once, before reading the image
+    const uint64_t* semaphores;
+    unsigned int semaphore_count;
+  } ATTR_PACKED game_hw_vulkan_image;
+  //------------------------------------------------------------------------------
+
+  //==============================================================================
   /// @brief **Hardware framebuffer properties**
   ///
   /// The remaining hardware rendering properties are passed earlier, via
@@ -1772,6 +1828,23 @@ extern "C"
      * Call it after RCOnGameLoaded(). Since game API 8.5.0.
      */
     void (*RCOnAchievementSets)(KODI_HANDLE kodiInstance, const game_rc_achievement_sets* data);
+
+    /*!
+     * @brief The functions below are for a client that renders with Vulkan
+     * (GAME_HW_CONTEXT_VULKAN). They are called from the client's thread.
+     * Since game API 8.8.0.
+     */
+    bool (*HwVulkanGetDevice)(KODI_HANDLE kodiInstance, struct game_hw_vulkan_device* device);
+    void (*HwVulkanLockQueue)(KODI_HANDLE kodiInstance);
+    void (*HwVulkanUnlockQueue)(KODI_HANDLE kodiInstance);
+    unsigned int (*HwVulkanGetSyncIndex)(KODI_HANDLE kodiInstance);
+    unsigned int (*HwVulkanGetSyncIndexMask)(KODI_HANDLE kodiInstance);
+    void (*HwVulkanWaitSyncIndex)(KODI_HANDLE kodiInstance);
+    void (*HwVulkanSetImage)(KODI_HANDLE kodiInstance, const struct game_hw_vulkan_image* image);
+    void (*HwVulkanSetCommandBuffers)(KODI_HANDLE kodiInstance,
+                                      unsigned int count,
+                                      void* const* commandBuffers);
+    void (*HwVulkanSetSignalSemaphore)(KODI_HANDLE kodiInstance, uint64_t semaphore);
   } AddonToKodiFuncTable_Game;
 
   /*!
