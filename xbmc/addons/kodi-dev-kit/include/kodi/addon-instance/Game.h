@@ -809,6 +809,11 @@ public:
     m_instanceData->toKodi->HwVulkanSetSignalSemaphore(m_instanceData->toKodi->kodiInstance,
                                                        semaphore);
   }
+  bool HwVulkanAdoptDevice(const void* deviceCreateInfo)
+  {
+    return m_instanceData->toKodi->HwVulkanAdoptDevice(m_instanceData->toKodi->kodiInstance,
+                                                       deviceCreateInfo);
+  }
   ///@}
   //----------------------------------------------------------------------------
 

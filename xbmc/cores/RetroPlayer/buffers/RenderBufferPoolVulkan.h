@@ -81,6 +81,8 @@ public:
     PFN_vkGetDeviceProcAddr getDeviceProcAddr{};
   };
   bool GetDeviceInfo(DeviceInfo& info) const;
+  //! \brief Whether Kodi's device can be used where the client wanted its own created
+  bool AdoptDevice(const VkDeviceCreateInfo& createInfo);
 
   // The functions of libretro's render interface
   void LockQueue();

@@ -225,6 +225,14 @@ bool CRenderBufferPoolVulkan::GetDeviceInfo(DeviceInfo& info) const
   return true;
 }
 
+bool CRenderBufferPoolVulkan::AdoptDevice(const VkDeviceCreateInfo& createInfo)
+{
+  if (!m_device)
+    return false;
+
+  return m_device->AcceptsDeviceCreateInfo(createInfo);
+}
+
 void CRenderBufferPoolVulkan::LockQueue()
 {
   m_device->GetCoreQueue().lock->lock();

@@ -357,6 +357,7 @@ private:
   static void cb_hw_vulkan_set_command_buffers(KODI_HANDLE kodiInstance,
                                                unsigned int count,
                                                void* const* commandBuffers);
+  static bool cb_hw_vulkan_adopt_device(KODI_HANDLE kodiInstance, const void* deviceCreateInfo);
   static void cb_hw_vulkan_set_signal_semaphore(KODI_HANDLE kodiInstance, uint64_t semaphore);
   static game_proc_address_t cb_hw_get_proc_address(KODI_HANDLE kodiInstance, const char* sym);
   static bool cb_input_event(KODI_HANDLE kodiInstance, const game_input_event* event);
