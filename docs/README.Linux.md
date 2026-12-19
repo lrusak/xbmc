@@ -125,7 +125,16 @@ sudo make -C tools/depends/target/waylandpp PREFIX=/usr/local
 > [!WARNING]  
 > Building `waylandpp` has some dependencies of its own, namely `libpugixml-dev and libwayland-dev (>= 1.11.0)`
 
-Building with the Vulkan render system (`-DAPP_RENDER_SYSTEM=vulkan`) needs the Vulkan headers and loader, `glm` and `shaderc`. They are packaged as `libvulkan-dev`, `libglm-dev` and `libshaderc-dev` on Debian and Ubuntu.
+Building with the Vulkan render system (`-DAPP_RENDER_SYSTEM=vulkan`) needs the Vulkan headers and loader, `glm` and `shaderc`. They are packaged as `libvulkan-dev`, `libglm-dev` and `libshaderc-dev` on Debian and Ubuntu. If your distribution has no recent enough versions, build and install them:
+```
+sudo make -C tools/depends/target/vulkan-headers PREFIX=/usr/local
+sudo make -C tools/depends/target/vulkan-loader PREFIX=/usr/local
+sudo make -C tools/depends/target/glm PREFIX=/usr/local
+sudo make -C tools/depends/target/shaderc PREFIX=/usr/local
+```
+
+> [!NOTE]  
+> `vulkan-loader` needs `libwayland-dev` to build the Wayland window system integration, and `shaderc` needs `python3`. `shaderc` downloads and builds its own copy of `glslang` and `SPIRV-Tools`.
 
 > [!TIP]
 > Complete list of dependencies is available **[here](https://github.com/xbmc/xbmc/tree/master/tools/depends/target)**.
