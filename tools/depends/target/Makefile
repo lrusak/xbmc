@@ -101,6 +101,10 @@ ifeq ($(OS),linux)
       LIBVA_DEPS += wayland
     endif
 
+    ifeq ($(RENDER_SYSTEM),vulkan)
+      VULKAN_LOADER_DEPS += wayland
+    endif
+
     ifeq ($(RENDER_SYSTEM),gl)
       WAYLANDPP_DEPS += linux-system-gl-libs
     else ifeq ($(RENDER_SYSTEM),vulkan)
@@ -121,7 +125,7 @@ ifeq ($(OS),linux)
   ifeq ($(RENDER_SYSTEM),gl)
     DEPENDS += linux-system-gl-libs
   else ifeq ($(RENDER_SYSTEM),vulkan)
-    DEPENDS += linux-system-vulkan-libs
+    DEPENDS += linux-system-vulkan-libs vulkan-headers vulkan-loader glm shaderc
   else
     DEPENDS += mesa
   endif
@@ -185,6 +189,7 @@ pythonmodule-pycryptodome: $(PYMODULE_DEPS) python3
 samba: gnutls $(ZLIB) $(ICONV)
 taglib: utf8-cpp $(ZLIB)
 wayland: expat libffi
+vulkan-loader: vulkan-headers $(VULKAN_LOADER_DEPS)
 waylandpp: wayland $(WAYLANDPP_DEPS)
 
 .installed-$(PLATFORM): $(DEPENDS)
@@ -261,5 +266,3 @@ linux-system-vulkan-libs:
 	mkdir -p $(PREFIX)/lib/pkgconfig
 	[ -f $(PREFIX)/lib/pkgconfig/egl.pc ] || ln -sf $(HOST_LIB_PKGCONFIG)/egl.pc $(PREFIX)/lib/pkgconfig/egl.pc
 	[ -f $(PREFIX)/lib/pkgconfig/wayland-egl.pc ] || ln -sf $(HOST_LIB_PKGCONFIG)/wayland-egl.pc $(PREFIX)/lib/pkgconfig/wayland-egl.pc
-	[ -f $(PREFIX)/lib/pkgconfig/vulkan.pc ] || ln -sf $(HOST_LIB_PKGCONFIG)/vulkan.pc $(PREFIX)/lib/pkgconfig/vulkan.pc
-	[ -f $(PREFIX)/lib/pkgconfig/shaderc.pc ] || ln -sf $(HOST_LIB_PKGCONFIG)/shaderc.pc $(PREFIX)/lib/pkgconfig/shaderc.pc
