@@ -12,15 +12,17 @@
 #include "iimage.h"
 #include "threads/CriticalSection.h"
 
+#include <memory>
+
 class ImageFactory
 {
 public:
   ImageFactory() = default;
   virtual ~ImageFactory() = default;
 
-  static IImage* CreateLoader(const std::string& strFileName);
-  static IImage* CreateLoader(const CURL& url);
-  static IImage* CreateLoaderFromMimeType(const std::string& strMimeType);
+  static std::unique_ptr<IImage> CreateLoader(const std::string& strFileName);
+  static std::unique_ptr<IImage> CreateLoader(const CURL& url);
+  static std::unique_ptr<IImage> CreateLoaderFromMimeType(const std::string& strMimeType);
 
 private:
   static CCriticalSection m_createSec; //!< Critical section for add-on creation.

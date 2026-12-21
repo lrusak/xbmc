@@ -35,23 +35,19 @@ bool CPicture::GetThumbnailFromSurface(const unsigned char* buffer, int width, i
   unsigned int thumbsize = 0;
 
   // get an image handler
-  IImage* image = ImageFactory::CreateLoader(thumbFile);
-  if (image == NULL ||
+  const std::unique_ptr<IImage> image = ImageFactory::CreateLoader(thumbFile);
+  if (!image ||
       !image->CreateThumbnailFromSurface(const_cast<unsigned char*>(buffer), width, height,
                                          XB_FMT_A8R8G8B8, stride, thumbFile, thumb, thumbsize))
-  {
-    delete image;
     return false;
-  }
 
   // copy the resulting buffer
   result_size = thumbsize;
   result = new uint8_t[result_size];
   memcpy(result, thumb, result_size);
 
-  // release the image buffer and the image handler
+  // release the image buffer
   image->ReleaseThumbnailBuffer();
-  delete image;
 
   return true;
 }
@@ -69,16 +65,15 @@ bool CPicture::CreateThumbnailFromSurface(const unsigned char* buffer,
 
   unsigned char *thumb = NULL;
   unsigned int thumbsize=0;
-  IImage* pImage = ImageFactory::CreateLoader(thumbFile);
+  const std::unique_ptr<IImage> pImage = ImageFactory::CreateLoader(thumbFile);
   if (pImage)
     pImage->SetColorMetadata(color);
-  if (pImage == NULL ||
+  if (!pImage ||
       !pImage->CreateThumbnailFromSurface(const_cast<unsigned char*>(buffer), width, height, format,
                                           stride, thumbFile.c_str(), thumb, thumbsize))
   {
     CLog::Log(LOGERROR, "Failed to CreateThumbnailFromSurface for {}",
               CURL::GetRedacted(thumbFile));
-    delete pImage;
     return false;
   }
 
@@ -87,7 +82,6 @@ bool CPicture::CreateThumbnailFromSurface(const unsigned char* buffer,
                    file.Write(thumb, thumbsize) == static_cast<ssize_t>(thumbsize);
 
   pImage->ReleaseThumbnailBuffer();
-  delete pImage;
 
   return ret;
 }

@@ -21,13 +21,13 @@ CCriticalSection ImageFactory::m_createSec;
 
 using namespace KODI::ADDONS;
 
-IImage* ImageFactory::CreateLoader(const std::string& strFileName)
+std::unique_ptr<IImage> ImageFactory::CreateLoader(const std::string& strFileName)
 {
   CURL url(strFileName);
   return CreateLoader(url);
 }
 
-IImage* ImageFactory::CreateLoader(const CURL& url)
+std::unique_ptr<IImage> ImageFactory::CreateLoader(const CURL& url)
 {
   if(!url.GetFileType().empty())
     return CreateLoaderFromMimeType("image/"+url.GetFileType());
@@ -35,7 +35,7 @@ IImage* ImageFactory::CreateLoader(const CURL& url)
   return CreateLoaderFromMimeType(CMime::GetMimeType(url));
 }
 
-IImage* ImageFactory::CreateLoaderFromMimeType(const std::string& strMimeType)
+std::unique_ptr<IImage> ImageFactory::CreateLoaderFromMimeType(const std::string& strMimeType)
 {
   auto addonInfos = CServiceBroker::GetExtsMimeSupportList().GetMimetypeSupportedAddonInfos(
       strMimeType, CExtsMimeSupportList::FilterSelect::all);
@@ -52,8 +52,8 @@ IImage* ImageFactory::CreateLoaderFromMimeType(const std::string& strMimeType)
     {
       continue;
     }
-    return result.release();
+    return result;
   }
 
-  return new CFFmpegImage(strMimeType);
+  return std::make_unique<CFFmpegImage>(strMimeType);
 }

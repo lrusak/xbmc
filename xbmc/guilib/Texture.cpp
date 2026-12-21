@@ -200,20 +200,15 @@ bool CTexture::LoadFromFileInternal(const std::string& texturePath,
     }
   }
 
-  IImage* pImage;
+  const std::unique_ptr<IImage> pImage = strMimeType.empty()
+                                             ? ImageFactory::CreateLoader(texturePath)
+                                             : ImageFactory::CreateLoaderFromMimeType(strMimeType);
 
-  if(strMimeType.empty())
-    pImage = ImageFactory::CreateLoader(texturePath);
-  else
-    pImage = ImageFactory::CreateLoaderFromMimeType(strMimeType);
-
-  if (!LoadIImage(pImage, buf.data(), buf.size(), idealWidth, idealHeight, aspectRatio))
+  if (!LoadIImage(pImage.get(), buf.data(), buf.size(), idealWidth, idealHeight, aspectRatio))
   {
     CLog::Log(LOGDEBUG, "{} - Load of {} failed.", __FUNCTION__, CURL::GetRedacted(texturePath));
-    delete pImage;
     return false;
   }
-  delete pImage;
 
   return true;
 }
@@ -228,14 +223,8 @@ bool CTexture::LoadFromFileInMem(unsigned char* buffer,
   if (!buffer || !size)
     return false;
 
-  IImage* pImage = ImageFactory::CreateLoaderFromMimeType(mimeType);
-  if (!LoadIImage(pImage, buffer, size, idealWidth, idealHeight, aspectRatio))
-  {
-    delete pImage;
-    return false;
-  }
-  delete pImage;
-  return true;
+  const std::unique_ptr<IImage> pImage = ImageFactory::CreateLoaderFromMimeType(mimeType);
+  return LoadIImage(pImage.get(), buffer, size, idealWidth, idealHeight, aspectRatio);
 }
 
 bool CTexture::LoadIImage(IImage* pImage,
