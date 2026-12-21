@@ -84,8 +84,7 @@ public:
                             unsigned int height,
                             unsigned int width,
                             CPictureScalingAlgorithm::Algorithm scalingAlgorithm,
-                            uint8_t*& result,
-                            size_t& result_size);
+                            std::vector<uint8_t>& result);
 
   /*! \brief Retrieve a hash for a file already returned by a directory listing
    \param listedFile the file, as listed by CDirectory::GetDirectory() without DIR_FLAG_NO_FILE_INFO

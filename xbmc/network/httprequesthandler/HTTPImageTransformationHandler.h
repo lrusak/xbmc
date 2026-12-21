@@ -13,6 +13,7 @@
 
 #include <stdint.h>
 #include <string>
+#include <vector>
 
 class CHTTPImageTransformationHandler : public IHTTPRequestHandler
 {
@@ -41,6 +42,6 @@ private:
   std::string m_url;
   CDateTime m_lastModified;
 
-  uint8_t* m_buffer;
+  std::vector<uint8_t> m_buffer;
   HttpResponseRanges m_responseData;
 };

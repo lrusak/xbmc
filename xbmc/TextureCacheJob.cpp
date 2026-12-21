@@ -159,11 +159,9 @@ bool CTextureCacheJob::ResizeTexture(const std::string& url,
                                      unsigned int height,
                                      unsigned int width,
                                      CPictureScalingAlgorithm::Algorithm scalingAlgorithm,
-                                     uint8_t*& result,
-                                     size_t& result_size)
+                                     std::vector<uint8_t>& result)
 {
-  result = NULL;
-  result_size = 0;
+  result.clear();
 
   const IMAGE_FILES::CImageFileURL imageURL{url};
   const auto& image = imageURL.GetTargetFile();
@@ -174,8 +172,8 @@ bool CTextureCacheJob::ResizeTexture(const std::string& url,
   if (texture == NULL)
     return false;
 
-  bool success = CPicture::ResizeTexture(image, texture.get(), width, height, result, result_size,
-                                         scalingAlgorithm);
+  bool success =
+      CPicture::ResizeTexture(image, texture.get(), width, height, result, scalingAlgorithm);
 
   return success;
 }

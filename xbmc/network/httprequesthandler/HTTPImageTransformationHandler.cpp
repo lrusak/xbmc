@@ -29,15 +29,13 @@ static const std::string ImageBasePath = "/image/";
 CHTTPImageTransformationHandler::CHTTPImageTransformationHandler()
   : m_url(),
     m_lastModified(),
-    m_buffer(NULL),
     m_responseData()
 { }
 
-CHTTPImageTransformationHandler::CHTTPImageTransformationHandler(const HTTPRequest &request)
+CHTTPImageTransformationHandler::CHTTPImageTransformationHandler(const HTTPRequest& request)
   : IHTTPRequestHandler(request),
     m_url(),
     m_lastModified(),
-    m_buffer(NULL),
     m_responseData()
 {
   m_url = m_request.pathUrl.substr(ImageBasePath.size());
@@ -88,8 +86,6 @@ CHTTPImageTransformationHandler::CHTTPImageTransformationHandler(const HTTPReque
 CHTTPImageTransformationHandler::~CHTTPImageTransformationHandler()
 {
   m_responseData.clear();
-  delete m_buffer;
-  m_buffer = NULL;
 }
 
 bool CHTTPImageTransformationHandler::CanHandleRequest(const HTTPRequest &request) const
@@ -137,9 +133,7 @@ MHD_RESULT CHTTPImageTransformationHandler::HandleRequest()
     scalingAlgorithm = CPictureScalingAlgorithm::FromString(option->second);
 
   // resize the image into the local buffer
-  size_t bufferSize;
-  if (!CTextureCacheJob::ResizeTexture(m_url, height, width, scalingAlgorithm, m_buffer,
-                                       bufferSize))
+  if (!CTextureCacheJob::ResizeTexture(m_url, height, width, scalingAlgorithm, m_buffer))
   {
     m_response.status = MHD_HTTP_INTERNAL_SERVER_ERROR;
     m_response.type = HTTPError;
@@ -148,18 +142,18 @@ MHD_RESULT CHTTPImageTransformationHandler::HandleRequest()
   }
 
   // store the size of the image
-  m_response.totalLength = bufferSize;
+  m_response.totalLength = m_buffer.size();
 
   // nothing else to do if the request is not ranged
   if (!GetRequestedRanges(m_response.totalLength))
   {
-    m_responseData.emplace_back(m_buffer, 0, m_response.totalLength - 1);
+    m_responseData.emplace_back(m_buffer.data(), 0, m_response.totalLength - 1);
     return MHD_YES;
   }
 
   for (HttpRanges::const_iterator range = m_request.ranges.Begin(); range != m_request.ranges.End(); ++range)
-    m_responseData.emplace_back(m_buffer + range->GetFirstPosition(), range->GetFirstPosition(),
-                                range->GetLastPosition());
+    m_responseData.emplace_back(m_buffer.data() + range->GetFirstPosition(),
+                                range->GetFirstPosition(), range->GetLastPosition());
 
   return MHD_YES;
 }

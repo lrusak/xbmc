@@ -29,21 +29,19 @@ extern "C" {
 
 using namespace XFILE;
 
-bool CPicture::GetThumbnailFromSurface(const unsigned char* buffer, int width, int height, int stride, const std::string &thumbFile, uint8_t* &result, size_t& result_size)
+bool CPicture::GetThumbnailFromSurface(const unsigned char* buffer,
+                                       int width,
+                                       int height,
+                                       int stride,
+                                       const std::string& thumbFile,
+                                       std::vector<uint8_t>& result)
 {
-  std::vector<uint8_t> thumb;
-
   // get an image handler
   const std::unique_ptr<IImage> image = ImageFactory::CreateLoader(thumbFile);
   if (!image ||
       !image->CreateThumbnailFromSurface(const_cast<unsigned char*>(buffer), width, height,
-                                         XB_FMT_A8R8G8B8, stride, thumbFile, thumb))
+                                         XB_FMT_A8R8G8B8, stride, thumbFile, result))
     return false;
-
-  // copy the resulting buffer
-  result_size = thumb.size();
-  result = new uint8_t[result_size];
-  memcpy(result, thumb.data(), result_size);
 
   return true;
 }
@@ -121,22 +119,27 @@ bool CPicture::ResizeTexture(const std::string& image,
                              CTexture* texture,
                              uint32_t& dest_width,
                              uint32_t& dest_height,
-                             uint8_t*& result,
-                             size_t& result_size,
+                             std::vector<uint8_t>& result,
                              CPictureScalingAlgorithm::Algorithm
                                  scalingAlgorithm /* = CPictureScalingAlgorithm::NoAlgorithm */)
 {
   if (image.empty() || texture == NULL)
     return false;
 
-  return ResizeTexture(image, texture->GetPixels(), texture->GetWidth(), texture->GetHeight(), texture->GetPitch(),
-                       dest_width, dest_height, result, result_size,
-                       scalingAlgorithm);
+  return ResizeTexture(image, texture->GetPixels(), texture->GetWidth(), texture->GetHeight(),
+                       texture->GetPitch(), dest_width, dest_height, result, scalingAlgorithm);
 }
 
-bool CPicture::ResizeTexture(const std::string &image, uint8_t *pixels, uint32_t width, uint32_t height, uint32_t pitch,
-  uint32_t &dest_width, uint32_t &dest_height, uint8_t* &result, size_t& result_size,
-  CPictureScalingAlgorithm::Algorithm scalingAlgorithm /* = CPictureScalingAlgorithm::NoAlgorithm */)
+bool CPicture::ResizeTexture(const std::string& image,
+                             uint8_t* pixels,
+                             uint32_t width,
+                             uint32_t height,
+                             uint32_t pitch,
+                             uint32_t& dest_width,
+                             uint32_t& dest_height,
+                             std::vector<uint8_t>& result,
+                             CPictureScalingAlgorithm::Algorithm
+                                 scalingAlgorithm /* = CPictureScalingAlgorithm::NoAlgorithm */)
 {
   if (image.empty() || pixels == NULL)
     return false;
@@ -163,7 +166,7 @@ bool CPicture::ResizeTexture(const std::string &image, uint8_t *pixels, uint32_t
 
   // nothing special to do if the dimensions already match
   if (dest_width >= width || dest_height >= height)
-    return GetThumbnailFromSurface(pixels, dest_width, dest_height, pitch, image, result, result_size);
+    return GetThumbnailFromSurface(pixels, dest_width, dest_height, pitch, image, result);
 
   // create a buffer large enough for the resulting image
   GetScale(width, height, dest_width, dest_height);
@@ -178,20 +181,16 @@ bool CPicture::ResizeTexture(const std::string &image, uint8_t *pixels, uint32_t
                   dest_height, stride, AV_PIX_FMT_BGRA, scalingAlgorithm))
   {
     delete[] buffer;
-    result = NULL;
-    result_size = 0;
+    result.clear();
     return false;
   }
 
   bool success = GetThumbnailFromSurface((unsigned char*)buffer, dest_width, dest_height, stride,
-                                         image, result, result_size);
+                                         image, result);
   delete[] buffer;
 
   if (!success)
-  {
-    result = NULL;
-    result_size = 0;
-  }
+    result.clear();
 
   return success;
 }
