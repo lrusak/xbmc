@@ -133,6 +133,19 @@ void ExpectBGRA(const uint8_t* pixel, int b, int g, int r)
   EXPECT_NEAR(pixel[2], r, 2);
   EXPECT_EQ(pixel[3], 255);
 }
+// a flat BGRA surface, B 100, G 150, R 200
+std::vector<uint8_t> FlatSurface()
+{
+  std::vector<uint8_t> surface(SIZE * SIZE * 4);
+  for (size_t i = 0; i < surface.size(); i += 4)
+  {
+    surface[i] = 100;
+    surface[i + 1] = 150;
+    surface[i + 2] = 200;
+    surface[i + 3] = 255;
+  }
+  return surface;
+}
 } // namespace
 
 TEST(TestFFmpegImage, UntaggedImageIsUnchanged)
@@ -240,3 +253,47 @@ TEST(TestFFmpegImage, DisplayP3IsLeftAloneWithoutLcms2)
   ExpectBGRA(pixels.At(SIZE / 2, SIZE / 2), 100, 100, 200);
 }
 #endif
+
+TEST(TestFFmpegImage, ThumbnailIsEncodedAsPNG)
+{
+  std::vector<uint8_t> surface{FlatSurface()};
+  CFFmpegImage image("image/png");
+  std::vector<uint8_t> png;
+  ASSERT_TRUE(image.CreateThumbnailFromSurface(surface.data(), SIZE, SIZE, XB_FMT_A8R8G8B8,
+                                               SIZE * 4, "thumb.png", png));
+  ASSERT_GT(png.size(), 8U);
+  EXPECT_EQ(0, std::memcmp(png.data(), "\x89PNG\r\n\x1a\n", 8));
+
+  const Pixels decoded{DecodeData({png.begin(), png.end()}, SIZE, SIZE, "image/png")};
+  ASSERT_TRUE(decoded.data);
+  ExpectBGRA(decoded.At(0, 0), 100, 150, 200);
+  ExpectBGRA(decoded.At(SIZE - 1, SIZE - 1), 100, 150, 200);
+}
+
+TEST(TestFFmpegImage, ThumbnailIsEncodedAsJPEG)
+{
+  std::vector<uint8_t> surface{FlatSurface()};
+  CFFmpegImage image("image/jpeg");
+  std::vector<uint8_t> jpeg;
+  ASSERT_TRUE(image.CreateThumbnailFromSurface(surface.data(), SIZE, SIZE, XB_FMT_A8R8G8B8,
+                                               SIZE * 4, "thumb.jpg", jpeg));
+  ASSERT_GT(jpeg.size(), 2U);
+  EXPECT_EQ(0xFF, jpeg[0]);
+  EXPECT_EQ(0xD8, jpeg[1]);
+}
+
+TEST(TestFFmpegImage, FailedThumbnailLeavesTheOutputEmpty)
+{
+  std::vector<uint8_t> surface{FlatSurface()};
+  CFFmpegImage png("image/png");
+  std::vector<uint8_t> out;
+  ASSERT_TRUE(png.CreateThumbnailFromSurface(surface.data(), SIZE, SIZE, XB_FMT_A8R8G8B8, SIZE * 4,
+                                             "thumb.png", out));
+  ASSERT_FALSE(out.empty());
+
+  // no encoder for this type
+  CFFmpegImage gif("image/gif");
+  EXPECT_FALSE(gif.CreateThumbnailFromSurface(surface.data(), SIZE, SIZE, XB_FMT_A8R8G8B8, SIZE * 4,
+                                              "thumb.gif", out));
+  EXPECT_TRUE(out.empty());
+}

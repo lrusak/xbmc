@@ -8,7 +8,9 @@
 
 #pragma once
 
+#include <cstdint>
 #include <string>
+#include <vector>
 
 //! \brief CICP color metadata (H.273 code points) to embed in an encoded image,
 //! e.g. the PNG cICP / sRGB chunk. Values are AVColorPrimaries /
@@ -47,23 +49,22 @@ public:
   virtual bool Decode(unsigned char* const pixels, unsigned int width, unsigned int height, unsigned int pitch, unsigned int format)=0;
   /*!
    \brief Encodes an thumbnail from raw bits of given memory location
-   \remarks Caller need to call ReleaseThumbnailBuffer() afterwards to free the output buffer
    \param bufferin The memory location where the image data can be found
    \param width The width of the thumbnail
    \param height The height of the thumbnail
    \param format The format of the input buffer (JpegIO only)
    \param pitch The pitch of the input texture stored in bufferin
    \param destFile The destination path of the thumbnail to determine the image format from the extension
-   \param bufferout The output buffer (will be allocated inside the method)
-   \param bufferoutSize The output buffer size
+   \param bufferout The encoded thumbnail, empty if the thumbnail could not be created
    \return true if the thumbnail was successfully created
    */
-  virtual bool CreateThumbnailFromSurface(unsigned char* bufferin, unsigned int width, unsigned int height, unsigned int format, unsigned int pitch, const std::string& destFile,
-                                          unsigned char* &bufferout, unsigned int &bufferoutSize)=0;
-  /*!
-   \brief Frees the output buffer allocated by CreateThumbnailFromSurface
-   */
-  virtual void ReleaseThumbnailBuffer() {}
+  virtual bool CreateThumbnailFromSurface(unsigned char* bufferin,
+                                          unsigned int width,
+                                          unsigned int height,
+                                          unsigned int format,
+                                          unsigned int pitch,
+                                          const std::string& destFile,
+                                          std::vector<uint8_t>& bufferout) = 0;
 
   /*!
    \brief Set the color metadata to embed in the encoded output (e.g. the PNG

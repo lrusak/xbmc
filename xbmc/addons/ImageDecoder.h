@@ -35,8 +35,7 @@ public:
                                   unsigned int,
                                   unsigned int,
                                   const std::string&,
-                                  unsigned char*&,
-                                  unsigned int&) override
+                                  std::vector<uint8_t>&) override
   {
     return false;
   }

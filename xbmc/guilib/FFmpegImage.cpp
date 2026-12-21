@@ -423,14 +423,11 @@ CFFmpegImage::CFFmpegImage(const std::string& strMimeType) : m_strMimeType(strMi
 {
   m_hasAlpha = false;
   m_pFrame = nullptr;
-  m_outputBuffer = nullptr;
 }
 
 CFFmpegImage::~CFFmpegImage()
 {
   av_frame_free(&m_pFrame);
-  // someone could have forgotten to call us
-  CleanupLocalOutputBuffer();
   if (m_fctx)
   {
     avcodec_free_context(&m_codec_ctx);
@@ -1080,13 +1077,16 @@ void CFFmpegImage::SetColorMetadata(const ImageColorMetadata& color)
   m_color = color;
 }
 
-bool CFFmpegImage::CreateThumbnailFromSurface(unsigned char* bufferin, unsigned int width,
-                                             unsigned int height, unsigned int format,
-                                             unsigned int pitch,
-                                             const std::string& destFile,
-                                             unsigned char* &bufferout,
-                                             unsigned int &bufferoutSize)
+bool CFFmpegImage::CreateThumbnailFromSurface(unsigned char* bufferin,
+                                              unsigned int width,
+                                              unsigned int height,
+                                              unsigned int format,
+                                              unsigned int pitch,
+                                              const std::string& destFile,
+                                              std::vector<uint8_t>& bufferout)
 {
+  bufferout.clear();
+
   // XB_FMT_A8R8G8B8 is BGRA byte order. The OPAQUE flag drops a source alpha via
   // an X-variant; the capture path also passes RGBA8 and packed X2BGR10.
   const bool opaque = (format & XB_FMT_OPAQUE) != 0;
@@ -1150,7 +1150,6 @@ bool CFFmpegImage::CreateThumbnailFromSurface(unsigned char* bufferin, unsigned 
   if (size < 0)
   {
     CLog::Log(LOGERROR, "Could not compute picture size for thumbnail: {}", destFile);
-    CleanupLocalOutputBuffer();
     return false;
   }
   internalBufOutSize = (unsigned int) size;
@@ -1159,14 +1158,12 @@ bool CFFmpegImage::CreateThumbnailFromSurface(unsigned char* bufferin, unsigned 
   if (!tdm.intermediateBuffer)
   {
     CLog::Log(LOGERROR, "Could not allocate memory for thumbnail: {}", destFile);
-    CleanupLocalOutputBuffer();
     return false;
   }
 
   if (avcodec_open2(tdm.avOutctx, tdm.codec, NULL) < 0)
   {
     CLog::Log(LOGERROR, "Could not open avcodec context thumbnail: {}", destFile);
-    CleanupLocalOutputBuffer();
     return false;
   }
 
@@ -1174,7 +1171,6 @@ bool CFFmpegImage::CreateThumbnailFromSurface(unsigned char* bufferin, unsigned 
   if (!tdm.frame_input)
   {
     CLog::Log(LOGERROR, "Could not allocate frame for thumbnail: {}", destFile);
-    CleanupLocalOutputBuffer();
     return false;
   }
 
@@ -1183,7 +1179,6 @@ bool CFFmpegImage::CreateThumbnailFromSurface(unsigned char* bufferin, unsigned 
   if (!tdm.frame_temporary)
   {
     CLog::Log(LOGERROR, "Could not allocate frame for thumbnail: {}", destFile);
-    CleanupLocalOutputBuffer();
     return false;
   }
 
@@ -1194,7 +1189,6 @@ bool CFFmpegImage::CreateThumbnailFromSurface(unsigned char* bufferin, unsigned 
                            tdm.intermediateBuffer, intermediateFmt, width, height, 16) < 0)
   {
     CLog::Log(LOGERROR, "Could not fill picture for thumbnail: {}", destFile);
-    CleanupLocalOutputBuffer();
     return false;
   }
 
@@ -1226,7 +1220,6 @@ bool CFFmpegImage::CreateThumbnailFromSurface(unsigned char* bufferin, unsigned 
   if (!tdm.sws)
   {
     CLog::Log(LOGERROR, "Could not setup scaling context for thumbnail: {}", destFile);
-    CleanupLocalOutputBuffer();
     return false;
   }
 
@@ -1240,7 +1233,6 @@ bool CFFmpegImage::CreateThumbnailFromSurface(unsigned char* bufferin, unsigned 
     if (sws_getColorspaceDetails(tdm.sws, &inv_table, &srcRange, &table, &dstRange, &brightness, &contrast, &saturation) < 0)
     {
       CLog::Log(LOGERROR, "SWS_SCALE failed to get ColorSpaceDetails for thumbnail: {}", destFile);
-      CleanupLocalOutputBuffer();
       return false;
     }
     dstRange = 1; // jpeg full range yuv420p output
@@ -1248,7 +1240,6 @@ bool CFFmpegImage::CreateThumbnailFromSurface(unsigned char* bufferin, unsigned 
     if (sws_setColorspaceDetails(tdm.sws, inv_table, srcRange, table, dstRange, brightness, contrast, saturation) < 0)
     {
       CLog::Log(LOGERROR, "SWS_SCALE failed to set ColorSpace Details for thumbnail: {}", destFile);
-      CleanupLocalOutputBuffer();
       return false;
     }
   }
@@ -1256,7 +1247,6 @@ bool CFFmpegImage::CreateThumbnailFromSurface(unsigned char* bufferin, unsigned 
   if (sws_scale(tdm.sws, src, srcStride, 0, height, tdm.frame_temporary->data, tdm.frame_temporary->linesize) < 0)
   {
     CLog::Log(LOGERROR, "SWS_SCALE failed for thumbnail: {}", destFile);
-    CleanupLocalOutputBuffer();
     return false;
   }
   tdm.frame_input->pts = 1;
@@ -1293,39 +1283,14 @@ bool CFFmpegImage::CreateThumbnailFromSurface(unsigned char* bufferin, unsigned 
   if ((ret < 0) || (got_package == 0))
   {
     CLog::Log(LOGERROR, "Could not encode thumbnail: {}", destFile);
-    CleanupLocalOutputBuffer();
     av_packet_free(&avpkt);
     return false;
   }
 
-  bufferoutSize = avpkt->size;
-  m_outputBuffer = (uint8_t*) av_malloc(bufferoutSize);
-  if (!m_outputBuffer)
-  {
-    CLog::Log(LOGERROR, "Could not generate allocate memory for thumbnail: {}", destFile);
-    CleanupLocalOutputBuffer();
-    av_packet_free(&avpkt);
-    return false;
-  }
-  // update buffer ptr for caller
-  bufferout = m_outputBuffer;
-
-  // copy avpkt data into outputbuffer
-  memcpy(m_outputBuffer, avpkt->data, avpkt->size);
+  bufferout.assign(avpkt->data, avpkt->data + avpkt->size);
   av_packet_free(&avpkt);
 
   return true;
-}
-
-void CFFmpegImage::ReleaseThumbnailBuffer()
-{
-  CleanupLocalOutputBuffer();
-}
-
-void CFFmpegImage::CleanupLocalOutputBuffer()
-{
-  av_free(m_outputBuffer);
-  m_outputBuffer = nullptr;
 }
 
 std::shared_ptr<Frame> CFFmpegImage::ReadFrame()

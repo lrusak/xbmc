@@ -65,12 +65,13 @@ public:
                            unsigned int width, unsigned int height) override;
   bool Decode(unsigned char * const pixels, unsigned int width, unsigned int height,
               unsigned int pitch, unsigned int format) override;
-  bool CreateThumbnailFromSurface(unsigned char* bufferin, unsigned int width,
-                                  unsigned int height, unsigned int format,
-                                  unsigned int pitch, const std::string& destFile,
-                                  unsigned char* &bufferout,
-                                  unsigned int &bufferoutSize) override;
-  void ReleaseThumbnailBuffer() override;
+  bool CreateThumbnailFromSurface(unsigned char* bufferin,
+                                  unsigned int width,
+                                  unsigned int height,
+                                  unsigned int format,
+                                  unsigned int pitch,
+                                  const std::string& destFile,
+                                  std::vector<uint8_t>& bufferout) override;
   void SetColorMetadata(const ImageColorMetadata& color) override;
 
   bool Initialize(unsigned char* buffer, size_t bufSize);
@@ -87,7 +88,6 @@ private:
   static int DecodeFFmpegFrame(AVCodecContext *avctx, AVFrame *frame, int *got_frame, AVPacket *pkt);
   static AVPixelFormat ConvertFormats(AVFrame* frame);
   std::string m_strMimeType;
-  void CleanupLocalOutputBuffer();
 
   // CICP color metadata for the encoded output (fields default to unset).
   ImageColorMetadata m_color;
@@ -101,7 +101,6 @@ private:
   const AVStreamGroup* m_tileGrid = nullptr;
 
   AVFrame* m_pFrame;
-  uint8_t* m_outputBuffer;
 
   // the size the caller can use, and the size the file actually holds
   unsigned int m_maxWidth = 0;

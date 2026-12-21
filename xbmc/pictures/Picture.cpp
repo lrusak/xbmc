@@ -31,23 +31,19 @@ using namespace XFILE;
 
 bool CPicture::GetThumbnailFromSurface(const unsigned char* buffer, int width, int height, int stride, const std::string &thumbFile, uint8_t* &result, size_t& result_size)
 {
-  unsigned char *thumb = NULL;
-  unsigned int thumbsize = 0;
+  std::vector<uint8_t> thumb;
 
   // get an image handler
   const std::unique_ptr<IImage> image = ImageFactory::CreateLoader(thumbFile);
   if (!image ||
       !image->CreateThumbnailFromSurface(const_cast<unsigned char*>(buffer), width, height,
-                                         XB_FMT_A8R8G8B8, stride, thumbFile, thumb, thumbsize))
+                                         XB_FMT_A8R8G8B8, stride, thumbFile, thumb))
     return false;
 
   // copy the resulting buffer
-  result_size = thumbsize;
+  result_size = thumb.size();
   result = new uint8_t[result_size];
-  memcpy(result, thumb, result_size);
-
-  // release the image buffer
-  image->ReleaseThumbnailBuffer();
+  memcpy(result, thumb.data(), result_size);
 
   return true;
 }
@@ -63,14 +59,13 @@ bool CPicture::CreateThumbnailFromSurface(const unsigned char* buffer,
   CLog::Log(LOGDEBUG, "encoding image '{}' size {}x{}", CURL::GetRedacted(thumbFile), width,
             height);
 
-  unsigned char *thumb = NULL;
-  unsigned int thumbsize=0;
+  std::vector<uint8_t> thumb;
   const std::unique_ptr<IImage> pImage = ImageFactory::CreateLoader(thumbFile);
   if (pImage)
     pImage->SetColorMetadata(color);
   if (!pImage ||
       !pImage->CreateThumbnailFromSurface(const_cast<unsigned char*>(buffer), width, height, format,
-                                          stride, thumbFile.c_str(), thumb, thumbsize))
+                                          stride, thumbFile.c_str(), thumb))
   {
     CLog::Log(LOGERROR, "Failed to CreateThumbnailFromSurface for {}",
               CURL::GetRedacted(thumbFile));
@@ -78,12 +73,8 @@ bool CPicture::CreateThumbnailFromSurface(const unsigned char* buffer,
   }
 
   XFILE::CFile file;
-  const bool ret = file.OpenForWrite(thumbFile, true) &&
-                   file.Write(thumb, thumbsize) == static_cast<ssize_t>(thumbsize);
-
-  pImage->ReleaseThumbnailBuffer();
-
-  return ret;
+  return file.OpenForWrite(thumbFile, true) &&
+         file.Write(thumb.data(), thumb.size()) == static_cast<ssize_t>(thumb.size());
 }
 
 CThumbnailWriter::CThumbnailWriter(unsigned char* buffer,
