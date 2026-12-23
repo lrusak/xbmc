@@ -14,6 +14,7 @@
 #include "cores/RetroPlayer/rendering/VideoRenderers/RPRendererGuiTexture.h"
 #include "cores/VideoPlayer/VideoRenderers/RendererVulkan.h"
 #include "guilib/IDirtyRegionSolver.h"
+#include "rendering/vulkan/ScreenshotSurfaceVulkan.h"
 #include "settings/AdvancedSettings.h"
 #include "settings/SettingsComponent.h"
 #include "utils/log.h"
@@ -49,6 +50,7 @@ bool CWinSystemWaylandVulkanContext::InitWindowSystem()
   if (!CRenderSystemVulkan::InitRenderSystem())
     return false;
 
+  CScreenshotSurfaceVulkan::Register();
   CRendererVulkan::Register();
   RETRO::CRPProcessInfoWaylandVulkan::Register();
   RETRO::CRPProcessInfo::RegisterRendererFactory(new RETRO::CRendererFactoryGuiTexture);

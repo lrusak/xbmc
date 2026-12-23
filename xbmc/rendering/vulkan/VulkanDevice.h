@@ -134,6 +134,14 @@ public:
 
   void CreateSyncObjects();
 
+  /*!
+   * \brief Read back what was drawn to the swapchain image since the frame began
+   * \details Submits the draws recorded so far and waits for them, what is drawn afterwards goes
+   * on top of them.
+   * \return the BGRA pixels of the region without padding between the rows, null on failure
+   */
+  std::unique_ptr<uint8_t[]> ReadFrame(const vk::Rect2D& region);
+
   //! \brief Acquire the image of the frame, false if the swapchain has to be recreated
   bool Begin();
   void End();
@@ -171,7 +179,8 @@ public:
   //! \brief True if something was drawn since the frame began
   bool HasFrameCommands() const
   {
-    return std::ranges::any_of(m_passes,
+    return m_frameRead ||
+           std::ranges::any_of(m_passes,
                                [](const FramePass& pass) { return !pass.buffers.empty(); }) ||
            std::ranges::any_of(m_offscreenPasses,
                                [](const FramePass& pass) { return !pass.buffers.empty(); });
@@ -226,7 +235,10 @@ private:
   bool BeginFrame();
   void EndFrame();
   bool PresentFrame();
+  void WaitForImage();
   void RecordFrameCommandBuffer();
+  void RecordFramePasses(const vk::raii::CommandBuffer& commandBuffer);
+  std::unique_ptr<uint8_t[]> SubmitAndReadFrame(const vk::Rect2D& region);
 
   std::unique_ptr<vk::raii::PhysicalDevice> m_physicalDevice;
   std::unique_ptr<CVulkanCapabilities> m_capabilities;
@@ -268,6 +280,8 @@ private:
     const CVulkanRenderTarget* target;
     uint32_t framebufferIndex;
     std::vector<vk::CommandBuffer> buffers;
+    //! \brief Keep what is in the image instead of clearing it
+    bool load{false};
   };
   //! \brief The passes of the frame in the order they run, the last is the one draws are added to
   std::vector<FramePass> m_passes;
@@ -339,6 +353,9 @@ private:
 
   uint32_t m_imageIndex = 0;
   bool m_imageAcquired{false};
+  bool m_canReadFrame{false};
+  //! \brief Part of the frame was already submitted by ReadFrame()
+  bool m_frameRead{false};
   bool m_swapchainOutOfDate{false};
   uint32_t m_imageCount{0};
   bool m_frameSubmitted{false};
