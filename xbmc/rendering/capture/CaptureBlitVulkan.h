@@ -9,6 +9,7 @@
 #pragma once
 
 #include "rendering/capture/CaptureBlit.h"
+#include "rendering/capture/CaptureReadback.h"
 
 namespace KODI
 {
@@ -17,7 +18,6 @@ namespace RENDERING
 namespace CAPTURE
 {
 
-//! \brief Capture is not supported yet with Vulkan, both calls fail.
 class CCaptureBlitVulkan : public CCaptureBlit
 {
 public:
@@ -29,6 +29,9 @@ public:
             unsigned int height,
             CaptureFormat format = CaptureFormat::BGRA8) override;
   bool Read(CaptureResult& result) override;
+
+private:
+  ReadbackBuffer m_staged;
 };
 
 } // namespace CAPTURE

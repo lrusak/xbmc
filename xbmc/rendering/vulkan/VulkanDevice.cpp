@@ -19,6 +19,9 @@
 
 #include <algorithm>
 #include <array>
+#include <cstring>
+#include <limits>
+#include <memory>
 #include <set>
 #include <string_view>
 
@@ -328,6 +331,12 @@ void CVulkanDevice::CreateSwapChain(const vk::raii::SurfaceKHR& surface, const v
           ? vk::PresentModeKHR::eMailbox
           : vk::PresentModeKHR::eFifo;
 
+  vk::ImageUsageFlags imageUsage{vk::ImageUsageFlagBits::eColorAttachment};
+  m_canReadFrame = static_cast<bool>(surfaceCapabilities.supportedUsageFlags &
+                                     vk::ImageUsageFlagBits::eTransferSrc);
+  if (m_canReadFrame)
+    imageUsage |= vk::ImageUsageFlagBits::eTransferSrc;
+
   vk::SwapchainCreateInfoKHR swapChainCreateInfo;
   swapChainCreateInfo.setSurface(*surface)
       .setMinImageCount(m_imageCount != 0 ? m_imageCount : surfaceCapabilities.minImageCount)
@@ -335,7 +344,7 @@ void CVulkanDevice::CreateSwapChain(const vk::raii::SurfaceKHR& surface, const v
       .setImageColorSpace(m_surfaceFormat.colorSpace)
       .setImageExtent(extent)
       .setImageArrayLayers(1)
-      .setImageUsage(vk::ImageUsageFlagBits::eColorAttachment)
+      .setImageUsage(imageUsage)
       .setImageSharingMode(sharingMode)
       .setQueueFamilyIndices(queueFamilyIndices)
       .setPreTransform(surfaceCapabilities.currentTransform)
@@ -539,6 +548,7 @@ void CVulkanDevice::ResetFramePasses()
   m_passes.clear();
   m_offscreenPasses.clear();
   m_activeOffscreenPass.reset();
+  m_frameRead = false;
   m_passes.push_back({m_renderTarget.get(), m_imageIndex, {}});
 }
 
@@ -639,6 +649,29 @@ void CVulkanDevice::EndFrame()
   if (!HasFrameCommands())
     return;
 
+  WaitForImage();
+  m_imagesInFlightFences[m_imageIndex] = &*m_inFlightFences[m_currentFrame];
+
+  RecordFrameCommandBuffer();
+
+  vk::PipelineStageFlags pipelineStageFlags(vk::PipelineStageFlagBits::eColorAttachmentOutput);
+
+  vk::SubmitInfo submitInfo;
+  submitInfo.setCommandBuffers(*m_frameCommandBuffers[m_imageIndex])
+      .setSignalSemaphores(*m_renderFinishedSemaphores[m_imageIndex]);
+  if (!m_frameRead)
+    submitInfo.setWaitSemaphores(*m_imageAvailableSemaphores[m_currentFrame])
+        .setWaitDstStageMask(pipelineStageFlags);
+
+  m_device->resetFences(**m_inFlightFences[m_currentFrame]);
+
+  m_graphicsQueue->submit(submitInfo, **m_inFlightFences[m_currentFrame]);
+  m_imageAcquired = false;
+  m_frameSubmitted = true;
+}
+
+void CVulkanDevice::WaitForImage()
+{
   auto it = m_imagesInFlightFences.find(m_imageIndex);
   if (it != m_imagesInFlightFences.end())
   {
@@ -648,24 +681,117 @@ void CVulkanDevice::EndFrame()
     if (res != vk::Result::eSuccess)
       throw std::runtime_error("waitForFences failed");
   }
+}
 
-  m_imagesInFlightFences[m_imageIndex] = &*m_inFlightFences[m_currentFrame];
+std::unique_ptr<uint8_t[]> CVulkanDevice::ReadFrame(const vk::Rect2D& region)
+{
+  if (m_deviceLost || !m_canReadFrame || !m_imageAcquired)
+    return nullptr;
 
-  RecordFrameCommandBuffer();
+  // the image is undefined until something is drawn to it
+  if (!m_frameRead &&
+      std::ranges::all_of(m_passes, [](const FramePass& pass) { return pass.buffers.empty(); }))
+    return nullptr;
 
-  vk::PipelineStageFlags pipelineStageFlags(vk::PipelineStageFlagBits::eColorAttachmentOutput);
+  try
+  {
+    return SubmitAndReadFrame(region);
+  }
+  catch (const vk::DeviceLostError& err)
+  {
+    OnDeviceLost(err);
+  }
+  catch (const vk::SystemError& err)
+  {
+    CLog::LogF(LOGERROR, "the frame is not read: {}", err.what());
+  }
+  return nullptr;
+}
 
+std::unique_ptr<uint8_t[]> CVulkanDevice::SubmitAndReadFrame(const vk::Rect2D& region)
+{
+  const vk::DeviceSize size = vk::DeviceSize{4} * region.extent.width * region.extent.height;
+
+  // reading memory that is not cached is slow, but a device doesn't have to have any that is
+  vk::MemoryPropertyFlags properties =
+      vk::MemoryPropertyFlagBits::eHostVisible | vk::MemoryPropertyFlagBits::eHostCoherent;
+  const vk::MemoryPropertyFlags cached = properties | vk::MemoryPropertyFlagBits::eHostCached;
+  const auto memoryProperties = m_physicalDevice->getMemoryProperties();
+  if (std::ranges::any_of(memoryProperties.memoryTypes, [&cached](const vk::MemoryType& type)
+                          { return (type.propertyFlags & cached) == cached; }))
+    properties = cached;
+
+  const auto [buffer, memory] =
+      m_resources->CreateBuffer(size, vk::BufferUsageFlagBits::eTransferDst, properties);
+
+  WaitForImage();
+
+  vk::CommandBufferAllocateInfo allocateInfo;
+  allocateInfo.setCommandPool(**m_commandPool)
+      .setLevel(vk::CommandBufferLevel::ePrimary)
+      .setCommandBufferCount(1);
+  const auto commandBuffers = m_device->allocateCommandBuffers(allocateInfo);
+  const auto& commandBuffer = commandBuffers.front();
+
+  commandBuffer.begin(vk::CommandBufferBeginInfo(vk::CommandBufferUsageFlagBits::eOneTimeSubmit));
+  RecordFramePasses(commandBuffer);
+
+  vk::ImageMemoryBarrier barrier;
+  barrier.setSrcAccessMask(vk::AccessFlagBits::eColorAttachmentWrite)
+      .setDstAccessMask(vk::AccessFlagBits::eTransferRead)
+      .setOldLayout(vk::ImageLayout::ePresentSrcKHR)
+      .setNewLayout(vk::ImageLayout::eTransferSrcOptimal)
+      .setSrcQueueFamilyIndex(VK_QUEUE_FAMILY_IGNORED)
+      .setDstQueueFamilyIndex(VK_QUEUE_FAMILY_IGNORED)
+      .setImage(m_images[m_imageIndex])
+      .setSubresourceRange({vk::ImageAspectFlagBits::eColor, 0, 1, 0, 1});
+  commandBuffer.pipelineBarrier(vk::PipelineStageFlagBits::eColorAttachmentOutput |
+                                    vk::PipelineStageFlagBits::eTransfer,
+                                vk::PipelineStageFlagBits::eTransfer, {}, {}, {}, barrier);
+
+  vk::BufferImageCopy copy;
+  copy.setImageSubresource({vk::ImageAspectFlagBits::eColor, 0, 0, 1})
+      .setImageOffset({region.offset.x, region.offset.y, 0})
+      .setImageExtent(vk::Extent3D(region.extent, 1));
+  commandBuffer.copyImageToBuffer(m_images[m_imageIndex], vk::ImageLayout::eTransferSrcOptimal,
+                                  **buffer, copy);
+
+  barrier.setSrcAccessMask({})
+      .setDstAccessMask({})
+      .setOldLayout(vk::ImageLayout::eTransferSrcOptimal)
+      .setNewLayout(vk::ImageLayout::ePresentSrcKHR);
+  const vk::BufferMemoryBarrier hostBarrier(vk::AccessFlagBits::eTransferWrite,
+                                            vk::AccessFlagBits::eHostRead, VK_QUEUE_FAMILY_IGNORED,
+                                            VK_QUEUE_FAMILY_IGNORED, **buffer, 0, VK_WHOLE_SIZE);
+  commandBuffer.pipelineBarrier(vk::PipelineStageFlagBits::eTransfer,
+                                vk::PipelineStageFlagBits::eColorAttachmentOutput |
+                                    vk::PipelineStageFlagBits::eHost,
+                                {}, {}, hostBarrier, barrier);
+  commandBuffer.end();
+
+  const vk::PipelineStageFlags waitStage(vk::PipelineStageFlagBits::eColorAttachmentOutput);
   vk::SubmitInfo submitInfo;
-  submitInfo.setWaitSemaphores(*m_imageAvailableSemaphores[m_currentFrame])
-      .setWaitDstStageMask(pipelineStageFlags)
-      .setCommandBuffers(*m_frameCommandBuffers[m_imageIndex])
-      .setSignalSemaphores(*m_renderFinishedSemaphores[m_imageIndex]);
+  submitInfo.setCommandBuffers(*commandBuffer);
+  if (!m_frameRead)
+    submitInfo.setWaitSemaphores(*m_imageAvailableSemaphores[m_currentFrame])
+        .setWaitDstStageMask(waitStage);
 
-  m_device->resetFences(**m_inFlightFences[m_currentFrame]);
+  const vk::raii::Fence fence = m_device->createFence({});
+  m_graphicsQueue->submit(submitInfo, *fence);
 
-  m_graphicsQueue->submit(submitInfo, **m_inFlightFences[m_currentFrame]);
-  m_imageAcquired = false;
-  m_frameSubmitted = true;
+  // the rest of the frame is drawn on top of what was submitted
+  ResetFramePasses();
+  m_passes.front().load = true;
+  m_frameRead = true;
+
+  if (m_device->waitForFences(*fence, VK_TRUE, std::numeric_limits<uint64_t>::max()) !=
+      vk::Result::eSuccess)
+    throw std::runtime_error("waitForFences failed");
+
+  auto pixels = std::make_unique_for_overwrite<uint8_t[]>(size);
+  std::memcpy(pixels.get(), memory->mapMemory(0, size), size);
+  memory->unmapMemory();
+  return pixels;
 }
 
 void CVulkanDevice::RecordFrameCommandBuffer()
@@ -683,7 +809,12 @@ void CVulkanDevice::RecordFrameCommandBuffer()
 
   auto& commandBuffer = m_frameCommandBuffers[m_imageIndex];
   commandBuffer.begin(vk::CommandBufferBeginInfo(vk::CommandBufferUsageFlagBits::eOneTimeSubmit));
+  RecordFramePasses(commandBuffer);
+  commandBuffer.end();
+}
 
+void CVulkanDevice::RecordFramePasses(const vk::raii::CommandBuffer& commandBuffer)
+{
   if (!m_frameBarriers.empty())
   {
     commandBuffer.pipelineBarrier(vk::PipelineStageFlagBits::eTopOfPipe,
@@ -705,7 +836,8 @@ void CVulkanDevice::RecordFrameCommandBuffer()
       continue;
 
     vk::RenderPassBeginInfo renderPassBeginInfo(
-        *pass.target->GetRenderPass(), *pass.target->GetFramebuffer(pass.framebufferIndex),
+        pass.load ? *pass.target->GetLoadRenderPass() : *pass.target->GetRenderPass(),
+        *pass.target->GetFramebuffer(pass.framebufferIndex),
         vk::Rect2D({0, 0}, pass.target->GetExtent()), clearValues);
 
     // all draws of a pass are recorded as secondary buffers, so that it is a single render pass
@@ -714,7 +846,6 @@ void CVulkanDevice::RecordFrameCommandBuffer()
     commandBuffer.executeCommands(pass.buffers);
     commandBuffer.endRenderPass();
   }
-  commandBuffer.end();
 }
 
 bool CVulkanDevice::Present()

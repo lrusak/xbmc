@@ -61,7 +61,8 @@ CVulkanRenderTarget::CVulkanRenderTarget(const vk::raii::Device& device,
                        vk::PipelineStageFlagBits::eEarlyFragmentTests |
                        vk::PipelineStageFlagBits::eLateFragmentTests)
       .setSrcAccessMask({})
-      .setDstAccessMask(vk::AccessFlagBits::eColorAttachmentWrite |
+      .setDstAccessMask(vk::AccessFlagBits::eColorAttachmentRead |
+                        vk::AccessFlagBits::eColorAttachmentWrite |
                         vk::AccessFlagBits::eDepthStencilAttachmentRead |
                         vk::AccessFlagBits::eDepthStencilAttachmentWrite);
 
@@ -87,6 +88,11 @@ CVulkanRenderTarget::CVulkanRenderTarget(const vk::raii::Device& device,
       .setDependencies(dependencies);
 
   m_renderPass = device.createRenderPass(renderPassCreateInfo);
+
+  attachmentDescriptions.front()
+      .setLoadOp(vk::AttachmentLoadOp::eLoad)
+      .setInitialLayout(finalLayout);
+  m_loadRenderPass = device.createRenderPass(renderPassCreateInfo);
 
   for (size_t i = 0; i < imageViews.size(); i++)
   {

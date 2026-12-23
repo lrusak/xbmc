@@ -38,6 +38,8 @@ public:
                       vk::ImageLayout finalLayout);
 
   const vk::raii::RenderPass& GetRenderPass() const { return m_renderPass; }
+  //! \brief A compatible render pass that draws on top of what the first one left in the image
+  const vk::raii::RenderPass& GetLoadRenderPass() const { return m_loadRenderPass; }
   const vk::raii::Framebuffer& GetFramebuffer(size_t index) const { return m_framebuffers[index]; }
   vk::Format GetFormat() const { return m_format; }
   bool HasStencil() const { return m_hasStencil; }
@@ -48,6 +50,7 @@ private:
   vk::Extent2D m_extent;
   bool m_hasStencil;
   vk::raii::RenderPass m_renderPass{nullptr};
+  vk::raii::RenderPass m_loadRenderPass{nullptr};
   std::vector<vk::raii::Framebuffer> m_framebuffers;
 };
 

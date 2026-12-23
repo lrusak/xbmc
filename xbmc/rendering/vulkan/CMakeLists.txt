@@ -1,4 +1,5 @@
 set(SOURCES RenderSystemVulkan.cpp
+            ScreenshotSurfaceVulkan.cpp
             VulkanCapabilities.cpp
             VulkanDebug.cpp
             VulkanDevice.cpp
@@ -9,6 +10,7 @@ set(SOURCES RenderSystemVulkan.cpp
             VulkanShaderCompiler.cpp)
 
 set(HEADERS RenderSystemVulkan.h
+            ScreenshotSurfaceVulkan.h
             VertexBuffer.h
             VulkanCapabilities.h
             VulkanDebug.h
