@@ -192,6 +192,11 @@ if(MSVC)
          DESTINATION ${ADDON_DEPENDS_PATH}/lib)
     # add-ons only need Strawberry Perl to build OpenSSL
     set(ADDON_DEPENDS_PROVIDED openssl strawberryperl)
+    # the winstore provider in Kodi's desktop build needs crypt32
+    if(NOT CMAKE_SYSTEM_NAME STREQUAL "WindowsStore")
+      list(APPEND BUILD_ARGS "-DCMAKE_C_STANDARD_LIBRARIES=${CMAKE_C_STANDARD_LIBRARIES} crypt32.lib"
+                             "-DCMAKE_CXX_STANDARD_LIBRARIES=${CMAKE_CXX_STANDARD_LIBRARIES} crypt32.lib")
+    endif()
   endif()
 endif()
 
