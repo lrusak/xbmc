@@ -190,7 +190,8 @@ if(MSVC)
     file(COPY ${openssl_path}/include/openssl DESTINATION ${ADDON_DEPENDS_PATH}/include)
     file(COPY ${openssl_path}/lib/libcrypto.lib ${openssl_path}/lib/libssl.lib
          DESTINATION ${ADDON_DEPENDS_PATH}/lib)
-    set(ADDON_DEPENDS_PROVIDED openssl)
+    # add-ons only need Strawberry Perl to build OpenSSL
+    set(ADDON_DEPENDS_PROVIDED openssl strawberryperl)
   endif()
 endif()
 
