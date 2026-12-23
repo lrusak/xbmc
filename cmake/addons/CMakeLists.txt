@@ -175,6 +175,25 @@ endif()
 # include check_target_platform() function
 include(${CORE_SOURCE_DIR}/cmake/scripts/common/CheckTargetPlatform.cmake)
 
+# provide Kodi's prebuilt OpenSSL to Windows add-ons, if it has been downloaded
+if(MSVC)
+  string(TOLOWER "${CMAKE_CXX_COMPILER_ARCHITECTURE_ID}" arch)
+  if(arch STREQUAL "x86")
+    set(arch win32)
+  endif()
+  if(CMAKE_SYSTEM_NAME STREQUAL "WindowsStore")
+    set(arch win10-${arch})
+  endif()
+  set(openssl_path ${CORE_SOURCE_DIR}/project/BuildDependencies/${arch})
+  if(EXISTS ${openssl_path}/lib/libcrypto.lib)
+    message(STATUS "Using OpenSSL from ${openssl_path}")
+    file(COPY ${openssl_path}/include/openssl DESTINATION ${ADDON_DEPENDS_PATH}/include)
+    file(COPY ${openssl_path}/lib/libcrypto.lib ${openssl_path}/lib/libssl.lib
+         DESTINATION ${ADDON_DEPENDS_PATH}/lib)
+    set(ADDON_DEPENDS_PROVIDED openssl)
+  endif()
+endif()
+
 set(ADDON_INSTALL_DIR ${CMAKE_INSTALL_PREFIX})
 if(NOT WIN32)
   # check install permissions
