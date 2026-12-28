@@ -306,6 +306,10 @@ public class Main extends NativeActivity implements Choreographer.FrameCallback
   @Override
   public void onDestroy()
   {
+    // The UI thread outlives the activity, and both of these post themselves again
+    Choreographer.getInstance().removeFrameCallback(this);
+    handler.removeCallbacks(leanbackUpdateRunnable);
+
     beginShutdown();
 
     TvUtil.cancelAllScheduledJobs(this);
