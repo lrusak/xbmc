@@ -102,10 +102,12 @@ extern void android_main(struct android_app* state)
 
     CXBMCApp::Destroy();
   }
-  // End the process, otherwise the next start of the Activity re-uses the loaded libraries with their
-  // globals in the state Kodi left them. Use _exit(), as exit() destroys globals that the system's
-  // render threads still use.
-  _exit(0);
+
+  // Android keeps the process and starts android_main() in it again. End the process if it can't
+  // run Kodi again, or if the activity isn't being destroyed. Use _exit(), as exit() destroys
+  // globals that the system's render threads still use.
+  if (!CXBMCApp::CanRunAgain() || !state->destroyRequested)
+    _exit(0);
 }
 
 extern "C" JNIEXPORT jint JNI_OnLoad(JavaVM *vm, void *reserved)

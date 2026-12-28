@@ -321,6 +321,10 @@ public class Main extends NativeActivity implements Choreographer.FrameCallback
     getApplicationContext().getContentResolver().unregisterContentObserver(mSettingsContentObserver);
     super.onDestroy();
     mActivityRunning = false;
+
+    // super.onDestroy() only returns if the native side left the process running
+    mShuttingDown = false;
+    RestartActivity.onShutdownFinished(getApplicationContext());
   }
 
   public static boolean isActivityRunning() {

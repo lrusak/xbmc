@@ -137,6 +137,11 @@ public class XBMCMediaSession
     });
   }
 
+  public void release()
+  {
+    mSession.release();
+  }
+
   public void activate(boolean state)
   {
     mSession.setActive(state);

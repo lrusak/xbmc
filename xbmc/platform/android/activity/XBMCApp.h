@@ -97,6 +97,10 @@ public:
   }
   static CXBMCApp& Get() { return *m_appinstance; }
   static void Destroy() { m_appinstance.reset(); }
+  //! \brief Whether Java calls can reach the app, which they can't between two runs
+  static bool Exists() { return m_appinstance != nullptr; }
+  //! \brief Whether the next start of the activity can run Kodi in this process again
+  static bool CanRunAgain() { return m_canRunAgain; }
 
   CXBMCApp() = delete;
   ~CXBMCApp() override;
@@ -295,6 +299,7 @@ private:
   // For the same reason, the section is never destroyed.
   // Read under m_runningSection, and also without it
   static inline std::atomic<bool> m_kodiRunning{false};
+  static inline std::atomic<bool> m_canRunAgain{true};
   static inline CSharedSection* const m_runningSection{new CSharedSection};
 
   CCriticalSection m_intentsSection;

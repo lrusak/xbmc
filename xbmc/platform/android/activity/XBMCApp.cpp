@@ -39,6 +39,9 @@
 #include "input/actions/ActionIDs.h"
 #include "input/mouse/MouseStat.h"
 #include "interfaces/AnnouncementManager.h"
+#ifdef HAS_PYTHON
+#include "interfaces/python/XBPython.h"
+#endif
 #include "messaging/ApplicationMessenger.h"
 #include "platform/xbmc.h"
 #include "powermanagement/PowerManager.h"
@@ -199,6 +202,9 @@ CXBMCApp::CXBMCApp(ANativeActivity* nativeActivity, IInputHandler& inputHandler)
 
 CXBMCApp::~CXBMCApp()
 {
+  // The process may live on, and the system would keep the session
+  if (m_mediaSession)
+    m_mediaSession->release();
 }
 
 void CXBMCApp::OnInputEvent(const ANNOUNCEMENT::InputEvent& event)
@@ -432,8 +438,6 @@ void CXBMCApp::onDestroy()
   UnregisterDisplayListener();
   if (const auto announcementManager = CServiceBroker::GetAnnouncementManager())
     announcementManager->RemoveAnnouncer(this);
-
-  m_mediaSession.release();
 }
 
 void CXBMCApp::onSaveState(void **data, size_t *size)
@@ -710,6 +714,14 @@ void CXBMCApp::run()
   CAppEnvironment::SetUp(std::make_shared<CAppParams>());
   status = XBMC_Run(true);
   CAppEnvironment::TearDown();
+
+  // A failed start, and a restart or shutdown Kodi was asked for, need a new process
+  if (status != EXITCODE_QUIT)
+    m_canRunAgain = false;
+#ifdef HAS_PYTHON
+  if (XBPython::IsRuntimeStuck())
+    m_canRunAgain = false;
+#endif
 
   android_printf(" => XBMC_Run finished with %d", status);
 }

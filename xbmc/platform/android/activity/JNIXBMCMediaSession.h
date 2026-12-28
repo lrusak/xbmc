@@ -27,6 +27,7 @@ public:
   static void RegisterNatives(JNIEnv* env);
 
   void activate(bool state);
+  void release();
   void updatePlaybackState(const CJNIPlaybackState& state);
   void updateMetadata(const CJNIMediaMetadata& myData);
   void updateIntent(const CJNIIntent& intent);

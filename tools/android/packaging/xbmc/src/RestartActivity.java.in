@@ -26,6 +26,10 @@ public class RestartActivity extends Activity
   private static final String TAG = "@APP_NAME@";
   private static final int POLL_INTERVAL_MS = 200;
   private static final String EXTRA_PID = "pid";
+  private static final String EXTRA_SHUT_DOWN = "shutDown";
+
+  private static Thread sWatcher;
+  private static volatile boolean sHandedOver;
 
   private final Handler mHandler = new Handler(Looper.getMainLooper());
 
@@ -44,7 +48,35 @@ public class RestartActivity extends Activity
     intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK |
                     (launchIntent.getFlags() & (Intent.FLAG_GRANT_READ_URI_PERMISSION |
                                                 Intent.FLAG_GRANT_WRITE_URI_PERMISSION)));
+    sHandedOver = true;
     context.startActivity(intent);
+  }
+
+  // Called in the main process if it shut Kodi down and keeps running
+  public static void onShutdownFinished(Context context)
+  {
+    if (sWatcher != null)
+    {
+      sWatcher.interrupt();
+      try
+      {
+        sWatcher.join();
+      }
+      catch (InterruptedException e)
+      {
+        Thread.currentThread().interrupt();
+      }
+      sWatcher = null;
+    }
+
+    if (sHandedOver)
+    {
+      sHandedOver = false;
+      Intent intent = new Intent(context, RestartActivity.class);
+      intent.putExtra(EXTRA_SHUT_DOWN, true);
+      intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+      context.startActivity(intent);
+    }
   }
 
   // The main process' UI thread is blocked while the native side shuts down,
@@ -55,7 +87,7 @@ public class RestartActivity extends Activity
     Thread watcher = new Thread(() -> {
       ActivityManager am = (ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);
       String splash = Splash.class.getName();
-      while (true)
+      while (!Thread.currentThread().isInterrupted())
       {
         for (ActivityManager.AppTask task : am.getAppTasks())
         {
@@ -87,12 +119,20 @@ public class RestartActivity extends Activity
     }, "RelaunchWatcher");
     watcher.setDaemon(true);
     watcher.start();
+    sWatcher = watcher;
   }
 
   @Override
   protected void onCreate(Bundle savedInstanceState)
   {
     super.onCreate(savedInstanceState);
+
+    // Nothing was handed over to this instance, which can happen if the user left the first one
+    if (getIntent().getBooleanExtra(EXTRA_SHUT_DOWN, false))
+    {
+      finish();
+      return;
+    }
 
     setContentView(R.layout.activity_splash);
     findViewById(R.id.progressBar1).setVisibility(View.INVISIBLE);
@@ -106,7 +146,10 @@ public class RestartActivity extends Activity
   protected void onNewIntent(Intent intent)
   {
     super.onNewIntent(intent);
-    setIntent(intent);
+    if (intent.getBooleanExtra(EXTRA_SHUT_DOWN, false))
+      getIntent().removeExtra(EXTRA_PID); // nothing left to wait for
+    else
+      setIntent(intent);
   }
 
   @Override
@@ -124,7 +167,7 @@ public class RestartActivity extends Activity
       return;
     }
 
-    Log.d(TAG, "RestartActivity: main process exited; restarting");
+    Log.d(TAG, "RestartActivity: previous instance gone; restarting");
     @SuppressWarnings("deprecation")
     Intent intent = getIntent().getParcelableExtra(Intent.EXTRA_INTENT);
     intent.setClass(this, Splash.class);

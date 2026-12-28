@@ -96,7 +96,9 @@ void CJNIMainActivity::_callNative(JNIEnv *env, jobject context, jlong funcAddr,
 {
   (void)env;
   (void)context;
-  reinterpret_cast<UiThreadCallback>(funcAddr)(reinterpret_cast<void*>(variantAddr));
+  // Calls still queued when the activity is destroyed run after it is gone
+  if (m_appInstance)
+    reinterpret_cast<UiThreadCallback>(funcAddr)(reinterpret_cast<void*>(variantAddr));
 }
 
 void CJNIMainActivity::_onVisibleBehindCanceled(JNIEnv* env, jobject context)

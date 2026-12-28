@@ -47,6 +47,12 @@ CJNIXBMCMediaSession::~CJNIXBMCMediaSession()
   remove_instance(this);
 }
 
+void CJNIXBMCMediaSession::release()
+{
+  call_method<void>(m_object, "release", "()V");
+  m_isActive = false;
+}
+
 void CJNIXBMCMediaSession::RegisterNatives(JNIEnv* env)
 {
   jclass cClass = env->FindClass(s_className.c_str());

@@ -9,6 +9,7 @@
 #include "JNIXBMCBroadcastReceiver.h"
 
 #include "CompileInfo.h"
+#include "XBMCApp.h"
 
 #include <androidjni/BroadcastReceiver.h>
 
@@ -19,6 +20,14 @@ namespace
 
 static std::string className = std::string(CCompileInfo::GetClass()) + "/XBMCBroadcastReceiver";
 
+// libandroidjni keeps pointing to the app after it is destroyed, and a broadcast from the
+// manifest can arrive then
+void OnReceive(JNIEnv* env, jobject context, jobject intent)
+{
+  if (CXBMCApp::Exists())
+    CJNIBroadcastReceiver::_onReceive(env, context, intent);
+}
+
 } // namespace
 
 void CJNIXBMCBroadcastReceiver::RegisterNatives(JNIEnv* env)
@@ -27,8 +36,7 @@ void CJNIXBMCBroadcastReceiver::RegisterNatives(JNIEnv* env)
   if (cClass)
   {
     JNINativeMethod methods[] = {
-        {"_onReceive", "(Landroid/content/Intent;)V",
-         reinterpret_cast<void*>(&CJNIBroadcastReceiver::_onReceive)},
+        {"_onReceive", "(Landroid/content/Intent;)V", reinterpret_cast<void*>(&OnReceive)},
     };
 
     env->RegisterNatives(cClass, methods, sizeof(methods) / sizeof(methods[0]));

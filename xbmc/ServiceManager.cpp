@@ -331,7 +331,10 @@ void CServiceManager::DeinitStageOne()
   CScriptInvocationManager::GetInstance().UnregisterLanguageInvocationHandler(m_XBPython.get());
   // a script left running can still call into it from its own thread
   if (m_XBPython->IsPythonLeftRunning())
+  {
+    XBPython::SetRuntimeStuck();
     static_cast<void>(m_XBPython.release());
+  }
   else
     m_XBPython.reset();
 #endif

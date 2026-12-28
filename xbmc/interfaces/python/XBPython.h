@@ -113,6 +113,9 @@ public:
   bool IsGilLost() const { return m_gilLost; }
   // A script was left running at exit or the GIL couldn't be had
   bool IsPythonLeftRunning() const { return m_leftRunning || m_gilLost; }
+  // Records it for the whole process, which then can't run Python again
+  static void SetRuntimeStuck() { m_runtimeStuck = true; }
+  static bool IsRuntimeStuck() { return m_runtimeStuck; }
 
   // false means an inconsistent binding runtime: types would be created by a sub-interpreter
   bool BindingModulesLoaded() const { return m_bindingModulesLoaded; }
@@ -126,6 +129,7 @@ private:
   bool m_bindingModulesLoaded{true};
   std::set<const ILanguageInvoker*> m_scriptsStarted; // between OnScriptInitialized/Finalized
   bool m_leftRunning{false};
+  static inline std::atomic<bool> m_runtimeStuck{false};
   bool m_scriptsClosed{false}; // no script starts once Uninitialize() counts them
   std::atomic<bool> m_gilLost{false}; // a GIL wait timed out, no more Python runs
 
