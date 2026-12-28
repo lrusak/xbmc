@@ -39,11 +39,10 @@ void CAlarmClock::Start(const std::string& strName, float n_secs, const std::str
   event.m_fSecs = static_cast<double>(n_secs);
   event.m_strCommand = strCommand;
   event.m_loop = bLoop;
-  if (!m_bIsRunning)
+  if (!IsRunning())
   {
     StopThread();
     Create();
-    m_bIsRunning = true;
   }
 
   uint32_t labelAlarmClock;
@@ -162,3 +161,8 @@ void CAlarmClock::Process()
   }
 }
 
+void CAlarmClock::OnExit()
+{
+  std::unique_lock lock(m_events);
+  m_event.clear();
+}
