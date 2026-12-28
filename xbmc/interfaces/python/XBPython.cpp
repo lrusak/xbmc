@@ -69,6 +69,8 @@ struct GilWait
 
 XBPython::XBPython()
 {
+  XBMCAddon::RetardedAsyncCallbackHandler::openCallQueue();
+
   CServiceBroker::GetAnnouncementManager()->AddAnnouncer(this);
 
   CLog::Log(LOGDEBUG, "initializing python engine.");

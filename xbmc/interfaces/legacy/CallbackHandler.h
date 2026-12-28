@@ -58,6 +58,11 @@ namespace XBMCAddon
      */
     static void clearAllPendingCalls();
 
+    /*!
+     * \brief Take calls again after clearAllPendingCalls()
+     */
+    static void openCallQueue();
+
     virtual bool isStateOk(AddonClass* obj) =  0;
     virtual bool shouldRemoveCallback(AddonClass* obj, void* userData) = 0;
     virtual const void* queueKey() const = 0;

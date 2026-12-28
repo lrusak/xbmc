@@ -127,6 +127,12 @@ namespace XBMCAddon
     // callback and handler.
   }
 
+  void RetardedAsyncCallbackHandler::openCallQueue()
+  {
+    std::unique_lock lock(critSection);
+    g_callQueueClosed = false;
+  }
+
   void RetardedAsyncCallbackHandler::clearPendingCalls(void* userData)
   {
     XBMC_TRACE;
