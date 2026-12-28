@@ -200,6 +200,17 @@ CXBMCApp::CXBMCApp(ANativeActivity* nativeActivity, IInputHandler& inputHandler)
   xg::initJni(env);
 }
 
+jni::jhobject CXBMCApp::GetApplicationSystemService(const std::string& service)
+{
+  JNIEnv* env = xbmc_jnienv();
+  const jobject activity = Get().m_activity->clazz;
+  const jmethodID getContext = env->GetMethodID(
+      env->GetObjectClass(activity), "getApplicationContext", "()Landroid/content/Context;");
+  const jhobject context = jhobject::fromJNI(env->CallObjectMethod(activity, getContext));
+  return call_method<jhobject>(context, "getSystemService",
+                               "(Ljava/lang/String;)Ljava/lang/Object;", jcast<jhstring>(service));
+}
+
 CXBMCApp::~CXBMCApp()
 {
   // The process may live on, and the system would keep the session

@@ -97,6 +97,8 @@ public:
   }
   static CXBMCApp& Get() { return *m_appinstance; }
   static void Destroy() { m_appinstance.reset(); }
+  //! \brief A service of the application context, for ones which would keep the activity alive
+  static jni::jhobject GetApplicationSystemService(const std::string& service);
   //! \brief Whether Java calls can reach the app, which they can't between two runs
   static bool Exists() { return m_appinstance != nullptr; }
   //! \brief Whether the next start of the activity can run Kodi in this process again
