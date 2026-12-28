@@ -101,61 +101,49 @@ XBPython::XBPython()
   }
 #endif
 
-  // *::GlobalInitializeModules() functions call PyImport_ExtendInittab(). PyImport_ExtendInittab() should
-  // be called before Py_Initialize() as required by the Python documentation.
-  CAddonPythonInvoker::GlobalInitializeModules();
-
-#ifdef HAS_WEB_INTERFACE
-  CHTTPPythonWsgiInvoker::GlobalInitializeModules();
-#endif
-
-  Py_Initialize();
-
-  // a module adopts types shared with the others only on its first init, so
-  // init them together here rather than in whichever sub-interpreter a script
-  // first imports them from
-  for (const auto& module : {"xbmc", "xbmcaddon", "xbmcdrm", "xbmcgui", "xbmcplugin", "xbmcvfs"
-#ifdef HAS_WEB_INTERFACE
-                             ,
-                             "xbmcwsgi"
-#endif
-       })
+  // Python can't be restarted within a process, so it's initialized once and never finalized
+  if (!Py_IsInitialized())
   {
-    PyObject* pyModule = PyImport_ImportModule(module);
-    if (pyModule == nullptr)
-    {
-      CLog::Log(LOGFATAL, "python module {} failed to initialize", module);
-      if (PyErr_Occurred())
-        PyErr_Print();
-      m_bindingModulesLoaded = false;
-    }
-    else
-      Py_DECREF(pyModule);
-  }
+    // *::GlobalInitializeModules() functions call PyImport_ExtendInittab(). PyImport_ExtendInittab() should
+    // be called before Py_Initialize() as required by the Python documentation.
+    CAddonPythonInvoker::GlobalInitializeModules();
 
-  m_mainThreadState = PyEval_SaveThread();
+#ifdef HAS_WEB_INTERFACE
+    CHTTPPythonWsgiInvoker::GlobalInitializeModules();
+#endif
+
+    Py_Initialize();
+
+    // a module adopts types shared with the others only on its first init, so
+    // init them together here rather than in whichever sub-interpreter a script
+    // first imports them from
+    for (const auto& module : {"xbmc", "xbmcaddon", "xbmcdrm", "xbmcgui", "xbmcplugin", "xbmcvfs"
+#ifdef HAS_WEB_INTERFACE
+                               ,
+                               "xbmcwsgi"
+#endif
+         })
+    {
+      PyObject* pyModule = PyImport_ImportModule(module);
+      if (pyModule == nullptr)
+      {
+        CLog::Log(LOGFATAL, "python module {} failed to initialize", module);
+        if (PyErr_Occurred())
+          PyErr_Print();
+        m_bindingModulesLoaded = false;
+      }
+      else
+        Py_DECREF(pyModule);
+    }
+
+    PyEval_SaveThread();
+  }
 }
 
 XBPython::~XBPython()
 {
   XBMC_TRACE;
   CServiceBroker::GetAnnouncementManager()->RemoveAnnouncer(this);
-
-  if (Py_IsInitialized())
-  {
-    // Uninitialize() kept the GIL for scripts or interpreters that are left, or it's lost
-    if (m_skipFinalize || m_gilLost)
-      return;
-
-    // Switch to the main interpreter thread before finalizing
-    PyThreadState_Swap(m_mainThreadState);
-
-    // Clear all loaded modules to prevent circular references
-    PyObject* modules = PyImport_GetModuleDict();
-    PyDict_Clear(modules);
-
-    Py_Finalize();
-  }
 }
 
 #define LOCK_AND_COPY(type, dest, src) \
@@ -553,8 +541,8 @@ void XBPython::Uninitialize()
 
   // a script that CScriptInvocationManager gave up on keeps its invoker, and a script that
   // failed can leave its interpreter behind: then keep the GIL from now on, so no further
-  // Python code runs while Kodi exits, and don't finalize Python under them. Scripts not
-  // counted by now are refused in OnScriptInitialized().
+  // Python code runs while Kodi exits. Scripts not counted by now are refused in
+  // OnScriptInitialized().
   int scriptsRunning;
   {
     std::unique_lock counterLock(m_critSection);
@@ -576,18 +564,16 @@ void XBPython::Uninitialize()
       });
   if (!keep)
   {
-    CLog::Log(LOGWARNING,
-              "XBPython: could not take the GIL, {} script(s) still running, not finalizing Python",
+    CLog::Log(LOGWARNING, "XBPython: could not take the GIL, {} script(s) still running",
               scriptsRunning);
-    m_skipFinalize = true;
+    m_leftRunning = true;
     return;
   }
   if (scriptsRunning > 0)
-    CLog::Log(LOGWARNING, "XBPython: {} script(s) still running, not finalizing Python",
-              scriptsRunning);
+    CLog::Log(LOGWARNING, "XBPython: {} script(s) still running", scriptsRunning);
   else if (*keep)
-    CLog::Log(LOGWARNING, "XBPython: a script interpreter was not ended, not finalizing Python");
-  m_skipFinalize = *keep;
+    CLog::Log(LOGWARNING, "XBPython: a script interpreter was not ended");
+  m_leftRunning = *keep;
 }
 
 std::optional<bool> XBPython::RunWithGil(const std::function<bool()>& fn)

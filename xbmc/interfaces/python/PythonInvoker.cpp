@@ -162,8 +162,7 @@ bool CPythonInvoker::execute(const std::string& script, std::vector<std::wstring
   {
     if (!m_threadState)
     {
-      m_mainThreadState =
-          PyThreadState_New(CServiceBroker::GetXBPython().GetMainThreadState()->interp);
+      m_mainThreadState = PyThreadState_New(PyInterpreterState_Main());
 
       if (m_mainThreadState == nullptr)
       {
