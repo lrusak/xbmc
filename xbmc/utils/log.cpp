@@ -84,9 +84,19 @@ constexpr auto componentMap = make_map<int, ComponentInfo>({
 
 } // unnamed namespace
 
+namespace
+{
+// Loggers cached in statics outlive CLog, so they all have to write to the same sink
+std::shared_ptr<spdlog::sinks::dist_sink<std::mutex>> GetSinks()
+{
+  static const auto sinks = std::make_shared<spdlog::sinks::dist_sink_mt>();
+  return sinks;
+}
+} // namespace
+
 CLog::CLog()
   : m_platform(IPlatformLog::CreatePlatformLog()),
-    m_sinks(std::make_shared<spdlog::sinks::dist_sink_mt>()),
+    m_sinks(GetSinks()),
     m_defaultLogger(CreateLogger("general"))
 {
   // add platform-specific debug sinks
@@ -108,6 +118,7 @@ CLog::CLog()
 CLog::~CLog()
 {
   spdlog::drop("general");
+  m_sinks->set_sinks({});
 }
 
 void CLog::OnSettingsLoaded()
