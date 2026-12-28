@@ -682,6 +682,8 @@ void GUIFontManager::LoadUserFonts()
 
   CLog::LogF(LOGDEBUG, "Updating user fonts cache...");
   CXBMCTinyXML2 xmlDoc;
+  m_userFontsCache.clear();
+
   std::string userFontCacheFilepath =
       URIUtils::AddFileToFolder(KODI::UTILS::FONT::FONTPATH::USER, XML_FONTCACHE_FILENAME);
   if (LoadXMLData(userFontCacheFilepath, xmlDoc))
