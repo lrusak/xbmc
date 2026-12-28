@@ -102,12 +102,10 @@ extern void android_main(struct android_app* state)
 
     CXBMCApp::Destroy();
   }
-  // We need to call exit() so that all loaded libraries are properly unloaded
-  // otherwise on the next start of the Activity android will simply re-use
-  // those loaded libs in the state they were in when we quit Kodi last time
-  // which will lead to crashes because of global/static classes that haven't
-  // been properly uninitialized
-  exit(0);
+  // End the process, otherwise the next start of the Activity re-uses the loaded libraries with their
+  // globals in the state Kodi left them. Use _exit(), as exit() destroys globals that the system's
+  // render threads still use.
+  _exit(0);
 }
 
 extern "C" JNIEXPORT jint JNI_OnLoad(JavaVM *vm, void *reserved)
