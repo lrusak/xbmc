@@ -47,6 +47,12 @@ CJNIXBMCMainView::CJNIXBMCMainView(CJNISurfaceHolderCallback* callback)
   m_instance = this;
 }
 
+CJNIXBMCMainView::~CJNIXBMCMainView()
+{
+  if (m_instance == this)
+    m_instance = nullptr;
+}
+
 void CJNIXBMCMainView::_attach(JNIEnv* env, jobject thiz)
 {
   (void)env;

@@ -22,7 +22,7 @@ class CJNIXBMCMainView : virtual public CJNIBase, public CJNISurfaceHolderCallba
 {
 public:
   CJNIXBMCMainView(CJNISurfaceHolderCallback* callback);
-  ~CJNIXBMCMainView() override = default;
+  ~CJNIXBMCMainView() override;
 
   static void RegisterNatives(JNIEnv* env);
 
