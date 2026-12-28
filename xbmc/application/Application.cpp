@@ -262,6 +262,9 @@ extern "C" void __stdcall cleanup_emu_environ();
 
 bool CApplication::Create()
 {
+  // Stop() of an earlier run in this process cleared it
+  m_AppFocused = true;
+
   m_bStop = false;
 
   RegisterSettings();
