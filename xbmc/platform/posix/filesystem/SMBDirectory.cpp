@@ -137,13 +137,10 @@ CSMBZeroconfServers& GetZeroconfServers()
           announcer->Announce(
               ANNOUNCEMENT::SourcesEvent{ANNOUNCEMENT::EVENT::SOURCES::Updated{"smb://"}});
       });
-  // From the first listing on, services found or lost later update it, also while it is open
-  [[maybe_unused]] static const bool watching = []
-  {
-    CZeroconfBrowser::GetInstance()->SetServicesChangedCallback(
-        [] { GetZeroconfServers().Refresh(); });
-    return true;
-  }();
+  // From the first listing on, services found or lost later update it, also while it is open.
+  // Set every time, as the browser is recreated when Kodi restarts within the process
+  CZeroconfBrowser::GetInstance()->SetServicesChangedCallback([]
+                                                              { GetZeroconfServers().Refresh(); });
   return servers;
 }
 
