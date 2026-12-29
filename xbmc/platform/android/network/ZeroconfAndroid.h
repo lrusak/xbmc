@@ -30,6 +30,8 @@ protected:
   void doStop() override;
 
 private:
+  void Unregister(const jni::CJNIXBMCNsdManagerRegistrationListener& listener);
+
   jni::CJNINsdManager m_manager;
 
   //lock + data (accessed from runloop(main thread) + the rest)

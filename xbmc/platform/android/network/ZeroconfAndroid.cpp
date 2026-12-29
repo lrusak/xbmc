@@ -65,6 +65,13 @@ bool CZeroconfAndroid::doPublishService(const std::string& fcr_identifier,
   return true;
 }
 
+void CZeroconfAndroid::Unregister(const jni::CJNIXBMCNsdManagerRegistrationListener& listener)
+{
+  m_manager.unregisterService(listener);
+  // Throws if the registration failed, e.g. because of too many requests
+  xbmc_jnienv()->ExceptionClear();
+}
+
 bool CZeroconfAndroid::doForceReAnnounceService(const std::string& fcr_identifier)
 {
   bool ret = false;
@@ -81,7 +88,7 @@ bool CZeroconfAndroid::doForceReAnnounceService(const std::string& fcr_identifie
       it->second.serviceInfo.setAttribute("xbmcdummy", "odddummy");
     it->second.updateNumber++;
 
-    m_manager.unregisterService(it->second.registrationListener);
+    Unregister(it->second.registrationListener);
     it->second.registrationListener = jni::CJNIXBMCNsdManagerRegistrationListener();
     m_manager.registerService(it->second.serviceInfo, 1 /* PROTOCOL_DNS_SD */,
                               it->second.registrationListener);
@@ -101,7 +108,7 @@ bool CZeroconfAndroid::doRemoveService(const std::string& fcr_ident)
   tServiceMap::iterator it = m_services.find(fcr_ident);
   if(it != m_services.end())
   {
-    m_manager.unregisterService(it->second.registrationListener);
+    Unregister(it->second.registrationListener);
     m_services.erase(it);
     CLog::Log(LOGDEBUG, "CZeroconfAndroid: Removed service {}", fcr_ident);
     return true;
@@ -117,7 +124,7 @@ void CZeroconfAndroid::doStop()
     CLog::Log(LOGDEBUG, "ZeroconfAndroid: Shutdown services");
     for (const auto& it : m_services)
     {
-      m_manager.unregisterService(it.second.registrationListener);
+      Unregister(it.second.registrationListener);
       CLog::Log(LOGDEBUG, "CZeroconfAndroid: Removed service {}", it.first);
     }
     m_services.clear();
