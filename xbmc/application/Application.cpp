@@ -18,6 +18,7 @@
 #include "GUIPassword.h"
 #include "GUIUserMessages.h"
 #include "PartyModeManager.h"
+#include "PasswordManager.h"
 #include "PlayListPlayer.h"
 #include "SectionLoader.h"
 #include "SeekHandler.h"
@@ -264,6 +265,11 @@ bool CApplication::Create()
 {
   // Stop() of an earlier run in this process cleared it
   m_AppFocused = true;
+
+  // Don't keep what was unlocked or entered in an earlier run
+  g_passwordManager.bMasterUser = false;
+  g_passwordManager.iMasterLockRetriesLeft = -1;
+  CPasswordManager::GetInstance().Clear();
 
   m_bStop = false;
 
