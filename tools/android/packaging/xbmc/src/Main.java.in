@@ -52,7 +52,7 @@ public class Main extends NativeActivity implements Choreographer.FrameCallback
   private ArrayList<DelayedIntent> mDelayedIntents = new ArrayList<>();
   private boolean mPaused = true;
   private static boolean mActivityRunning = false;
-  // Never reset: once the activity goes away, the native side exits the process.
+  // Reset only if the process outlives the activity
   private static boolean mShuttingDown = false;
 
   native void _onNewIntent(Intent intent);
