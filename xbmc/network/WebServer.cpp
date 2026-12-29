@@ -1269,27 +1269,39 @@ bool CWebServer::Start(uint16_t port, const std::string& username, const std::st
     // use a new logger containing the port in the name
     m_logger = CServiceBroker::GetLogging().GetLogger(StringUtils::Format("CWebserver[{}]", port));
 
-    int v6testSock;
-    if ((v6testSock = socket(AF_INET6, SOCK_STREAM, 0)) >= 0)
-    {
-      closesocket(v6testSock);
-      m_daemon_ip6 = StartMHD(MHD_USE_IPv6, port);
-    }
-
     // both daemons have to listen on the same port, so when the operating system picks it the
-    // IPv4 daemon must be given the port the IPv6 daemon was assigned rather than picking again
-    uint16_t listenPort = port;
-    if (port == 0 && m_daemon_ip6 != nullptr)
+    // IPv4 daemon must be given the port the IPv6 daemon was assigned rather than picking again.
+    // That port can be in use on IPv4, so have another picked then
+    uint16_t listenPort{port};
+    for (int attempts = port == 0 ? 10 : 1; attempts > 0; --attempts)
     {
-      listenPort = GetDaemonPort(m_daemon_ip6);
-      if (listenPort == 0)
+      int v6testSock;
+      if ((v6testSock = socket(AF_INET6, SOCK_STREAM, 0)) >= 0)
       {
-        MHD_stop_daemon(m_daemon_ip6);
-        m_daemon_ip6 = nullptr;
+        closesocket(v6testSock);
+        m_daemon_ip6 = StartMHD(MHD_USE_IPv6, port);
       }
-    }
 
-    m_daemon_ip4 = StartMHD(0, listenPort);
+      listenPort = port;
+      if (port == 0 && m_daemon_ip6 != nullptr)
+      {
+        listenPort = GetDaemonPort(m_daemon_ip6);
+        if (listenPort == 0)
+        {
+          MHD_stop_daemon(m_daemon_ip6);
+          m_daemon_ip6 = nullptr;
+        }
+      }
+
+      m_daemon_ip4 = StartMHD(0, listenPort);
+
+      // keep what started after the last attempt, as a host can be without IPv4
+      if (m_daemon_ip4 != nullptr || m_daemon_ip6 == nullptr || attempts == 1)
+        break;
+
+      MHD_stop_daemon(m_daemon_ip6);
+      m_daemon_ip6 = nullptr;
+    }
 
     m_running = (m_daemon_ip6 != nullptr) || (m_daemon_ip4 != nullptr);
     if (m_running)
