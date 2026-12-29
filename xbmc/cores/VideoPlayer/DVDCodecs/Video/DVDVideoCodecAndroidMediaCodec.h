@@ -61,6 +61,8 @@ public:
   CJNISurfaceTexture& GetSurfaceTexture() const { return *m_surfaceTexture; }
 
   static void FlushPendingDeletes();
+  //! Forget the textures of an earlier GL context, to be called when a new one is created
+  static void DiscardPendingDeletes();
 
 private:
   unsigned int m_textureId{0};

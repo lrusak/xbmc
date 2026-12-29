@@ -176,6 +176,15 @@ void CMediaCodecSurfaceTexture::FlushPendingDeletes()
     glDeleteTextures(static_cast<GLsizei>(textures.size()), textures.data());
 }
 
+void CMediaCodecSurfaceTexture::DiscardPendingDeletes()
+{
+  auto& pending = GetPendingTextureDeletes();
+  std::lock_guard lock(pending.mutex);
+  pending.textures.clear();
+  // A posted callback was lost if Kodi quit before running it
+  pending.callbackPosted = false;
+}
+
 /*****************************************************************************/
 class CDVDMediaCodecOnFrameAvailable : public CEvent,
                                        public jni::CJNIXBMCSurfaceTextureOnFrameAvailableListener

@@ -11,6 +11,7 @@
 #include "ServiceBroker.h"
 #include "VideoSyncAndroid.h"
 #include "cores/VideoPlayer/DVDCodecs/Video/DVDVideoCodec.h"
+#include "cores/VideoPlayer/DVDCodecs/Video/DVDVideoCodecAndroidMediaCodec.h"
 #include "threads/SingleLock.h"
 #include "utils/log.h"
 #include "windowing/WindowSystemFactory.h"
@@ -79,6 +80,8 @@ bool CWinSystemAndroidGLESContext::InitWindowSystem()
   {
     return false;
   }
+
+  CMediaCodecSurfaceTexture::DiscardPendingDeletes();
 
   return true;
 }
