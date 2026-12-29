@@ -50,13 +50,11 @@ public class RestartActivity extends Activity
   // The main process' UI thread is blocked while the native side shuts down,
   // so a new launch of Splash would hang until the process exits. Watch for
   // such launches from a background thread and hand them over.
-  @SuppressWarnings("deprecation") // TaskInfo.taskId needs API 29
   public static void watchForRelaunch(Context context)
   {
     Thread watcher = new Thread(() -> {
       ActivityManager am = (ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);
       String splash = Splash.class.getName();
-      int handedOver = -1;
       while (true)
       {
         for (ActivityManager.AppTask task : am.getAppTasks())
@@ -65,13 +63,10 @@ public class RestartActivity extends Activity
           {
             ActivityManager.RecentTaskInfo info = task.getTaskInfo();
             ComponentName base = info.baseIntent.getComponent();
-            // The task is left alone: removing it can keep Android from ever starting
-            // RestartActivity
-            if (info.numActivities > 0 && base != null && splash.equals(base.getClassName()) &&
-                info.persistentId != handedOver)
+            if (info.numActivities > 0 && base != null && splash.equals(base.getClassName()))
             {
-              handedOver = info.persistentId;
               handOver(context, info.baseIntent);
+              task.finishAndRemoveTask();
             }
           }
           catch (IllegalArgumentException e)
@@ -119,6 +114,11 @@ public class RestartActivity extends Activity
   {
     mHandler.removeCallbacksAndMessages(null);
     super.onDestroy();
+
+    // Android may never launch an activity in a process left over from an earlier hand-over, so
+    // let each one start in a new process
+    if (isFinishing())
+      Process.killProcess(Process.myPid());
   }
 
   private void restartWhenMainProcessExited()
