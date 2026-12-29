@@ -67,8 +67,9 @@ bool CZeroconfBrowserAndroid::doRemoveServiceType(const std::string& fcr_service
       return false;
     }
     discover = it->second;
-    if (discover->IsActive())
-      m_manager.stopServiceDiscovery(*discover);
+    // Stop it even if Android hasn't confirmed the start yet. Throws if the start failed
+    m_manager.stopServiceDiscovery(*discover);
+    xbmc_jnienv()->ExceptionClear();
     // Be extra careful: Discover listener is gone as of now
     m_service_browsers.erase(it);
   }
@@ -208,13 +209,11 @@ CZeroconfBrowserAndroidDiscover::CZeroconfBrowserAndroidDiscover(CZeroconfBrowse
 void CZeroconfBrowserAndroidDiscover::onDiscoveryStarted(const std::string& serviceType)
 {
   CLog::Log(LOGDEBUG, "CZeroconfBrowserAndroidDiscover::onDiscoveryStarted type: {}", serviceType);
-  m_isActive = true;
 }
 
 void CZeroconfBrowserAndroidDiscover::onDiscoveryStopped(const std::string& serviceType)
 {
   CLog::Log(LOGDEBUG, "CZeroconfBrowserAndroidDiscover::onDiscoveryStopped type: {}", serviceType);
-  m_isActive = false;
 }
 
 void CZeroconfBrowserAndroidDiscover::onServiceFound(const jni::CJNINsdServiceInfo& serviceInfo)
@@ -266,14 +265,12 @@ void CZeroconfBrowserAndroidDiscover::onStartDiscoveryFailed(const std::string& 
 {
   CLog::Log(LOGDEBUG, "CZeroconfBrowserAndroidDiscover::onStartDiscoveryFailed type: {}, error: {}",
             serviceType, errorCode);
-  m_isActive = false;
 }
 
 void CZeroconfBrowserAndroidDiscover::onStopDiscoveryFailed(const std::string& serviceType, int errorCode)
 {
   CLog::Log(LOGDEBUG, "CZeroconfBrowserAndroidDiscover::onStopDiscoveryFailed type: {}, error: {}",
             serviceType, errorCode);
-  m_isActive = false;
 }
 
 /***************************************/
