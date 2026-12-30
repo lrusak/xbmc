@@ -296,7 +296,7 @@ std::unique_ptr<CTexture> CPicture::CreateTiledThumb(const std::vector<std::stri
 
   unsigned int num_across =
       static_cast<unsigned int>(std::ceil(std::sqrt(static_cast<float>(files.size()))));
-  unsigned int num_down = (files.size() + num_across - 1) / num_across;
+  unsigned int num_down = static_cast<unsigned int>((files.size() + num_across - 1) / num_across);
 
   unsigned int imageRes = CServiceBroker::GetSettingsComponent()->GetAdvancedSettings()->m_imageRes;
 

@@ -50,6 +50,5 @@ protected:
   int m_startUserrating;
   bool m_cancelled;
   bool m_hasUpdatedUserrating;
-  long m_albumId = -1;
-
+  int m_albumId = -1;
 };

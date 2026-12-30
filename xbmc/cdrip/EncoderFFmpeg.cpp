@@ -165,7 +165,8 @@ bool CEncoderFFmpeg::Init()
       throw FFMpegException("Could not allocate output frame samples (error '{}')",
                             FFMpegErrorToString(err));
 
-    avcodec_fill_audio_frame(m_bufferFrame, m_iInChannels, m_inFormat, m_buffer, m_neededBytes, 0);
+    avcodec_fill_audio_frame(m_bufferFrame, m_iInChannels, m_inFormat, m_buffer,
+                             static_cast<int>(m_neededBytes), 0);
 
     if (m_needConversion)
     {
@@ -194,7 +195,7 @@ bool CEncoderFFmpeg::Init()
                               FFMpegErrorToString(err));
 
       avcodec_fill_audio_frame(m_resampledFrame, m_iInChannels, m_outFormat, m_resampledBuffer,
-                               m_resampledBufferSize, 0);
+                               static_cast<int>(m_resampledBufferSize), 0);
     }
 
     /* set the tags */

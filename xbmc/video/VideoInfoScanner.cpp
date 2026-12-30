@@ -1240,7 +1240,7 @@ CVideoInfoScanner::~CVideoInfoScanner()
 
     if (result == InfoType::FULL && (idTvShow < 0 || refreshShowInfoOnly))
     {
-      const long lResult = AddVideo(pItem, info2, bDirNames, useLocal);
+      const int lResult = AddVideo(pItem, info2, bDirNames, useLocal);
       if (lResult < 0)
         return InfoRet::INFO_ERROR;
       if (fetchEpisodes && !files.empty())
@@ -1285,7 +1285,7 @@ CVideoInfoScanner::~CVideoInfoScanner()
 
     std::string identifierType;
     std::string identifier;
-    long lResult = -1;
+    int lResult = -1;
     ADDON::CScraper::UniqueIDs uniqueIDs;
     // The ids a refresh looks the show up by are those it has, which an identifier in its name
     // may contradict, and are those its details were already read by
@@ -1783,7 +1783,7 @@ CVideoInfoScanner::~CVideoInfoScanner()
       if (!blurayItems.IsEmpty())
         return AddBlurayPlaylistVersions(blurayItems, info2, bDirNames, useLocal);
 
-      const int movieDbId{static_cast<int>(AddVideo(pItem, info2, bDirNames, useLocal))};
+      const int movieDbId{AddVideo(pItem, info2, bDirNames, useLocal)};
       if (movieDbId < 0)
         return InfoRet::INFO_ERROR;
 
@@ -1875,7 +1875,7 @@ CVideoInfoScanner::~CVideoInfoScanner()
         if (m_movieInPlace < 0)
           ApplyEdition(&item, editionFromFilename);
 
-        movieId = static_cast<int>(AddVideo(&item, info2, bDirNames, true));
+        movieId = AddVideo(&item, info2, bDirNames, true);
         if (movieId < 0)
           return InfoRet::INFO_ERROR;
 
@@ -1966,8 +1966,8 @@ CVideoInfoScanner::~CVideoInfoScanner()
 
         // Add the version entry
         tag->m_iDbId = movieId;
-        const int versionId{static_cast<int>(AddVideo(&item, nullptr, bDirNames, true, nullptr,
-                                                      false, ContentType::MOVIE_VERSIONS))};
+        const int versionId{
+            AddVideo(&item, nullptr, bDirNames, true, nullptr, false, ContentType::MOVIE_VERSIONS)};
         if (versionId < 0)
           return InfoRet::INFO_ERROR;
 
@@ -2146,7 +2146,7 @@ CVideoInfoScanner::~CVideoInfoScanner()
   }
 
   CInfoScanner::InfoRet CVideoInfoScanner::RetrieveInfoForEpisodes(CFileItem* item,
-                                                                   long showID,
+                                                                   int showID,
                                                                    EPISODELIST& files,
                                                                    const ADDON::ScraperPtr& scraper,
                                                                    bool useLocal,
@@ -2162,7 +2162,7 @@ CVideoInfoScanner::~CVideoInfoScanner()
     // A show can have several folders, and the database returns only one of them. Local
     // season art and actor thumbs belong to the folder being scanned.
     std::vector<std::string> showPaths;
-    if (item->IsFolder() && m_database.GetPathsLinkedToTvShow(static_cast<int>(showID), showPaths))
+    if (item->IsFolder() && m_database.GetPathsLinkedToTvShow(showID, showPaths))
     {
       const auto showPath =
           std::ranges::find_if(showPaths, [item](const std::string& path)
@@ -2182,7 +2182,7 @@ CVideoInfoScanner::~CVideoInfoScanner()
       // Only a season of the show's episodes asks the scraper for art again: the row for all
       // seasons, and a season without episodes, often have none to be had
       EpisodeFileMap episodes;
-      m_database.GetEpisodeMap(static_cast<int>(showID), episodes);
+      m_database.GetEpisodeMap(showID, episodes);
       std::set<int> seasonsOfEpisodes;
       for (const auto& [_, episode] : episodes)
         seasonsOfEpisodes.insert(episode.season);
@@ -2208,7 +2208,7 @@ CVideoInfoScanner::~CVideoInfoScanner()
         {
           m_art.Cache(art);
 
-          const int seasonID{m_database.AddSeason(static_cast<int>(showID), season)};
+          const int seasonID{m_database.AddSeason(showID, season)};
           m_database.SetArtForItem(seasonID, MEDIA::TYPE::SEASON, art);
         }
       }
@@ -2532,13 +2532,13 @@ CVideoInfoScanner::~CVideoInfoScanner()
     return added;
   }
 
-  long CVideoInfoScanner::AddVideo(CFileItem* pItem,
-                                   const ScraperPtr& scraper,
-                                   bool videoFolder,
-                                   bool useLocal,
-                                   const CVideoInfoTag* showInfo,
-                                   bool libraryImport,
-                                   ContentType contentOverride)
+  int CVideoInfoScanner::AddVideo(CFileItem* pItem,
+                                  const ScraperPtr& scraper,
+                                  bool videoFolder,
+                                  bool useLocal,
+                                  const CVideoInfoTag* showInfo,
+                                  bool libraryImport,
+                                  ContentType contentOverride)
   {
     // ensure our database is open (this can get called via other classes)
     if (!m_database.Open())
@@ -2734,7 +2734,7 @@ CVideoInfoScanner::~CVideoInfoScanner()
 
     CLog::Log(LOGDEBUG, "VideoInfoScanner: Adding new item to {}:{}", content,
               CURL::GetRedacted(path));
-    long lResult = -1;
+    int lResult = -1;
 
     // Written in one transaction, with nothing left to wait on but the database. A caller writing
     // more with it has its own open.
@@ -3044,7 +3044,7 @@ CVideoInfoScanner::~CVideoInfoScanner()
     for (const auto& file : files)
       episodeMap[file.strPath]++;
 
-    int iMax = files.size();
+    int iMax = static_cast<int>(files.size());
     int iCurr = 1;
     for (EPISODELIST::iterator file = files.begin(); file != files.end(); ++file)
     {

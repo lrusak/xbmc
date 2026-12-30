@@ -194,7 +194,7 @@ void CGUIDialogKeyboardGeneric::OnInitWindow()
     {
       m_layouts.emplace_back(keyboardLayout->second);
       if (layoutName.asString() == activeLayout)
-        m_currentLayout = m_layouts.size() - 1;
+        m_currentLayout = static_cast<unsigned int>(m_layouts.size() - 1);
     }
   }
 
@@ -646,7 +646,7 @@ void CGUIDialogKeyboardGeneric::OnIPAddress()
     ip = text.substr(start, length);
   }
   else
-    start = text.size();
+    start = static_cast<int>(text.size());
   if (CGUIDialogNumeric::ShowAndGetIPAddress(
           ip, CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(14068)))
     SetEditText(text.substr(0, start) + ip + text.substr(start + length));

@@ -132,7 +132,7 @@ CCPUInfoLinux::CCPUInfoLinux()
       break;
   }
 
-  m_cpuCount = sysconf(_SC_NPROCESSORS_ONLN);
+  m_cpuCount = static_cast<int>(sysconf(_SC_NPROCESSORS_ONLN));
 
   for (int core = 0; core < m_cpuCount; core++)
   {

@@ -161,9 +161,9 @@ bool CAutoSwitch::ByFolderThumbPercentage(bool hideParentDirItems, int percent, 
   if (fileCount > 0.25f * numItems)
     return false;
 
-  const int numThumbs =
+  const int numThumbs = static_cast<int>(
       std::ranges::count_if(vecItems, [](const auto& item)
-                            { return item->IsFolder() && item->HasArt(KODI::ART::TYPE::THUMB); });
+                            { return item->IsFolder() && item->HasArt(KODI::ART::TYPE::THUMB); }));
   return numThumbs >= 0.01f * percent * (numItems - fileCount);
 }
 

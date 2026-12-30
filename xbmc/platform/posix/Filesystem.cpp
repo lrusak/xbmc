@@ -115,7 +115,7 @@ std::string temp_file_path(const std::string& suffix, std::error_code& ec)
   strncpy(tmp, tempPath.c_str(), sizeof(tmp) - 1);
   tmp[sizeof(tmp) - 1] = '\0';
 
-  auto fd = mkstemps(tmp, suffix.length());
+  auto fd = mkstemps(tmp, static_cast<int>(suffix.length()));
   if (fd < 0)
   {
     ec.assign(errno, std::system_category());

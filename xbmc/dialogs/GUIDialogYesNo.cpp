@@ -225,7 +225,7 @@ CGUIDialogYesNo::DialogResult CGUIDialogYesNo::ShowAndGetInput(
   for (size_t i = 0; i < 3; ++i)
   {
     if (!options.lines[i].isNull())
-      SetLine(i, options.lines[i]);
+      SetLine(static_cast<unsigned int>(i), options.lines[i]);
   }
 
   Open();

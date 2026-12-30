@@ -792,7 +792,7 @@ bool CTagLoaderTagLib::ParseTag(Ogg::XiphComment* xiph,
     else if (it->first == "RELEASETYPE")
       SetReleaseType(tag, StringListToVectorString(it->second));
     else if (it->first == "BPM")
-      tag.SetBPM(strtol(it->second.front().toCString(true), nullptr, 10));
+      tag.SetBPM(std::atoi(it->second.front().toCString(true)));
     else if (it->first == "RELEASESTATUS")
       tag.SetAlbumReleaseStatus(it->second.front().toCString(true));
     else if (it->first == "RATING")
@@ -1151,7 +1151,7 @@ void CTagLoaderTagLib::SetGenre(CMusicInfoTag &tag, const std::vector<std::strin
     std::string genre = i;
     if (StringUtils::IsNaturalNumber(genre))
     {
-      int number = strtol(i.c_str(), nullptr, 10);
+      int number = std::atoi(i.c_str());
       if (number >= 0 && number < 256)
         genre = ID3v1::genre(number).to8Bit(true);
     }

@@ -118,7 +118,7 @@ int CGUIDialogSeekBar::GetEpgEventProgress() const
     float percentPerSecond = 100.0f / totalTime;
     float percent = progress + percentPerSecond * seekSize;
     percent = std::max(0.0f, std::min(percent, 100.0f));
-    return std::lrintf(percent);
+    return static_cast<int>(std::lrintf(percent));
   }
 
   return progress;

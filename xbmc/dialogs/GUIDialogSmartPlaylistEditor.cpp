@@ -290,7 +290,7 @@ void CGUIDialogSmartPlaylistEditor::OnLimit()
   for (auto limit = limits.begin(); limit != limits.end(); limit++)
   {
     if (*limit == static_cast<int>(m_playlist.GetLimit()))
-      selected = std::distance(limits.begin(), limit);
+      selected = static_cast<int>(std::distance(limits.begin(), limit));
     if (*limit == 0)
       dialog->Add(CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(21428));
     else

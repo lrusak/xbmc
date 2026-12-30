@@ -42,7 +42,7 @@ bool CEncoder::EncoderInit(const std::string& strFile, int iInChannels, int iInR
 
 ssize_t CEncoder::EncoderEncode(uint8_t* pbtStream, size_t nNumBytesRead)
 {
-  const int iBytes = Encode(pbtStream, nNumBytesRead);
+  const int iBytes = static_cast<int>(Encode(pbtStream, nNumBytesRead));
   if (iBytes < 0)
   {
     CLog::LogF(LOGERROR, "Internal encoder error: {}", iBytes);

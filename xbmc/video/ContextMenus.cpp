@@ -490,7 +490,7 @@ bool CVideoShowExtras::Execute(const std::shared_ptr<CFileItem>& item) const
   if (!videoUrl.GetOption("movieid", movieIdVariant))
     return false;
 
-  const int movieId = movieIdVariant.asInteger(-1);
+  const int movieId = static_cast<int>(movieIdVariant.asInteger(-1));
   if (movieId < 0)
     return false;
 

@@ -436,7 +436,8 @@ bool CGUIWindowVideoNav::GetDirectory(const std::string &strDirectory, CFileItem
     m_persistWatchedMode = true;
     if (const CVariant prop = items.GetProperty(ITEM::PROPERTY::WATCHED_MODE); prop.isInteger())
     {
-      if (const auto wm = CMediaSettings::ToWatchedMode(prop.asInteger()); wm.has_value())
+      if (const auto wm = CMediaSettings::ToWatchedMode(static_cast<int>(prop.asInteger()));
+          wm.has_value())
       {
         m_watchedMode = wm.value();
         m_persistWatchedMode = false;

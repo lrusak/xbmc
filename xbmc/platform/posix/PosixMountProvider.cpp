@@ -143,6 +143,6 @@ bool CPosixMountProvider::PumpDriveChangeEvents(IStorageEventsCallback *callback
   std::vector<CMediaSource> drives;
   GetRemovableDrives(drives);
   bool changed = drives.size() != m_removableLength;
-  m_removableLength = drives.size();
+  m_removableLength = static_cast<unsigned int>(drives.size());
   return changed;
 }

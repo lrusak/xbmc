@@ -547,7 +547,7 @@ bool CTextureCache::CleanAllUnusedImagesJob(CGUIDialogProgress* progress)
     {
       if (progress->IsCanceled())
         return false;
-      int percentage = static_cast<unsigned long long>(current) * 100 / total;
+      int percentage = static_cast<int>(static_cast<unsigned long long>(current) * 100 / total);
       if (progress->GetPercentage() != percentage)
       {
         progress->SetPercentage(percentage);

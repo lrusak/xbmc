@@ -272,11 +272,11 @@ unsigned int CGUIWindowSettingsScreenCalibration::FindCurrentResolution()
       if (m_Res[i] == RES_CUSTOM)
       {
         m_Res[i] = curRes;
-        return i;
+        return static_cast<unsigned int>(i);
       }
     }
     else if (m_Res[i] == CServiceBroker::GetWinSystem()->GetGfxContext().GetVideoResolution())
-      return i;
+      return static_cast<unsigned int>(i);
   }
   CLog::Log(LOGERROR, "CALIBRATION: Reported current resolution: {}",
             CServiceBroker::GetWinSystem()->GetGfxContext().GetVideoResolution());

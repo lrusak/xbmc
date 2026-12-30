@@ -243,7 +243,7 @@ void CGUIWindowSettingsCategory::FocusElement(const std::string& elementId)
   {
     if (m_categories[i]->GetId() == elementId)
     {
-      SET_CONTROL_FOCUS(CONTROL_SETTINGS_START_BUTTONS + i, 0);
+      SET_CONTROL_FOCUS(static_cast<int>(CONTROL_SETTINGS_START_BUTTONS + i), 0);
       return;
     }
     for (const auto& group: m_categories[i]->GetGroups())
@@ -252,7 +252,7 @@ void CGUIWindowSettingsCategory::FocusElement(const std::string& elementId)
       {
         if (setting->GetId() == elementId)
         {
-          SET_CONTROL_FOCUS(CONTROL_SETTINGS_START_BUTTONS + i, 0);
+          SET_CONTROL_FOCUS(static_cast<int>(CONTROL_SETTINGS_START_BUTTONS + i), 0);
 
           auto control = GetSettingControl(elementId);
           if (control)

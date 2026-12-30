@@ -401,8 +401,8 @@ bool CGameClientProperties::InstallDependencies(const std::vector<std::string>& 
     progressDialog->SetLine(0, CVariant{progressText});
 
     // Set dialog percentage
-    const unsigned int percentage =
-        100 * (installedCount + 1) / static_cast<unsigned int>(installableAddons.size());
+    const unsigned int percentage = static_cast<unsigned int>(
+        100 * (installedCount + 1) / static_cast<unsigned int>(installableAddons.size()));
     progressDialog->SetPercentage(percentage);
 
     if (!ADDON::CAddonInstaller::GetInstance().InstallOrUpdate(

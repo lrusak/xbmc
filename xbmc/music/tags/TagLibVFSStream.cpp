@@ -71,7 +71,7 @@ ByteVector TagLibVFSStream::readBlock(TagLib::ulong length)
 #endif
   ssize_t read = m_file.Read(byteVector.data(), length);
   if (read > 0)
-    byteVector.resize(read);
+    byteVector.resize(static_cast<unsigned int>(read));
   else
     byteVector.clear();
 
@@ -162,7 +162,7 @@ void TagLibVFSStream::insert(const ByteVector &data, TagLib::ulong start, TagLib
   writePosition += data.size();
 
   buffer = aboutToOverwrite;
-  buffer.resize(bytesRead);
+  buffer.resize(static_cast<unsigned int>(bytesRead));
 
   // Ok, here's the main loop.  We want to loop until the read fails, which
   // means that we hit the end of the file.
@@ -174,7 +174,7 @@ void TagLibVFSStream::insert(const ByteVector &data, TagLib::ulong start, TagLib
     bytesRead = m_file.Read(aboutToOverwrite.data(), bufferLength);
     if (bytesRead <= 0)
       return; // error
-    aboutToOverwrite.resize(bytesRead);
+    aboutToOverwrite.resize(static_cast<unsigned int>(bytesRead));
     readPosition += bufferLength;
 
     // Check to see if we just read the last block.  We need to call clear()

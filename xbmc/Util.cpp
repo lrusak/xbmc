@@ -134,7 +134,7 @@ using KODI::UTILITY::CDigest;
 using namespace KODI;
 
 #if !defined(TARGET_WINDOWS)
-unsigned int CUtil::s_randomSeed = time(NULL);
+unsigned int CUtil::s_randomSeed = static_cast<unsigned int>(time(NULL));
 #endif
 
 namespace
@@ -321,7 +321,7 @@ std::string GetHomePath(const std::string& strTarget, std::string strPath)
 
   if (strTarget.empty() && installPath.compare(binInstallPath))
   {
-    int pos = strPath.length() - binInstallPath.length();
+    int pos = static_cast<int>(strPath.length() - binInstallPath.length());
     std::string tmp = strPath;
     tmp.erase(0, pos);
     if (!tmp.compare(binInstallPath))
@@ -1947,7 +1947,7 @@ std::string CUtil::ResolveExecutablePath()
   char buf[PATH_MAX + 1];
   buf[0] = 0;
 
-  int ret = readlink(linkname, buf, sizeof(buf) - 1);
+  int ret = static_cast<int>(readlink(linkname, buf, sizeof(buf) - 1));
   if (ret != -1)
     buf[ret] = 0;
 

@@ -191,7 +191,8 @@ CKey CKeyboardStat::TranslateKey(XBMC_keysym& keysym) const
 
   // Create and return a CKey
 
-  CKey key(keycode, vkey, unicode, ascii, modifiers, lockingModifiers, held.count());
+  CKey key(keycode, vkey, unicode, ascii, modifiers, lockingModifiers,
+           static_cast<unsigned int>(held.count()));
 
   return key;
 }

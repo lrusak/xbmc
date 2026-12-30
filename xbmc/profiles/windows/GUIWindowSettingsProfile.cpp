@@ -164,7 +164,8 @@ bool CGUIWindowSettingsProfile::OnMessage(CGUIMessage& message)
           else if (iItem > static_cast<int>(profileManager->GetNumberOfProfiles()) - 1)
           {
             CDirectory::Create(URIUtils::AddFileToFolder(profileManager->GetUserDataFolder(),"profiles"));
-            if (CGUIDialogProfileSettings::ShowForProfile(profileManager->GetNumberOfProfiles()))
+            if (CGUIDialogProfileSettings::ShowForProfile(
+                    static_cast<unsigned int>(profileManager->GetNumberOfProfiles())))
             {
               LoadList();
               CGUIMessage msg(GUI_MSG_ITEM_SELECT, GetID(), 2,iItem);

@@ -133,7 +133,7 @@ bool CGUIMediaWindow::Load(const tinyxml2::XMLElement* pRootElement)
     std::vector<std::string> views = StringUtils::Split(allViews, ",");
     for (std::vector<std::string>::const_iterator i = views.begin(); i != views.end(); ++i)
     {
-      int controlID = atol(i->c_str());
+      int controlID = std::atoi(i->c_str());
       CGUIControl *control = GetControl(controlID);
       if (control && control->IsContainer())
         m_viewControl.AddView(control);
@@ -1636,7 +1636,7 @@ bool CGUIMediaWindow::OnPlayAndQueueMedia(const CFileItemPtr& item, const std::s
              { return i->IsZIP() || i->IsRAR() || i->IsFolder(); });
 
     // Chosen item
-    int mediaToPlay = std::distance(
+    int mediaToPlay = static_cast<int>(std::distance(
         playlist.begin(), std::find_if(playlist.begin(), playlist.end(),
                                        [&item](const std::shared_ptr<CFileItem>& i)
                                        {
@@ -1644,20 +1644,20 @@ bool CGUIMediaWindow::OnPlayAndQueueMedia(const CFileItemPtr& item, const std::s
                                          // offset too, otherwise the first track always plays
                                          return i->GetPath() == item->GetPath() &&
                                                 i->GetStartOffset() == item->GetStartOffset();
-                                       }));
+                                       })));
     /* For .mka albums, all tracks are in the same file so using path as above will always play the
      * first track.  Use the track and disk number to ensure we start playback on the correct track.
      * This only applies to mka or m4b items played back via files view. Music library takes
      * a different play path.
      */
     if (MUSIC::IsAudioBook(*item))
-      mediaToPlay = std::distance(
+      mediaToPlay = static_cast<int>(std::distance(
           playlist.begin(), std::find_if(playlist.begin(), playlist.end(),
                                          [&item](const std::shared_ptr<CFileItem>& i)
                                          {
                                            return i->GetMusicInfoTag()->GetTrackAndDiscNumber() ==
                                                   item->GetMusicInfoTag()->GetTrackAndDiscNumber();
-                                         }));
+                                         })));
 
     // Add to playlist
     CServiceBroker::GetPlaylistPlayer().ClearPlaylist(playlistId);

@@ -338,7 +338,7 @@ void CGUIDialogSmartPlaylistRule::OnField()
   {
     dialog->Add(MEDIA::CLibraryQueryRule::GetLocalizedField(*field));
     if (*field == m_rule.m_field)
-      selected = std::distance(fields.begin(), field);
+      selected = static_cast<int>(std::distance(fields.begin(), field));
   }
   if (selected > -1)
     dialog->SetSelected(selected);

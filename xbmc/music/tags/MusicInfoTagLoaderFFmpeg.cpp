@@ -19,7 +19,7 @@ using namespace XFILE;
 static int vfs_file_read(void *h, uint8_t* buf, int size)
 {
   CFile* pFile = static_cast<CFile*>(h);
-  const int len = pFile->Read(buf, size);
+  const int len = static_cast<int>(pFile->Read(buf, size));
   if (len == 0)
     return AVERROR_EOF;
   return len;

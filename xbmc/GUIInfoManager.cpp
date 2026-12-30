@@ -11324,7 +11324,7 @@ const std::string& CGUIInfoManager::Property::param(size_t n /* = 0 */) const
 
 unsigned int CGUIInfoManager::Property::num_params() const
 {
-  return params.size();
+  return static_cast<unsigned int>(params.size());
 }
 
 void CGUIInfoManager::SplitInfoString(const std::string& infoString,
@@ -12582,7 +12582,7 @@ bool CGUIInfoManager::GetMultiInfoInt(int& value,
       {
         if (item->HasProperty(info.GetData3()))
         {
-          value = item->GetProperty(info.GetData3()).asInteger();
+          value = static_cast<int>(item->GetProperty(info.GetData3()).asInteger());
           return true;
         }
         return false;
@@ -13091,7 +13091,7 @@ int CGUIInfoManager::RegisterSkinVariableString(const CSkinVariableString* info)
 
   std::unique_lock lock(m_critInfo);
   m_skinVariableStrings.emplace_back(info);
-  return CONDITIONAL_LABEL_START + m_skinVariableStrings.size() - 1;
+  return static_cast<int>(CONDITIONAL_LABEL_START + m_skinVariableStrings.size() - 1);
 }
 
 int CGUIInfoManager::TranslateSkinVariableString(const std::string& name, int context)
@@ -13101,7 +13101,7 @@ int CGUIInfoManager::TranslateSkinVariableString(const std::string& name, int co
   for (auto it = m_skinVariableStrings.begin(); it != m_skinVariableStrings.end(); ++it)
   {
     if (StringUtils::EqualsNoCase((*it)->GetName(), name) && (*it)->GetContext() == context)
-      return it - m_skinVariableStrings.begin() + CONDITIONAL_LABEL_START;
+      return static_cast<int>(it - m_skinVariableStrings.begin() + CONDITIONAL_LABEL_START);
   }
   return 0;
 }
