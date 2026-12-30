@@ -21,24 +21,24 @@ namespace XFILE
   {
   public:
     CQueryParams();
-    long GetContentType() const { return m_idContent; }
-    long GetMovieId() const { return m_idMovie; }
-    long GetYear() const { return m_idYear; }
-    long GetGenreId() const { return m_idGenre; }
-    long GetCountryId() const { return m_idCountry; }
-    long GetActorId() const { return m_idActor; }
-    long GetAlbumId() const { return m_idAlbum; }
-    long GetDirectorId() const { return m_idDirector; }
-    long GetTvShowId() const { return m_idShow; }
-    long GetSeason() const { return m_idSeason; }
-    long GetEpisodeId() const { return m_idEpisode; }
-    long GetStudioId() const { return m_idStudio; }
-    long GetMVideoId() const { return m_idMVideo; }
-    long GetSetId() const { return m_idSet; }
-    long GetTagId() const { return m_idTag; }
-    long GetVideoVersionId() const { return m_idVideoVersion; }
-    long GetVideoAssetType() const { return m_videoAssetType; }
-    long GetVideoAssetId() const { return m_idVideoAsset; }
+    int GetContentType() const { return m_idContent; }
+    int GetMovieId() const { return m_idMovie; }
+    int GetYear() const { return m_idYear; }
+    int GetGenreId() const { return m_idGenre; }
+    int GetCountryId() const { return m_idCountry; }
+    int GetActorId() const { return m_idActor; }
+    int GetAlbumId() const { return m_idAlbum; }
+    int GetDirectorId() const { return m_idDirector; }
+    int GetTvShowId() const { return m_idShow; }
+    int GetSeason() const { return m_idSeason; }
+    int GetEpisodeId() const { return m_idEpisode; }
+    int GetStudioId() const { return m_idStudio; }
+    int GetMVideoId() const { return m_idMVideo; }
+    int GetSetId() const { return m_idSet; }
+    int GetTagId() const { return m_idTag; }
+    int GetVideoVersionId() const { return m_idVideoVersion; }
+    int GetVideoAssetType() const { return m_videoAssetType; }
+    int GetVideoAssetId() const { return m_idVideoAsset; }
 
   protected:
     void SetQueryParam(NodeType NodeType, const std::string& strNodeName);
@@ -46,24 +46,24 @@ namespace XFILE
     friend class CDirectoryNode;
 
   private:
-    long m_idContent;
-    long m_idMovie;
-    long m_idGenre;
-    long m_idCountry;
-    long m_idYear;
-    long m_idActor;
-    long m_idDirector;
-    long m_idShow;
-    long m_idSeason;
-    long m_idEpisode;
-    long m_idStudio;
-    long m_idMVideo;
-    long m_idAlbum;
-    long m_idSet;
-    long m_idTag;
-    long m_idVideoVersion{-1};
-    long m_videoAssetType{-1};
-    long m_idVideoAsset{-1};
+    int m_idContent;
+    int m_idMovie;
+    int m_idGenre;
+    int m_idCountry;
+    int m_idYear;
+    int m_idActor;
+    int m_idDirector;
+    int m_idShow;
+    int m_idSeason;
+    int m_idEpisode;
+    int m_idStudio;
+    int m_idMVideo;
+    int m_idAlbum;
+    int m_idSet;
+    int m_idTag;
+    int m_idVideoVersion{-1};
+    int m_videoAssetType{-1};
+    int m_idVideoAsset{-1};
   };
   }
 }
