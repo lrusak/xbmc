@@ -619,7 +619,8 @@ namespace XBMCAddon
     {
       XBMC_TRACE;
       DelayedCallGuard dg(languageHook);
-      int count = 1; int size = pControls.size();
+      int count = 1;
+      int size = static_cast<int>(pControls.size());
       for (std::vector<Control*>::iterator iter = pControls.begin(); iter != pControls.end(); count++, ++iter)
         doRemoveControl(*iter, &CServiceBroker::GetWinSystem()->GetGfxContext(), count == size);
     }
@@ -784,7 +785,8 @@ namespace XBMCAddon
     {
       XBMC_TRACE;
       SingleLockWithDelayGuard gslock(CServiceBroker::GetWinSystem()->GetGfxContext(),languageHook);
-      int count = 1; int size = pControls.size();
+      int count = 1;
+      int size = static_cast<int>(pControls.size());
       for (std::vector<Control*>::iterator iter = pControls.begin(); iter != pControls.end(); count++, ++iter)
         doAddControl(*iter,NULL, count == size);
     }

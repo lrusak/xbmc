@@ -106,7 +106,7 @@ static int PlayOffset(const std::vector<std::string>& params)
     }
   }
   // play the desired offset
-  int pos = atol(strPos.c_str());
+  int pos = std::atoi(strPos.c_str());
 
   const auto& components = CServiceBroker::GetAppComponents();
   const auto appPlayer = components.GetComponent<CApplicationPlayer>();

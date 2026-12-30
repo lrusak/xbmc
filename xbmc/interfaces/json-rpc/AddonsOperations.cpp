@@ -122,7 +122,7 @@ JSONRPC_STATUS CAddonsOperations::GetAddons(const CVariant& parameterObject, CVa
   }
 
   int start, end;
-  HandleLimits(parameterObject, result, addons.size(), start, end);
+  HandleLimits(parameterObject, result, static_cast<int>(addons.size()), start, end);
 
   for (int index = start; index < end; index++)
     FillDetails(addons.at(index), parameterObject["properties"], result["addons"], true);

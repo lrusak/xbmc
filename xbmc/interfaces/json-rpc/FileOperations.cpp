@@ -263,7 +263,7 @@ JSONRPC_STATUS CFileOperations::SetFileDetails(const CVariant& parameterObject, 
     playcount = lastPlayed.IsValid() ? std::max(1, playcount) : 0;
   }
   if (!parameterObject["playcount"].isNull())
-    playcount = parameterObject["playcount"].asInteger();
+    playcount = static_cast<int>(parameterObject["playcount"].asInteger());
   if (playcount != infos.GetPlayCount() || lastPlayed != infos.m_lastPlayed)
     videodatabase.SetPlayCount(CFileItem(infos), playcount, lastPlayed);
 
