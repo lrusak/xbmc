@@ -423,7 +423,7 @@ int CRegExp::PrivateRegFind(size_t bufferLen, const char *str, unsigned int star
   m_offset = startoffset;
   m_bMatched = true;
   m_iMatchCount = rc;
-  return m_iOvector[0] + m_offset;
+  return static_cast<int>(m_iOvector[0] + m_offset);
 }
 
 int CRegExp::GetCaptureTotal() const
@@ -489,7 +489,7 @@ int CRegExp::GetSubStart(int iSub) const
   if (!IsValidSubNumber(iSub))
     return -1;
 
-  return m_iOvector[iSub*2] + m_offset;
+  return static_cast<int>(m_iOvector[iSub * 2] + m_offset);
 }
 
 int CRegExp::GetSubLength(int iSub) const
@@ -497,7 +497,7 @@ int CRegExp::GetSubLength(int iSub) const
   if (!IsValidSubNumber(iSub))
     return -1;
 
-  return m_iOvector[(iSub*2)+1] - m_iOvector[(iSub*2)];
+  return static_cast<int>(m_iOvector[(iSub * 2) + 1] - m_iOvector[(iSub * 2)]);
 }
 
 std::string CRegExp::GetMatch(int iSub /* = 0 */) const
@@ -505,8 +505,8 @@ std::string CRegExp::GetMatch(int iSub /* = 0 */) const
   if (!IsValidSubNumber(iSub))
     return "";
 
-  int pos = m_iOvector[(iSub*2)];
-  int len = m_iOvector[(iSub*2)+1] - pos;
+  int pos = static_cast<int>(m_iOvector[(iSub * 2)]);
+  int len = static_cast<int>(m_iOvector[(iSub * 2) + 1] - pos);
   if (pos < 0 || len <= 0)
     return "";
 

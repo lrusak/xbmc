@@ -663,12 +663,12 @@ CVariant::const_iterator_map CVariant::end_map() const
 
 unsigned int CVariant::size() const
 {
-  return std::visit(overloaded{[](const VariantMap& m) { return m.size(); },
-                               [](const VariantArray& a) { return a.size(); },
-                               [](const std::string& s) { return s.size(); },
-                               [](const std::wstring& w) { return w.size(); },
-                               [](const auto&) { return std::size_t(0); }},
-                    m_data);
+  return static_cast<unsigned int>(
+      std::visit(overloaded{[](const VariantMap& m) { return m.size(); }, [](const VariantArray& a)
+                            { return a.size(); }, [](const std::string& s) { return s.size(); },
+                            [](const std::wstring& w) { return w.size(); },
+                            [](const auto&) { return std::size_t(0); }},
+                 m_data));
 }
 
 bool CVariant::empty() const

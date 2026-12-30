@@ -57,7 +57,7 @@ std::string Base64::Encode(const char* input, unsigned int length)
 
 void Base64::Encode(const std::string &input, std::string &output)
 {
-  Encode(input.c_str(), input.size(), output);
+  Encode(input.c_str(), static_cast<unsigned int>(input.size()), output);
 }
 
 std::string Base64::Encode(const std::string &input)
@@ -116,7 +116,7 @@ void Base64::Decode(const std::string &input, std::string &output)
   if (length == std::string::npos)
     length = input.size();
 
-  Decode(input.c_str(), length, output);
+  Decode(input.c_str(), static_cast<unsigned int>(length), output);
 }
 
 std::string Base64::Decode(const std::string &input)

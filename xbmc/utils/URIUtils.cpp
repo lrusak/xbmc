@@ -457,7 +457,7 @@ void URIUtils::Split(const std::string& strFileNameAndPath,
   //Splits a full filename in path and file.
   //ex. smb://computer/share/directory/filename.ext -> strPath:smb://computer/share/directory/ and strFileName:filename.ext
   //Trailing slash will be preserved
-  int i = strFileNameAndPath.size() - 1;
+  int i = static_cast<int>(strFileNameAndPath.size() - 1);
   while (i >= 0)
   {
     const char ch = strFileNameAndPath[i];

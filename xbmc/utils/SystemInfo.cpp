@@ -395,12 +395,12 @@ std::string CSysInfoJob::GetSystemUpTime(bool bTotalUptime)
   if(bTotalUptime)
   {
     //Total Uptime
-    iInputMinutes = g_sysinfo.GetTotalUptime() + duration.count();
+    iInputMinutes = static_cast<int>(g_sysinfo.GetTotalUptime() + duration.count());
   }
   else
   {
     //Current UpTime
-    iInputMinutes = duration.count();
+    iInputMinutes = static_cast<int>(duration.count());
   }
 
   SystemUpTime(iInputMinutes,iMinutes, iHours, iDays);

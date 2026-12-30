@@ -76,7 +76,7 @@ bool CFileOperationJob::DoWork()
 
   bool success = DoProcess(m_action, m_items, m_strDestFile, ops, totalTime);
 
-  unsigned int size = ops.size();
+  unsigned int size = static_cast<unsigned int>(ops.size());
 
   double opWeight = 100.0 / totalTime;
   double current = 0.0;

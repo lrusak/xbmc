@@ -216,7 +216,8 @@ public:
                           char delimiter,
                           size_t iMaxStrings = 0)
   {
-    return SplitTo(d_first, input, std::string_view(&delimiter, 1), iMaxStrings);
+    return SplitTo(d_first, input, std::string_view(&delimiter, 1),
+                   static_cast<unsigned int>(iMaxStrings));
   }
   template<typename OutputIt, typename StringLike>
   static OutputIt SplitTo(OutputIt d_first,

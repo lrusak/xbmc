@@ -93,7 +93,7 @@ bool CXBMCTinyXML::LoadFile(FILE *f, TiXmlEncoding encoding)
   std::string data;
   char buf[BUFFER_SIZE] = {};
   int result;
-  while ((result = fread(buf, 1, BUFFER_SIZE, f)) > 0)
+  while ((result = static_cast<int>(fread(buf, 1, BUFFER_SIZE, f))) > 0)
     data.append(buf, result);
   return Parse(data, encoding);
 }
@@ -242,7 +242,7 @@ bool CXBMCTinyXML::InternalParse(const std::string& rawdata, TiXmlEncoding encod
   CRegExp re(false, CRegExp::asciiOnly, "^&(amp|lt|gt|quot|apos|#x[a-fA-F0-9]{1,4}|#[0-9]{1,5});.*");
   do
   {
-    if (re.RegFind(data, pos, MAX_ENTITY_LENGTH) < 0)
+    if (re.RegFind(data, static_cast<unsigned int>(pos), MAX_ENTITY_LENGTH) < 0)
       data.insert(pos + 1, "amp;");
     pos = data.find('&', pos + 1);
   } while (pos != std::string::npos);

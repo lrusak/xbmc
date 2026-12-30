@@ -125,8 +125,7 @@ HttpParser::parseHeader()
         }
     }
 
-    _parsedTo = _data.length();
-
+    _parsedTo = static_cast<unsigned int>(_data.length());
 }
 
 bool
@@ -142,7 +141,7 @@ HttpParser::parseRequestLine()
 
     _data[sp1] = 0;
     _data[sp2] = 0;
-    _uriIndex = sp1 + 1;
+    _uriIndex = static_cast<unsigned int>(sp1 + 1);
     return true;
 }
 

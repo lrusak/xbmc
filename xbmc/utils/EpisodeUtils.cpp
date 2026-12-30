@@ -48,7 +48,7 @@ bool GetEpisodeAndSeasonFromRegExp(CRegExp& reg, VIDEO::EPISODE& episodeInfo, in
     { // no season specified -> assume defaultSeason
       episodeInfo.iSeason = defaultSeason;
       if ((episodeInfo.iEpisode = CUtil::TranslateRomanNumeral(episode.c_str())) == -1)
-        episodeInfo.iEpisode = strtol(episode.c_str(), &endptr, 10);
+        episodeInfo.iEpisode = static_cast<int>(strtol(episode.c_str(), &endptr, 10));
     }
     else if (!season.empty() && episode.empty())
     { // no episode specification -> assume defaultSeason
@@ -59,7 +59,7 @@ bool GetEpisodeAndSeasonFromRegExp(CRegExp& reg, VIDEO::EPISODE& episodeInfo, in
     else
     { // season and episode specified
       episodeInfo.iSeason = atoi(season.c_str());
-      episodeInfo.iEpisode = strtol(episode.c_str(), &endptr, 10);
+      episodeInfo.iEpisode = static_cast<int>(strtol(episode.c_str(), &endptr, 10));
     }
     if (endptr)
     {
@@ -82,9 +82,9 @@ bool GetAirDateFromRegExp(CRegExp& reg, VIDEO::EPISODE& episodeInfo)
   if (!param1.empty() && !param2.empty() && !param3.empty())
   {
     // regular expression by date
-    int len1 = param1.size();
-    int len2 = param2.size();
-    int len3 = param3.size();
+    int len1 = static_cast<int>(param1.size());
+    int len2 = static_cast<int>(param2.size());
+    int len3 = static_cast<int>(param3.size());
 
     if (len1 == 4 && len2 == 2 && len3 == 2)
     {

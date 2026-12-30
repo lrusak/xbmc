@@ -108,7 +108,7 @@ void CRssReader::OnExit()
 int CRssReader::GetQueueSize()
 {
   std::unique_lock lock(m_critical);
-  return m_vecQueue.size();
+  return static_cast<int>(m_vecQueue.size());
 }
 
 void CRssReader::Process()
