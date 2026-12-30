@@ -157,7 +157,6 @@ CNetworkServices::~CNetworkServices()
   delete &m_httpVfsHandler;
   m_webserver.UnregisterRequestHandler(&m_httpJsonRpcHandler);
   delete &m_httpJsonRpcHandler;
-  CJSONRPC::Cleanup();
 #ifdef HAS_WEB_INTERFACE
 #ifdef HAS_PYTHON
   m_webserver.UnregisterRequestHandler(&m_httpPythonHandler);
