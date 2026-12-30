@@ -400,6 +400,12 @@ void CActiveAE::Dispose()
   m_controlPort.Purge();
   m_dataPort.Purge();
   m_sink.Dispose();
+
+  // the purge may have dropped requests to free sounds
+  m_sounds_playing.clear();
+  for (CActiveAESound* sound : m_sounds)
+    delete sound;
+  m_sounds.clear();
 }
 
 //-----------------------------------------------------------------------------
