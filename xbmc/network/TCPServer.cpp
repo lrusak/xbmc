@@ -245,7 +245,7 @@ void CTCPServer::Process()
     if (backlogged)
       to = {0, 50000};
 
-    int res = select((intptr_t)max_fd + 1, &rfds, &wfds, NULL, &to);
+    int res = select(static_cast<int>((intptr_t)max_fd + 1), &rfds, &wfds, NULL, &to);
     if (res < 0)
     {
       CLog::Log(LOGERROR, "JSONRPC Server: Select failed");
@@ -267,7 +267,7 @@ void CTCPServer::Process()
         {
           char buffer[RECEIVEBUFFER] = {};
           int  nread = 0;
-          nread = recv(socket, (char*)&buffer, RECEIVEBUFFER, 0);
+          nread = static_cast<int>(recv(socket, (char*)&buffer, RECEIVEBUFFER, 0));
           bool close = false;
           if (nread > 0)
           {
@@ -277,7 +277,8 @@ void CTCPServer::Process()
               CWebSocket *websocket = CWebSocketManager::Handle(buffer, nread, response);
 
               if (!response.empty())
-                m_connections[i]->Send(response.c_str(), response.size());
+                m_connections[i]->Send(response.c_str(),
+                                       static_cast<unsigned int>(response.size()));
 
               if (websocket != NULL)
               {
@@ -385,7 +386,7 @@ void CTCPServer::OnAnnouncement(const ANNOUNCEMENT::Announcement& announcement)
           continue;
       }
 
-      connection->Send(str.c_str(), str.size());
+      connection->Send(str.c_str(), static_cast<unsigned int>(str.size()));
     }
   }
 }
@@ -1016,7 +1017,7 @@ void CTCPServer::CTCPClient::PushBuffer(CTCPServer* host, const char* buffer, in
         std::string line = CJSONRPC::MethodCall(m_buffer, host, this);
         if (host->m_bStop)
           return;
-        Send(line.c_str(), line.size());
+        Send(line.c_str(), static_cast<unsigned int>(line.size()));
         Drain();
         m_beginChar = m_beginBrackets = m_endBrackets = 0;
         m_buffer.clear();

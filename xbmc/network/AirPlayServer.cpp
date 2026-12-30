@@ -369,14 +369,14 @@ void CAirPlayServer::Process()
     }
     else if (res > 0)
     {
-      for (int i = m_connections.size() - 1; i >= 0; i--)
+      for (int i = static_cast<int>(m_connections.size() - 1); i >= 0; i--)
       {
         int socket = m_connections[i].m_socket;
         if (FD_ISSET(socket, &rfds))
         {
           char buffer[RECEIVEBUFFER] = {};
           int  nread = 0;
-          nread = recv(socket, (char*)&buffer, RECEIVEBUFFER, 0);
+          nread = static_cast<int>(recv(socket, (char*)&buffer, RECEIVEBUFFER, 0));
           if (nread > 0)
           {
             std::string sessionId;
@@ -955,7 +955,7 @@ int CAirPlayServer::CTCPClient::ProcessRequest( std::string& responseHeader,
       if (start == std::string::npos)
         return AIRPLAY_STATUS_NOT_IMPLEMENTED;
       start += contentLocation.size();
-      int end = body.find('\n', start);
+      int end = static_cast<int>(body.find('\n', start));
       location = body.substr(start, end - start);
 
       std::string startPosition = "Start-Position: ";
@@ -963,7 +963,7 @@ int CAirPlayServer::CTCPClient::ProcessRequest( std::string& responseHeader,
       if (start != std::string::npos)
       {
         start += startPosition.size();
-        int end = body.find('\n', start);
+        int end = static_cast<int>(body.find('\n', start));
         std::string positionStr = body.substr(start, end - start);
         position = (float)atof(positionStr.c_str());
       }
@@ -1099,7 +1099,8 @@ int CAirPlayServer::CTCPClient::ProcessRequest( std::string& responseHeader,
       {
         if (tmpFile.OpenForWrite(tmpFileName, true))
         {
-          writtenBytes = tmpFile.Write(m_httpParser->getBody(), m_httpParser->getContentLength());
+          writtenBytes = static_cast<int>(
+              tmpFile.Write(m_httpParser->getBody(), m_httpParser->getContentLength()));
           tmpFile.Close();
         }
         if (!photoCacheId.empty())

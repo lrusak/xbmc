@@ -129,7 +129,8 @@ bool Xcddb::Send( const void *buffer, int bytes )
   tmp_buffer.get()[bytes] = 0x0d;
   tmp_buffer.get()[bytes + 1] = 0x0a;
   tmp_buffer.get()[bytes + 2] = 0x00;
-  int iErr = send((SOCKET)m_cddb_socket, (const char*)tmp_buffer.get(), bytes + 2, 0);
+  int iErr =
+      static_cast<int>(send((SOCKET)m_cddb_socket, (const char*)tmp_buffer.get(), bytes + 2, 0));
   if (iErr <= 0)
   {
     return false;
@@ -140,7 +141,7 @@ bool Xcddb::Send( const void *buffer, int bytes )
 //-------------------------------------------------------------------------------------------------------------------
 bool Xcddb::Send( const char *buffer)
 {
-  int iErr = Send(buffer, strlen(buffer));
+  int iErr = Send(buffer, static_cast<int>(strlen(buffer)));
   if (iErr <= 0)
   {
     return false;
@@ -165,7 +166,7 @@ std::string Xcddb::Recv(bool wait4point)
     int lenRead;
 
     prevChar=tmpbuffer[0];
-    lenRead = recv((SOCKET)m_cddb_socket, (char*) & tmpbuffer, 1, 0);
+    lenRead = static_cast<int>(recv((SOCKET)m_cddb_socket, (char*)&tmpbuffer, 1, 0));
 
     //Check if there was any error reading the buffer
     if(lenRead == 0 || lenRead == SOCKET_ERROR  || WSAGetLastError() == WSAECONNRESET)
@@ -564,7 +565,7 @@ void Xcddb::parseData(const char *buffer)
           StringUtils::TrimLeft(strGenre);
           if (StringUtils::IsNaturalNumber(strGenre))
           {
-            int iGenre = strtol(strGenre.c_str(), NULL, 10);
+            int iGenre = std::atoi(strGenre.c_str());
             m_strGenre = TagLib::ID3v1::genre(iGenre).to8Bit(true);
           }
         }

@@ -104,7 +104,7 @@ void CEventServer::Cleanup()
 int CEventServer::GetNumberOfClients()
 {
   std::unique_lock lock(m_critSection);
-  return m_clients.size();
+  return static_cast<int>(m_clients.size());
 }
 
 void CEventServer::Process()
@@ -217,7 +217,7 @@ void CEventServer::ProcessPacket(CAddress& addr, int pSize)
 
   clientToken = packet->ClientToken();
   if (!clientToken)
-    clientToken = addr.ULong(); // use IP if packet doesn't have a token
+    clientToken = static_cast<unsigned int>(addr.ULong()); // use IP if packet doesn't have a token
 
   std::unique_lock lock(m_critSection);
 

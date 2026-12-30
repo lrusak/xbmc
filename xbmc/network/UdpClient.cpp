@@ -171,7 +171,8 @@ void CUdpClient::Process()
 #endif
       remoteAddressSize = sizeof(remoteAddress);
 
-      int ret = recvfrom(client_socket, messageBuffer, messageLength, 0, (struct sockaddr *) & remoteAddress, &remoteAddressSize);
+      int ret = static_cast<int>(recvfrom(client_socket, messageBuffer, messageLength, 0,
+                                          (struct sockaddr*)&remoteAddress, &remoteAddressSize));
       if (ret != SOCKET_ERROR)
       {
         // Packet received
@@ -237,7 +238,9 @@ bool CUdpClient::DispatchNextCommand()
 
     do
     {
-      ret = sendto(client_socket, (const char*) command.binary, command.binarySize, 0, (struct sockaddr *) & command.address, sizeof(command.address));
+      ret =
+          static_cast<int>(sendto(client_socket, (const char*)command.binary, command.binarySize, 0,
+                                  (struct sockaddr*)&command.address, sizeof(command.address)));
     }
     while (ret == -1);
 
@@ -254,7 +257,9 @@ bool CUdpClient::DispatchNextCommand()
 
     do
     {
-      ret = sendto(client_socket, command.message.c_str(), command.message.size(), 0, (struct sockaddr *) & command.address, sizeof(command.address));
+      ret =
+          static_cast<int>(sendto(client_socket, command.message.c_str(), command.message.size(), 0,
+                                  (struct sockaddr*)&command.address, sizeof(command.address)));
     }
     while (ret == -1 && !m_bStop);
   }

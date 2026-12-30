@@ -545,7 +545,7 @@ static const char* ConnectHostPort(SOCKET soc, const struct sockaddr_in& addr, s
     {
       char message [32];
 
-      result = recv(soc, message, sizeof(message), 0);
+      result = static_cast<int>(recv(soc, message, sizeof(message), 0));
     }
 
     if (result == 0)
@@ -563,7 +563,7 @@ bool CNetworkBase::PingHost(unsigned long ipaddr, unsigned short port, unsigned 
   struct sockaddr_in addr;
   addr.sin_family = AF_INET;
   addr.sin_port = htons(port);
-  addr.sin_addr.s_addr = ipaddr;
+  addr.sin_addr.s_addr = static_cast<decltype(addr.sin_addr.s_addr)>(ipaddr);
 
   SOCKET soc = socket(AF_INET, SOCK_STREAM, 0);
 
