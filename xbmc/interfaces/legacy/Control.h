@@ -398,7 +398,7 @@ namespace XBMCAddon
       ///
       setPosition(...);
 #else
-      virtual void setPosition(long x, long y);
+      virtual void setPosition(int x, int y);
 #endif
 
       // setWidth() Method
@@ -421,7 +421,7 @@ namespace XBMCAddon
       ///
       setWidth(...);
 #else
-      virtual void setWidth(long width);
+      virtual void setWidth(int width);
 #endif
 
       // setHeight() Method
@@ -444,7 +444,7 @@ namespace XBMCAddon
       ///
       setHeight(...);
 #else
-      virtual void setHeight(long height);
+      virtual void setHeight(int height);
 #endif
 
       // setNavigation() Method
@@ -767,11 +767,17 @@ namespace XBMCAddon
     class ControlLabel : public Control
     {
     public:
-      ControlLabel(long x, long y, long width, long height, const String& label,
-                  const char* font = NULL, const char* textColor = NULL,
-                  const char* disabledColor = NULL,
-                  long alignment = XBFONT_LEFT,
-                  bool hasPath = false, long angle = 0);
+      ControlLabel(int x,
+                   int y,
+                   int width,
+                   int height,
+                   const String& label,
+                   const char* font = NULL,
+                   const char* textColor = NULL,
+                   const char* disabledColor = NULL,
+                   int alignment = XBFONT_LEFT,
+                   bool hasPath = false,
+                   int angle = 0);
 
       ~ControlLabel() override;
 
@@ -914,12 +920,17 @@ namespace XBMCAddon
     class ControlEdit : public Control
     {
     public:
-      ControlEdit(long x, long y, long width, long height, const String& label,
-                  const char* font = NULL, const char* textColor = NULL,
+      ControlEdit(int x,
+                  int y,
+                  int width,
+                  int height,
+                  const String& label,
+                  const char* font = NULL,
+                  const char* textColor = NULL,
                   const char* disabledColor = NULL,
-                  long _alignment = XBFONT_LEFT, const char* focusTexture = NULL,
+                  int _alignment = XBFONT_LEFT,
+                  const char* focusTexture = NULL,
                   const char* noFocusTexture = NULL);
-
 
       // setLabel() Method
 #ifdef DOXYGEN_SHOULD_USE_THIS
@@ -1154,13 +1165,22 @@ namespace XBMCAddon
       void internAddListItem(const AddonClass::Ref<ListItem>& listitem, bool sendMessage);
 
     public:
-      ControlList(long x, long y, long width, long height, const char* font = NULL,
-                  const char* textColor = NULL, const char* buttonTexture = NULL,
+      ControlList(int x,
+                  int y,
+                  int width,
+                  int height,
+                  const char* font = NULL,
+                  const char* textColor = NULL,
+                  const char* buttonTexture = NULL,
                   const char* buttonFocusTexture = NULL,
                   const char* selectedColor = NULL,
-                  long _imageWidth=10, long _imageHeight=10, long _itemTextXOffset = CONTROL_TEXT_OFFSET_X,
-                  long _itemTextYOffset = CONTROL_TEXT_OFFSET_Y, long _itemHeight = 27, long _space = 2,
-                  long _alignmentY = XBFONT_CENTER_Y);
+                  int _imageWidth = 10,
+                  int _imageHeight = 10,
+                  int _itemTextXOffset = CONTROL_TEXT_OFFSET_X,
+                  int _itemTextYOffset = CONTROL_TEXT_OFFSET_Y,
+                  int _itemHeight = 27,
+                  int _space = 2,
+                  int _alignmentY = XBFONT_CENTER_Y);
 
       ~ControlList() override;
 
@@ -1685,10 +1705,13 @@ namespace XBMCAddon
     class ControlFadeLabel : public Control
     {
     public:
-      ControlFadeLabel(long x, long y, long width, long height,
+      ControlFadeLabel(int x,
+                       int y,
+                       int width,
+                       int height,
                        const char* font = NULL,
                        const char* textColor = NULL,
-                       long _alignment = XBFONT_LEFT);
+                       int _alignment = XBFONT_LEFT);
 
       // addLabel() Method
 #ifdef DOXYGEN_SHOULD_USE_THIS
@@ -1826,7 +1849,10 @@ namespace XBMCAddon
     class ControlTextBox : public Control
     {
     public:
-      ControlTextBox(long x, long y, long width, long height,
+      ControlTextBox(int x,
+                     int y,
+                     int width,
+                     int height,
                      const char* font = NULL,
                      const char* textColor = NULL);
 
@@ -2020,8 +2046,12 @@ namespace XBMCAddon
     class ControlImage : public Control
     {
     public:
-      ControlImage(long x, long y, long width, long height,
-                   const char* filename, long aspectRatio = 0,
+      ControlImage(int x,
+                   int y,
+                   int width,
+                   int height,
+                   const char* filename,
+                   int aspectRatio = 0,
                    const char* colorDiffuse = NULL);
 
 #ifdef DOXYGEN_SHOULD_USE_THIS
@@ -2158,7 +2188,10 @@ namespace XBMCAddon
     class ControlProgress : public Control
     {
     public:
-      ControlProgress(long x, long y, long width, long height,
+      ControlProgress(int x,
+                      int y,
+                      int width,
+                      int height,
                       const char* texturebg = NULL,
                       const char* textureleft = NULL,
                       const char* texturemid = NULL,
@@ -2304,14 +2337,22 @@ namespace XBMCAddon
     class ControlButton : public Control
     {
     public:
-      ControlButton(long x, long y, long width, long height, const String& label,
-                    const char* focusTexture = NULL, const char* noFocusTexture = NULL,
-                    long textOffsetX = CONTROL_TEXT_OFFSET_X,
-                    long textOffsetY = CONTROL_TEXT_OFFSET_Y,
-                    long alignment = (XBFONT_LEFT | XBFONT_CENTER_Y),
-                    const char* font = NULL, const char* textColor = NULL,
-                    const char* disabledColor = NULL, long angle = 0,
-                    const char* shadowColor = NULL, const char* focusedColor = NULL);
+      ControlButton(int x,
+                    int y,
+                    int width,
+                    int height,
+                    const String& label,
+                    const char* focusTexture = NULL,
+                    const char* noFocusTexture = NULL,
+                    int textOffsetX = CONTROL_TEXT_OFFSET_X,
+                    int textOffsetY = CONTROL_TEXT_OFFSET_Y,
+                    int alignment = (XBFONT_LEFT | XBFONT_CENTER_Y),
+                    const char* font = NULL,
+                    const char* textColor = NULL,
+                    const char* disabledColor = NULL,
+                    int angle = 0,
+                    const char* shadowColor = NULL,
+                    const char* focusedColor = NULL);
 
       // setLabel() Method
 #ifdef DOXYGEN_SHOULD_USE_THIS
@@ -2493,7 +2534,7 @@ namespace XBMCAddon
     class ControlGroup : public Control
     {
     public:
-      ControlGroup(long x, long y, long width, long height);
+      ControlGroup(int x, int y, int width, int height);
 
 #ifndef SWIG
       CGUIControl* Create() override;
@@ -2536,7 +2577,7 @@ namespace XBMCAddon
     class ControlVideoWindow : public Control
     {
     public:
-      ControlVideoWindow(long x, long y, long width, long height);
+      ControlVideoWindow(int x, int y, int width, int height);
 
 #ifndef SWIG
       CGUIControl* Create() override;
@@ -2623,17 +2664,28 @@ namespace XBMCAddon
     class ControlRadioButton : public Control
     {
     public:
-      ControlRadioButton(long x, long y, long width, long height, const String& label,
-                         const char* focusOnTexture = NULL, const char* noFocusOnTexture = NULL,
-                         const char* focusOffTexture = NULL, const char* noFocusOffTexture = NULL,
-                         const char* focusTexture = NULL, const char* noFocusTexture = NULL,
-                         long textOffsetX = CONTROL_TEXT_OFFSET_X,
-                         long textOffsetY = CONTROL_TEXT_OFFSET_Y,
-                         long _alignment = (XBFONT_LEFT | XBFONT_CENTER_Y),
-                         const char* font = NULL, const char* textColor = NULL,
-                         const char* disabledColor = NULL, long angle = 0,
-                         const char* shadowColor = NULL, const char* focusedColor = NULL,
-                         const char* disabledOnTexture = NULL, const char* disabledOffTexture = NULL);
+      ControlRadioButton(int x,
+                         int y,
+                         int width,
+                         int height,
+                         const String& label,
+                         const char* focusOnTexture = NULL,
+                         const char* noFocusOnTexture = NULL,
+                         const char* focusOffTexture = NULL,
+                         const char* noFocusOffTexture = NULL,
+                         const char* focusTexture = NULL,
+                         const char* noFocusTexture = NULL,
+                         int textOffsetX = CONTROL_TEXT_OFFSET_X,
+                         int textOffsetY = CONTROL_TEXT_OFFSET_Y,
+                         int _alignment = (XBFONT_LEFT | XBFONT_CENTER_Y),
+                         const char* font = NULL,
+                         const char* textColor = NULL,
+                         const char* disabledColor = NULL,
+                         int angle = 0,
+                         const char* shadowColor = NULL,
+                         const char* focusedColor = NULL,
+                         const char* disabledOnTexture = NULL,
+                         const char* disabledOffTexture = NULL);
 
       // setSelected() Method
 #ifdef DOXYGEN_SHOULD_USE_THIS
@@ -2765,7 +2817,7 @@ namespace XBMCAddon
       ///
       setRadioDimension(...);
 #else
-      virtual void setRadioDimension(long x, long y, long width, long height);
+      virtual void setRadioDimension(int x, int y, int width, int height);
 #endif
 
 #ifndef SWIG
@@ -2842,10 +2894,10 @@ namespace XBMCAddon
     class ControlSlider : public Control
     {
     public:
-      ControlSlider(long x,
-                    long y,
-                    long width,
-                    long height,
+      ControlSlider(int x,
+                    int y,
+                    int width,
+                    int height,
                     const char* textureback = NULL,
                     const char* texture = NULL,
                     const char* texturefocus = NULL,

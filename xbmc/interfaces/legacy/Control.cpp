@@ -44,24 +44,25 @@ namespace XBMCAddon
 
     // ============================================================
     // ============================================================
-    ControlFadeLabel::ControlFadeLabel(long x, long y, long width, long height,
-                                       const char* font, const char* _textColor,
-                                       long _alignment) :
-      strFont("font13"), textColor(0xffffffff), align(_alignment)
-    {
-      dwPosX = x;
-      dwPosY = y;
-      dwWidth = width;
-      dwHeight = height;
+  ControlFadeLabel::ControlFadeLabel(
+      int x, int y, int width, int height, const char* font, const char* _textColor, int _alignment)
+    : strFont("font13"),
+      textColor(0xffffffff),
+      align(_alignment)
+  {
+    dwPosX = x;
+    dwPosY = y;
+    dwWidth = width;
+    dwHeight = height;
 
-      if (font)
-        strFont = font;
+    if (font)
+      strFont = font;
 
-      if (_textColor)
-        sscanf(_textColor, "%x", &textColor);
+    if (_textColor)
+      sscanf(_textColor, "%x", &textColor);
 
-      pGUIControl = NULL;
-    }
+    pGUIControl = NULL;
+  }
 
     void ControlFadeLabel::addLabel(const String& label)
     {
@@ -115,9 +116,10 @@ namespace XBMCAddon
 
     // ============================================================
     // ============================================================
-    ControlTextBox::ControlTextBox(long x, long y, long width, long height,
-                                   const char* font, const char* _textColor) :
-      strFont("font13"), textColor(0xffffffff)
+    ControlTextBox::ControlTextBox(
+        int x, int y, int width, int height, const char* font, const char* _textColor)
+      : strFont("font13"),
+        textColor(0xffffffff)
     {
       dwPosX = x;
       dwPosY = y;
@@ -204,20 +206,20 @@ namespace XBMCAddon
 
     // ============================================================
     // ============================================================
-    ControlButton::ControlButton(long x,
-                                 long y,
-                                 long width,
-                                 long height,
+    ControlButton::ControlButton(int x,
+                                 int y,
+                                 int width,
+                                 int height,
                                  const String& label,
                                  const char* focusTexture,
                                  const char* noFocusTexture,
-                                 long _textOffsetX,
-                                 long _textOffsetY,
-                                 long alignment,
+                                 int _textOffsetX,
+                                 int _textOffsetY,
+                                 int alignment,
                                  const char* font,
                                  const char* _textColor,
                                  const char* _disabledColor,
-                                 long angle,
+                                 int angle,
                                  const char* _shadowColor,
                                  const char* _focusedColor)
       : textOffsetX(_textOffsetX),
@@ -339,10 +341,15 @@ namespace XBMCAddon
 
     // ============================================================
     // ============================================================
-    ControlImage::ControlImage(long x, long y, long width, long height,
-                               const char* filename, long aRatio,
-                               const char* _colorDiffuse):
-      aspectRatio(aRatio), colorDiffuse(0)
+    ControlImage::ControlImage(int x,
+                               int y,
+                               int width,
+                               int height,
+                               const char* filename,
+                               int aRatio,
+                               const char* _colorDiffuse)
+      : aspectRatio(aRatio),
+        colorDiffuse(0)
     {
       dwPosX = x;
       dwPosY = y;
@@ -395,7 +402,10 @@ namespace XBMCAddon
 
     // ============================================================
     // ============================================================
-    ControlProgress::ControlProgress(long x, long y, long width, long height,
+    ControlProgress::ControlProgress(int x,
+                                     int y,
+                                     int width,
+                                     int height,
                                      const char* texturebg,
                                      const char* textureleft,
                                      const char* texturemid,
@@ -451,10 +461,10 @@ namespace XBMCAddon
 
     // ============================================================
     // ============================================================
-    ControlSlider::ControlSlider(long x,
-                                 long y,
-                                 long width,
-                                 long height,
+    ControlSlider::ControlSlider(int x,
+                                 int y,
+                                 int width,
+                                 int height,
                                  const char* textureback,
                                  const char* texture,
                                  const char* texturefocus,
@@ -537,7 +547,7 @@ namespace XBMCAddon
 
     // ============================================================
     // ============================================================
-    ControlGroup::ControlGroup(long x, long y, long width, long height)
+    ControlGroup::ControlGroup(int x, int y, int width, int height)
     {
       dwPosX = x;
       dwPosY = y;
@@ -561,7 +571,7 @@ namespace XBMCAddon
 
     // ============================================================
     // ============================================================
-    ControlVideoWindow::ControlVideoWindow(long x, long y, long width, long height)
+    ControlVideoWindow::ControlVideoWindow(int x, int y, int width, int height)
     {
       dwPosX = x;
       dwPosY = y;
@@ -585,18 +595,37 @@ namespace XBMCAddon
 
     // ============================================================
     // ============================================================
-    ControlRadioButton::ControlRadioButton(long x, long y, long width, long height, const String& label,
-                                           const char* focusOnTexture,  const char* noFocusOnTexture,
-                                           const char* focusOffTexture, const char* noFocusOffTexture,
-                                           const char* focusTexture, const char* noFocusTexture,
-                                           long _textOffsetX, long _textOffsetY,
-                                           long alignment, const char* font, const char* _textColor,
-                                           const char* _disabledColor, long angle,
-                                           const char* _shadowColor, const char* _focusedColor,
-                                           const char* disabledOnTexture, const char* disabledOffTexture) :
-      strFont("font13"), textColor(0xffffffff), disabledColor(0x60ffffff),
-      textOffsetX(_textOffsetX), textOffsetY(_textOffsetY), align(alignment), iAngle(angle),
-      shadowColor(0), focusedColor(0xffffffff)
+    ControlRadioButton::ControlRadioButton(int x,
+                                           int y,
+                                           int width,
+                                           int height,
+                                           const String& label,
+                                           const char* focusOnTexture,
+                                           const char* noFocusOnTexture,
+                                           const char* focusOffTexture,
+                                           const char* noFocusOffTexture,
+                                           const char* focusTexture,
+                                           const char* noFocusTexture,
+                                           int _textOffsetX,
+                                           int _textOffsetY,
+                                           int alignment,
+                                           const char* font,
+                                           const char* _textColor,
+                                           const char* _disabledColor,
+                                           int angle,
+                                           const char* _shadowColor,
+                                           const char* _focusedColor,
+                                           const char* disabledOnTexture,
+                                           const char* disabledOffTexture)
+      : strFont("font13"),
+        textColor(0xffffffff),
+        disabledColor(0x60ffffff),
+        textOffsetX(_textOffsetX),
+        textOffsetY(_textOffsetY),
+        align(alignment),
+        iAngle(angle),
+        shadowColor(0),
+        focusedColor(0xffffffff)
     {
       dwPosX = x;
       dwPosY = y;
@@ -688,7 +717,7 @@ namespace XBMCAddon
       }
     }
 
-    void ControlRadioButton::setRadioDimension(long x, long y, long width, long height)
+    void ControlRadioButton::setRadioDimension(int x, int y, int width, int height)
     {
       dwPosX = x;
       dwPosY = y;
@@ -847,7 +876,7 @@ namespace XBMCAddon
       }
     }
 
-    void Control::setPosition(long x, long y)
+    void Control::setPosition(int x, int y)
     {
       DelayedCallGuard dcguard(languageHook);
       XBMCAddonUtils::GuiLock lock(languageHook, false);
@@ -857,7 +886,7 @@ namespace XBMCAddon
         pGUIControl->SetPosition((float)dwPosX, (float)dwPosY);
     }
 
-    void Control::setWidth(long width)
+    void Control::setWidth(int width)
     {
       DelayedCallGuard dcguard(languageHook);
       XBMCAddonUtils::GuiLock lock(languageHook, false);
@@ -866,7 +895,7 @@ namespace XBMCAddon
         pGUIControl->SetWidth((float)dwWidth);
     }
 
-    void Control::setHeight(long height)
+    void Control::setHeight(int height)
     {
       DelayedCallGuard dcguard(languageHook);
       XBMCAddonUtils::GuiLock lock(languageHook, false);
@@ -990,17 +1019,17 @@ namespace XBMCAddon
     // ============================================================
     //  ControlLabel
     // ============================================================
-    ControlLabel::ControlLabel(long x,
-                               long y,
-                               long width,
-                               long height,
+    ControlLabel::ControlLabel(int x,
+                               int y,
+                               int width,
+                               int height,
                                const String& label,
                                const char* font,
                                const char* p_textColor,
                                const char* p_disabledColor,
-                               long p_alignment,
+                               int p_alignment,
                                bool hasPath,
-                               long angle)
+                               int angle)
       : strFont("font13"),
         strText(label),
         textColor(0xffffffff),
@@ -1069,15 +1098,15 @@ namespace XBMCAddon
     // ============================================================
     //  ControlEdit
     // ============================================================
-    ControlEdit::ControlEdit(long x,
-                             long y,
-                             long width,
-                             long height,
+    ControlEdit::ControlEdit(int x,
+                             int y,
+                             int width,
+                             int height,
                              const String& label,
                              const char* font,
                              const char* _textColor,
                              const char* _disabledColor,
-                             long _alignment,
+                             int _alignment,
                              const char* focusTexture,
                              const char* noFocusTexture)
       : strFont("font13"),
@@ -1178,22 +1207,22 @@ namespace XBMCAddon
     // ============================================================
     //  ControlList
     // ============================================================
-    ControlList::ControlList(long x,
-                             long y,
-                             long width,
-                             long height,
+    ControlList::ControlList(int x,
+                             int y,
+                             int width,
+                             int height,
                              const char* font,
                              const char* ctextColor,
                              const char* cbuttonTexture,
                              const char* cbuttonFocusTexture,
                              const char* cselectedColor,
-                             long _imageWidth,
-                             long _imageHeight,
-                             long _itemTextXOffset,
-                             long _itemTextYOffset,
-                             long _itemHeight,
-                             long _space,
-                             long _alignmentY)
+                             int _imageWidth,
+                             int _imageHeight,
+                             int _itemTextXOffset,
+                             int _itemTextYOffset,
+                             int _itemHeight,
+                             int _space,
+                             int _alignmentY)
       : strFont("font13"),
         textColor(0xe0f0f0f0),
         selectedColor(0xffffffff),
@@ -1285,7 +1314,7 @@ namespace XBMCAddon
 
       for (const auto& iter : items)
         addItem(iter, false);
-      sendLabelBind(vecItems.size());
+      sendLabelBind(static_cast<int>(vecItems.size()));
     }
 
     void ControlList::internAddListItem(const AddonClass::Ref<ListItem>& pListItem,
@@ -1299,14 +1328,14 @@ namespace XBMCAddon
 
       // send all of the items ... this is what it did before.
       if (sendMessage)
-        sendLabelBind(vecItems.size());
+        sendLabelBind(static_cast<int>(vecItems.size()));
     }
 
     void ControlList::sendLabelBind(int tail)
     {
       // construct a CFileItemList to pass 'em on to the list
       std::shared_ptr<CGUIListItem> items(new CFileItemList());
-      for (unsigned int i = vecItems.size() - tail; i < vecItems.size(); i++)
+      for (size_t i = vecItems.size() - tail; i < vecItems.size(); i++)
         static_cast<CFileItemList*>(items.get())->Add(vecItems[i]->item);
 
       CGUIMessage msg(GUI_MSG_LABEL_BIND, iParentId, iControlId, 0, 0, items);
@@ -1330,7 +1359,7 @@ namespace XBMCAddon
 
       vecItems.erase(vecItems.begin() + index);
 
-      sendLabelBind(vecItems.size());
+      sendLabelBind(static_cast<int>(vecItems.size()));
     }
 
     void ControlList::reset()
