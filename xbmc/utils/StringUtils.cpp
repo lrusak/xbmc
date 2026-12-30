@@ -1373,7 +1373,7 @@ std::string StringUtils::ISODateToLocalizedDate(std::string_view strIsoDate)
   return std::string{strIsoDate};
 }
 
-long StringUtils::TimeStringToSeconds(std::string_view timeString)
+int StringUtils::TimeStringToSeconds(std::string_view timeString)
 {
   std::string strCopy(timeString);
   StringUtils::Trim(strCopy);

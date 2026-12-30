@@ -57,7 +57,7 @@ bool CDirectoryNodeMovieAssets::GetContent(CFileItemList& items) const
   videoDatabase.Close();
 
   // Add virtual folder for extras
-  if (params.GetVideoAssetType() == static_cast<long>(VideoAssetType::VERSIONSANDEXTRASFOLDER) &&
+  if (params.GetVideoAssetType() == static_cast<int>(VideoAssetType::VERSIONSANDEXTRASFOLDER) &&
       items.Size() && items[0]->HasVideoExtras() && GetParent() &&
       GetParent()->GetType() == NodeType::MOVIE_ASSET_TYPES)
   {

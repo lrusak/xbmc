@@ -21,7 +21,7 @@ CQueryParams::CQueryParams()
   m_idYear = -1;
   m_idActor = -1;
   m_idDirector = -1;
-  m_idContent = static_cast<long>(VideoDbContentType::UNKNOWN);
+  m_idContent = static_cast<int>(VideoDbContentType::UNKNOWN);
   m_idShow = -1;
   m_idSeason = -1;
   m_idEpisode = -1;
@@ -34,17 +34,17 @@ CQueryParams::CQueryParams()
 
 void CQueryParams::SetQueryParam(NodeType nodeType, const std::string& strNodeName)
 {
-  long idDb=atol(strNodeName.c_str());
+  int idDb = std::atoi(strNodeName.c_str());
 
   switch (nodeType)
   {
     case NodeType::OVERVIEW:
       if (strNodeName == "tvshows")
-        m_idContent = static_cast<long>(VideoDbContentType::TVSHOWS);
+        m_idContent = static_cast<int>(VideoDbContentType::TVSHOWS);
       else if (strNodeName == "musicvideos")
-        m_idContent = static_cast<long>(VideoDbContentType::MUSICVIDEOS);
+        m_idContent = static_cast<int>(VideoDbContentType::MUSICVIDEOS);
       else
-        m_idContent = static_cast<long>(VideoDbContentType::MOVIES);
+        m_idContent = static_cast<int>(VideoDbContentType::MOVIES);
       break;
     case NodeType::GENRE:
       m_idGenre = idDb;
