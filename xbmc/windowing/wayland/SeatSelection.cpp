@@ -157,7 +157,7 @@ std::string CSeatSelection::GetSelectionText() const
     // Do not permit negative timeouts (would cause infinitely long poll)
     auto remainingTimeout = std::max(std::chrono::milliseconds(0), std::chrono::duration_cast<std::chrono::milliseconds> (TIMEOUT - (now - start))).count();
     // poll() for changes until poll signals POLLHUP and the remaining data was read
-    int ret{poll(&fd, 1, remainingTimeout)};
+    int ret{poll(&fd, 1, static_cast<int>(remainingTimeout))};
     if (ret == 0)
     {
       // Timeout

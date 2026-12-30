@@ -153,7 +153,7 @@ void CVideoSyncGbm::Run(CEvent& stopEvent)
     if (sequence == m_sequence)
       continue;
 
-    m_refClock->UpdateClock(sequence - m_sequence, MonotonicToHostCounter(ns));
+    m_refClock->UpdateClock(static_cast<int>(sequence - m_sequence), MonotonicToHostCounter(ns));
     m_sequence = sequence;
   }
 }

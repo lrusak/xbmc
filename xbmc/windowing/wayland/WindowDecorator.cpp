@@ -908,7 +908,7 @@ void CWindowDecorator::ResetShm()
   {
     m_memory = std::make_unique<CSharedMemory>(MemoryBytesForSize(m_mainSurfaceSize, m_scale));
     m_memoryAllocatedSize = 0;
-    m_shmPool = m_shm.create_pool(m_memory->Fd(), m_memory->Size());
+    m_shmPool = m_shm.create_pool(m_memory->Fd(), static_cast<int32_t>(m_memory->Size()));
   }
   else
   {
@@ -948,7 +948,9 @@ CWindowDecorator::Buffer CWindowDecorator::GetBuffer(CSizeInt size)
     throw std::logic_error("Remaining SHM pool size is too small for requested buffer");
   }
   // argb8888 support is mandatory
-  auto buffer = m_shmPool.create_buffer(m_memoryAllocatedSize, size.Width(), size.Height(), size.Width() * BYTES_PER_PIXEL, wayland::shm_format::argb8888);
+  auto buffer = m_shmPool.create_buffer(static_cast<int32_t>(m_memoryAllocatedSize), size.Width(),
+                                        size.Height(), size.Width() * BYTES_PER_PIXEL,
+                                        wayland::shm_format::argb8888);
 
   void* data{static_cast<std::uint8_t*> (m_memory->Data()) + m_memoryAllocatedSize};
   m_memoryAllocatedSize += totalSize;

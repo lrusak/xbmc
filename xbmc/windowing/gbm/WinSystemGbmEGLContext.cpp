@@ -132,7 +132,7 @@ bool CWinSystemGbmEGLContext::CreateNewWindow(const std::string& name,
   }
 
   if (!m_GBM->GetDevice().CreateSurface(res.iWidth, res.iHeight, format, modifiers->data(),
-                                        modifiers->size()))
+                                        static_cast<int>(modifiers->size())))
   {
     CLog::Log(LOGERROR, "CWinSystemGbmEGLContext::{} - failed to initialize GBM", __FUNCTION__);
     return false;
@@ -240,7 +240,7 @@ bool CWinSystemGbmEGLContext::SetVideoOutput(const VideoPicture* videoPicture)
     }
 
     if (!m_GBM->GetDevice().CreateSurface(m_nWidth, m_nHeight, format, modifiers->data(),
-                                          modifiers->size()))
+                                          static_cast<int>(modifiers->size())))
     {
       CLog::LogF(LOGERROR, "failed to create GBM surface");
       return false;

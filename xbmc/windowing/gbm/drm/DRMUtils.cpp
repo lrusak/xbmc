@@ -478,7 +478,7 @@ bool CDRMUtils::OpenDrm(bool needConnector)
 
   std::vector<drmDevicePtr> devices(numDevices);
 
-  int ret = drmGetDevices2(0, devices.data(), devices.size());
+  int ret = drmGetDevices2(0, devices.data(), static_cast<int>(devices.size()));
   if (ret < 0)
   {
     CLog::LogF(LOGERROR, "drmGetDevices2 return an error: ({})", strerror(errno));
@@ -540,11 +540,11 @@ bool CDRMUtils::OpenDrm(bool needConnector)
         CLog::LogF(LOGDEBUG, "Opened render node: {}", renderPath);
     }
 
-    drmFreeDevices(devices.data(), devices.size());
+    drmFreeDevices(devices.data(), static_cast<int>(devices.size()));
     return true;
   }
 
-  drmFreeDevices(devices.data(), devices.size());
+  drmFreeDevices(devices.data(), static_cast<int>(devices.size()));
   return false;
 }
 
