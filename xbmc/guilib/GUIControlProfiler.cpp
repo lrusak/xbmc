@@ -45,7 +45,7 @@ void CGUIControlProfilerItem::Reset(CGUIControlProfiler *pProfiler)
 
   m_visTime = 0;
   m_renderTime = 0;
-  const unsigned int dwSize = m_vecChildren.size();
+  const unsigned int dwSize = static_cast<unsigned int>(m_vecChildren.size());
   for (unsigned int i=0; i<dwSize; ++i)
     delete m_vecChildren[i];
   m_vecChildren.clear();
@@ -193,7 +193,7 @@ void CGUIControlProfilerItem::SaveToXML(tinyxml2::XMLElement* parent)
   {
     tinyxml2::XMLElement* xmlChilds = doc->NewElement("children");
     xmlControl->InsertEndChild(xmlChilds);
-    const unsigned int dwSize = m_vecChildren.size();
+    const unsigned int dwSize = static_cast<unsigned int>(m_vecChildren.size());
     for (unsigned int i=0; i<dwSize; ++i)
       m_vecChildren[i]->SaveToXML(xmlChilds);
   }
@@ -207,7 +207,7 @@ CGUIControlProfilerItem *CGUIControlProfilerItem::AddControl(CGUIControl *pContr
 
 CGUIControlProfilerItem *CGUIControlProfilerItem::FindOrAddControl(CGUIControl *pControl, bool recurse)
 {
-  const unsigned int dwSize = m_vecChildren.size();
+  const unsigned int dwSize = static_cast<unsigned int>(m_vecChildren.size());
   for (unsigned int i=0; i<dwSize; ++i)
   {
     CGUIControlProfilerItem *p = m_vecChildren[i];
@@ -306,7 +306,7 @@ void CGUIControlProfiler::EndFrame(void)
   m_iFrameCount++;
   if (m_iFrameCount >= m_iMaxFrameCount)
   {
-    const unsigned int dwSize = m_ItemHead.m_vecChildren.size();
+    const unsigned int dwSize = static_cast<unsigned int>(m_ItemHead.m_vecChildren.size());
     for (unsigned int i=0; i<dwSize; ++i)
     {
       CGUIControlProfilerItem *p = m_ItemHead.m_vecChildren[i];

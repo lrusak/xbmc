@@ -338,7 +338,7 @@ bool CGUITextureGLES::DrawQuads(const std::vector<Quad>& quads,
     }
 
     m_renderSystem->BindGUIQuadIndices(m_quadCount);
-    glDrawElements(GL_TRIANGLES, m_quadCount * 6, GL_UNSIGNED_SHORT, 0);
+    glDrawElements(GL_TRIANGLES, static_cast<GLsizei>(m_quadCount * 6), GL_UNSIGNED_SHORT, 0);
     CRenderSystemBase::m_GUIElementCount++;
 
     glBindVertexArray(0);
@@ -355,7 +355,7 @@ bool CGUITextureGLES::DrawQuads(const std::vector<Quad>& quads,
     attribute(tex1Loc, offsetof(QuadVertex, diffuse));
 
   m_renderSystem->BindGUIQuadIndices(m_quadCount);
-  glDrawElements(GL_TRIANGLES, m_quadCount * 6, GL_UNSIGNED_SHORT, 0);
+  glDrawElements(GL_TRIANGLES, static_cast<GLsizei>(m_quadCount * 6), GL_UNSIGNED_SHORT, 0);
   CRenderSystemBase::m_GUIElementCount++;
 
   glDisableVertexAttribArray(posLoc);

@@ -53,17 +53,17 @@ CPlayerGUIInfo::~CPlayerGUIInfo() = default;
 
 int CPlayerGUIInfo::GetTotalPlayTime() const
 {
-  return std::lrint(g_application.GetTotalTime());
+  return static_cast<int>(std::lrint(g_application.GetTotalTime()));
 }
 
 int CPlayerGUIInfo::GetPlayTime() const
 {
-  return std::lrint(g_application.GetTime());
+  return static_cast<int>(std::lrint(g_application.GetTime()));
 }
 
 int CPlayerGUIInfo::GetPlayTimeRemaining() const
 {
-  int iReverse = GetTotalPlayTime() - std::lrint(g_application.GetTime());
+  int iReverse = static_cast<int>(GetTotalPlayTime() - std::lrint(g_application.GetTime()));
   return iReverse > 0 ? iReverse : 0;
 }
 
@@ -176,7 +176,7 @@ bool CPlayerGUIInfo::GetLabel(std::string& value,
     ///////////////////////////////////////////////////////////////////////////////////////////////
     case PLAYER_SEEKOFFSET:
     {
-      int lastSeekOffset = CServiceBroker::GetDataCacheCore().GetSeekOffSet();
+      int lastSeekOffset = static_cast<int>(CServiceBroker::GetDataCacheCore().GetSeekOffSet());
       std::string seekOffset = StringUtils::SecondsToTimeString(
           std::abs(lastSeekOffset / 1000), static_cast<TIME_FORMAT>(info.GetData1()));
       if (lastSeekOffset < 0)
@@ -422,13 +422,13 @@ bool CPlayerGUIInfo::GetInt(int& value,
       value = static_cast<int>(m_appVolume->GetVolumePercent());
       return true;
     case PLAYER_PROGRESS:
-      value = std::lrintf(g_application.GetPercentage());
+      value = static_cast<int>(std::lrintf(g_application.GetPercentage()));
       return true;
     case PLAYER_PROGRESS_CACHE:
-      value = std::lrintf(g_application.GetCachePercentage());
+      value = static_cast<int>(std::lrintf(g_application.GetCachePercentage()));
       return true;
     case PLAYER_SEEKBAR:
-      value = std::lrintf(GetSeekPercent());
+      value = static_cast<int>(std::lrintf(GetSeekPercent()));
       return true;
     case PLAYER_CACHELEVEL:
       value = m_appPlayer->GetCacheLevel();

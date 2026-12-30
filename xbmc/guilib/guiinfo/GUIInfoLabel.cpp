@@ -204,7 +204,7 @@ bool CGUIInfoLabel::ReplaceSpecialKeywordReferences(const std::string& strInput,
   while ((startPos = strInput.find(dollarStrPrefix, index)) != std::string::npos)
   {
     size_t valuePos = startPos + dollarStrPrefix.size();
-    size_t endPos = StringUtils::FindEndBracket(strInput, '[', ']', valuePos);
+    size_t endPos = StringUtils::FindEndBracket(strInput, '[', ']', static_cast<int>(valuePos));
     if (endPos != std::string::npos)
     {
       if (index == 0) // first occurrence?
@@ -358,7 +358,7 @@ void CGUIInfoLabel::Parse(const std::string& label,
       if (pos1 > 0)
         infoPortion.emplace_back(0, work.substr(0, pos1), "");
 
-      pos2 = StringUtils::FindEndBracket(work, '[', ']', pos1 + len);
+      pos2 = StringUtils::FindEndBracket(work, '[', ']', static_cast<int>(pos1 + len));
       if (pos2 != std::string::npos)
       {
         // decipher the block

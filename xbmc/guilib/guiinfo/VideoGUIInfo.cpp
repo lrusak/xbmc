@@ -131,8 +131,8 @@ int CVideoGUIInfo::GetPercentPlayed(const CVideoInfoTag* tag) const
 {
   CBookmark bookmark = tag->GetResumePoint();
   if (bookmark.IsPartWay())
-    return std::lrintf(static_cast<float>(bookmark.timeInSeconds) /
-                       static_cast<float>(bookmark.totalTimeInSeconds) * 100.0f);
+    return static_cast<int>(std::lrintf(static_cast<float>(bookmark.timeInSeconds) /
+                                        static_cast<float>(bookmark.totalTimeInSeconds) * 100.0f));
   else
     return 0;
 }

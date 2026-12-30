@@ -45,7 +45,8 @@ void CGUILabelControl::SetCursorPos(int iPos)
   std::string labelUTF8 = m_infoLabel.GetLabel(m_parentID);
   std::wstring label;
   g_charsetConverter.utf8ToW(labelUTF8, label);
-  if (iPos > (int)label.length()) iPos = label.length();
+  if (iPos > (int)label.length())
+    iPos = static_cast<int>(label.length());
   if (iPos < 0) iPos = 0;
 
   if (m_iCursorPos != iPos)
@@ -165,7 +166,7 @@ void CGUILabelControl::SetLabel(const std::string &strLabel)
   {
     m_infoLabel.SetLabel(strLabel, "", GetParentID());
     if (m_iCursorPos > (int)strLabel.size())
-      m_iCursorPos = strLabel.size();
+      m_iCursorPos = static_cast<int>(strLabel.size());
 
     SetInvalid();
   }

@@ -284,7 +284,7 @@ void CGUIFontTTFGLES::LastEnd()
                               reinterpret_cast<GLvoid*>(offset + character * sizeof(SVertex) * 4 +
                                                         offsetof(SVertex, u)));
 
-        glDrawElements(GL_TRIANGLES, 6 * count, GL_UNSIGNED_SHORT, 0);
+        glDrawElements(GL_TRIANGLES, static_cast<GLsizei>(6 * count), GL_UNSIGNED_SHORT, 0);
         CRenderSystemBase::m_GUIElementCount++;
       }
     }

@@ -182,7 +182,7 @@ bool CGUIEditControl::OnAction(const CAction &action)
       }
       else if (b == XBMCVK_END)
       {
-        m_cursorPos = m_text2.length();
+        m_cursorPos = static_cast<unsigned int>(m_text2.length());
         UpdateText(false);
         return true;
       }
@@ -402,9 +402,9 @@ void CGUIEditControl::OnClick()
     ClearMD5();
     m_edit.clear();
     g_charsetConverter.utf8ToW(utf8, m_text2, false);
-    m_cursorPos = m_text2.size();
+    m_cursorPos = static_cast<unsigned int>(m_text2.size());
     UpdateText();
-    m_cursorPos = m_text2.size();
+    m_cursorPos = static_cast<unsigned int>(m_text2.size());
   }
 }
 
@@ -619,7 +619,7 @@ bool CGUIEditControl::SetStyledText(const std::wstring &text)
   colors.push_back(0x00FFFFFF);
 
   unsigned int startHighlight = m_cursorPos;
-  unsigned int endHighlight   = m_cursorPos + m_edit.size();
+  unsigned int endHighlight = static_cast<unsigned int>(m_cursorPos + m_edit.size());
   unsigned int startSelection = m_cursorPos + m_editOffset;
   unsigned int endSelection   = m_cursorPos + m_editOffset + m_editLength;
 
@@ -657,7 +657,7 @@ bool CGUIEditControl::SetStyledText(const std::wstring &text)
 void CGUIEditControl::ValidateCursor()
 {
   if (m_cursorPos > m_text2.size())
-    m_cursorPos = m_text2.size();
+    m_cursorPos = static_cast<unsigned int>(m_text2.size());
 }
 
 void CGUIEditControl::SetLabel(const std::string &text)
@@ -675,7 +675,7 @@ void CGUIEditControl::SetLabel2(const std::string &text)
   {
     m_isMD5 = (m_inputType == INPUT_TYPE_PASSWORD_MD5 || m_inputType == INPUT_TYPE_PASSWORD_NUMBER_VERIFY_NEW);
     m_text2 = newText;
-    m_cursorPos = m_text2.size();
+    m_cursorPos = static_cast<unsigned int>(m_text2.size());
     ValidateInput();
     SetInvalid();
   }

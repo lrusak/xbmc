@@ -540,7 +540,7 @@ bool CGUIBaseContainer::OnAction(const CAction &action)
 
   case ACTION_LAST_PAGE:
     if (!m_items.empty())
-      SelectItem(m_items.size() - 1);
+      SelectItem(static_cast<int>(m_items.size() - 1));
     return true;
 
   case ACTION_NEXT_LETTER:
@@ -1233,7 +1233,7 @@ void CGUIBaseContainer::UpdateListProvider(bool forceRefresh /* = false */)
         }
       }
       if (!found && currentItem >= (int)m_items.size())
-        SelectItem(m_items.size()-1);
+        SelectItem(static_cast<int>(m_items.size() - 1));
       SetInvalid();
     }
   }
@@ -1301,7 +1301,7 @@ void CGUIBaseContainer::UpdateScrollByLetter()
 
 unsigned int CGUIBaseContainer::GetRows() const
 {
-  return m_items.size();
+  return static_cast<unsigned int>(m_items.size());
 }
 
 inline float CGUIBaseContainer::Size() const
@@ -1612,7 +1612,7 @@ std::string CGUIBaseContainer::GetLabel(int info) const
   case CONTAINER_NUM_ALL_ITEMS:
   case CONTAINER_NUM_ITEMS:
     {
-      unsigned int numItems = GetNumItems();
+      unsigned int numItems = static_cast<unsigned int>(GetNumItems());
       if (info == CONTAINER_NUM_ITEMS && numItems && m_items[0]->IsFileItem() && (std::static_pointer_cast<CFileItem>(m_items[0]))->IsParentFolder())
         label = std::to_string(numItems - 1);
       else

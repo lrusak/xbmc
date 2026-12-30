@@ -553,9 +553,9 @@ std::string CGUIControlGroupList::GetLabel(int info) const
 
 int CGUIControlGroupList::GetNumItems() const
 {
-  return std::count_if(m_children.begin(), m_children.end(), [&](const CGUIControl *child) {
-    return (child->IsVisible() && child->CanFocus());
-  });
+  return static_cast<int>(std::count_if(m_children.begin(), m_children.end(),
+                                        [&](const CGUIControl* child)
+                                        { return (child->IsVisible() && child->CanFocus()); }));
 }
 
 int CGUIControlGroupList::GetSelectedItem() const

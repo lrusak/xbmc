@@ -97,7 +97,7 @@ void CGUIControlGroup::Process(unsigned int currentTime, CDirtyRegionList &dirty
   for (auto *control : m_children)
   {
     control->UpdateVisibility(nullptr);
-    unsigned int oldDirty = dirtyregions.size();
+    unsigned int oldDirty = static_cast<unsigned int>(dirtyregions.size());
     control->DoProcess(currentTime, dirtyregions);
     if (control->IsVisible() || (oldDirty != dirtyregions.size())) // visible or dirty (was visible?)
     {
