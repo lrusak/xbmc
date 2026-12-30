@@ -464,7 +464,7 @@ int CZipFile::UnpackFromMemory(std::string& strDest, const std::string& strInput
     }
     else
     {
-      m_ZStream.avail_in = mZipItem.csize;
+      m_ZStream.avail_in = static_cast<unsigned int>(mZipItem.csize);
       m_ZStream.next_in = const_cast<Bytef*>(reinterpret_cast<const Bytef*>(strInput.data())) +
                           iPos + LHDR_SIZE + mZipItem.flength + mZipItem.elength;
       // init m_zipitem

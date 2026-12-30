@@ -322,7 +322,7 @@ void CShoutcastFile::ReadTruncated(char* buf2, int size)
   char* buf = buf2;
   while (size > 0)
   {
-    int read = m_file.Read(buf,size);
+    int read = static_cast<int>(m_file.Read(buf, size));
     size -= read;
     buf += read;
   }

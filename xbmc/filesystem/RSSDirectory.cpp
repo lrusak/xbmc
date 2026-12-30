@@ -652,7 +652,7 @@ bool CRSSDirectory::GetDirectory(const CURL& url, CFileItemList &items)
   int mins = 60;
   auto* ttl = docHandle.FirstChildElement("rss").FirstChildElement("ttl").ToElement();
   if (ttl)
-    mins = strtol(ttl->FirstChild()->Value(),NULL,10);
+    mins = std::atoi(ttl->FirstChild()->Value());
   time += CDateTimeSpan(0,0,mins,0);
   items.SetPath(strPath);
   items.Save();

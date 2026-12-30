@@ -216,7 +216,7 @@ NPT_XbmcFileOutputStream::Write(const void* buffer,
                                 NPT_Size*   bytes_written)
 {
     int nb_written;
-    nb_written = m_FileReference->Write(buffer, bytes_to_write);
+    nb_written = static_cast<int>(m_FileReference->Write(buffer, bytes_to_write));
 
     if (nb_written > 0) {
         if (bytes_written) *bytes_written = (NPT_Size)nb_written;

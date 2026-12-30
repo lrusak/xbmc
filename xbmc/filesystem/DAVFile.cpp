@@ -45,7 +45,7 @@ bool CDAVFile::Execute(const CURL& url)
   SetCommonOptions(m_state);
   SetRequestHeaders(m_state);
 
-  m_lastResponseCode = m_state->Connect(m_bufferSize);
+  m_lastResponseCode = static_cast<int>(m_state->Connect(m_bufferSize));
   // Code 0: no response arrived (server unreachable or connection dropped).
   if (m_lastResponseCode <= 0 || m_lastResponseCode >= 400)
     return false;

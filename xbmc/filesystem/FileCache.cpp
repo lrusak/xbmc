@@ -193,7 +193,7 @@ bool CFileCache::Open(const CURL& url)
 
         // Cap chunk size by cache size
         if (m_chunkSize > cacheSize)
-          m_chunkSize = cacheSize;
+          m_chunkSize = static_cast<unsigned int>(cacheSize);
       }
       else
       {

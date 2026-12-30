@@ -247,7 +247,7 @@ size_t CCurlFile::CReadState::ReadCallback(char *buffer, size_t size, size_t nit
 
 size_t CCurlFile::CReadState::WriteCallback(char *buffer, size_t size, size_t nitems)
 {
-  unsigned int amount = size * nitems;
+  unsigned int amount = static_cast<unsigned int>(size * nitems);
   if (m_overflowSize)
   {
     // we have our overflow buffer - first get rid of as much as we can
@@ -971,11 +971,11 @@ void CCurlFile::ParseAndCorrectUrl(CURL &url2)
         else if (name == "sslcipherlist")
           m_cipherlist = value;
         else if (name == "connection-timeout")
-          m_connecttimeout = strtol(value.c_str(), NULL, 10);
+          m_connecttimeout = std::atoi(value.c_str());
         else if (name == "failonerror")
           m_failOnError = value == "true";
         else if (name == "redirect-limit")
-          m_redirectlimit = strtol(value.c_str(), NULL, 10);
+          m_redirectlimit = std::atoi(value.c_str());
         else if (name == "postdata")
         {
           m_postdata = Base64::Decode(value);
@@ -1057,7 +1057,7 @@ bool CCurlFile::Service(const std::string& strURL, std::string& strHTML)
 
 bool CCurlFile::ReadData(std::string& strHTML)
 {
-  int size_read = 0;
+  ssize_t size_read = 0;
   strHTML = "";
   char buffer[16384];
   while( (size_read = Read(buffer, sizeof(buffer)-1) ) > 0 )
@@ -1091,7 +1091,7 @@ bool CCurlFile::Download(const std::string& strURL, const std::string& strFileNa
     written = file.Write(strData.c_str(), strData.size());
 
   if (pdwSize != NULL)
-    *pdwSize = written > 0 ? written : 0;
+    *pdwSize = written > 0 ? static_cast<unsigned int>(written) : 0;
 
   return written == static_cast<ssize_t>(strData.size());
 }
@@ -1807,7 +1807,8 @@ ssize_t CCurlFile::CReadState::Read(void* lpBuf, size_t uiBufSize)
   }
 
   /* ensure only available data is considered */
-  unsigned int want = std::min<unsigned int>(m_buffer.getMaxReadSize(), uiBufSize);
+  unsigned int want =
+      std::min<unsigned int>(m_buffer.getMaxReadSize(), static_cast<unsigned int>(uiBufSize));
 
   /* xfer data to caller */
   if (m_buffer.ReadData((char *)lpBuf, want))
@@ -2017,7 +2018,7 @@ int8_t CCurlFile::CReadState::FillBuffer(unsigned int want)
           }
           else
           {
-            unsigned int time_left = endTime.GetTimeLeft().count();
+            unsigned int time_left = static_cast<unsigned int>(endTime.GetTimeLeft().count());
             struct timeval wait = { (int)time_left / 1000, ((int)time_left % 1000) * 1000 };
             rc = select(maxfd + 1, &fdread, &fdwrite, &fdexcep, &wait);
           }

@@ -33,7 +33,7 @@ CVideoInfoTag CVideoDatabaseFile::GetVideoTag(const CURL& url)
   URIUtils::RemoveExtension(strFileName);
   if (!StringUtils::IsNaturalNumber(strFileName))
     return tag;
-  long idDb = atol(strFileName.c_str());
+  const int idDb = std::atoi(strFileName.c_str());
 
   VideoDbContentType type = GetType(url);
   if (type == VideoDbContentType::UNKNOWN)
@@ -78,7 +78,7 @@ std::string CVideoDatabaseFile::TranslatePath(const CURL& url)
   URIUtils::RemoveExtension(strFileName);
   if (!StringUtils::IsNaturalNumber(strFileName))
     return "";
-  long idDb = atol(strFileName.c_str());
+  const int idDb = std::atoi(strFileName.c_str());
 
   VideoDbContentType type = GetType(url);
   if (type == VideoDbContentType::UNKNOWN)
@@ -89,7 +89,7 @@ std::string CVideoDatabaseFile::TranslatePath(const CURL& url)
   if (url.HasOption("assetType"))
   {
     CVideoInfoTag tag;
-    if (KODI::VIDEO::LIBRARY::GetFileInfo("", tag, static_cast<int>(idDb)))
+    if (KODI::VIDEO::LIBRARY::GetFileInfo("", tag, idDb))
       realFilename = tag.m_strFileNameAndPath;
   }
   else
