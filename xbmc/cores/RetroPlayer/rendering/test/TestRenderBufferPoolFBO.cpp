@@ -400,7 +400,7 @@ TEST_P(TestRenderBufferPoolFBOWithContext, CaptureDiscardsAlphaBeforeShaderCopy)
   auto* client = static_cast<CRenderBufferFBO*>(m_pool->GetBuffer(4, 4));
   ASSERT_NE(client, nullptr);
   const auto clientFramebuffer = client->GetCurrentFramebuffer();
-  glBindFramebuffer(GL_FRAMEBUFFER, clientFramebuffer);
+  glBindFramebuffer(GL_FRAMEBUFFER, static_cast<GLuint>(clientFramebuffer));
   glClearColor(1.0f, 0.0f, 0.0f, 0.0f);
   glClear(GL_COLOR_BUFFER_BIT);
 
@@ -408,7 +408,7 @@ TEST_P(TestRenderBufferPoolFBOWithContext, CaptureDiscardsAlphaBeforeShaderCopy)
   EXPECT_NE(captured, nullptr);
   if (captured)
   {
-    glBindFramebuffer(GL_READ_FRAMEBUFFER, captured->GetCurrentFramebuffer());
+    glBindFramebuffer(GL_READ_FRAMEBUFFER, static_cast<GLuint>(captured->GetCurrentFramebuffer()));
     unsigned char pixel[4]{};
     glReadPixels(0, 0, 1, 1, GL_RGBA, GL_UNSIGNED_BYTE, pixel);
     EXPECT_EQ(pixel[0], 255);
@@ -420,9 +420,11 @@ TEST_P(TestRenderBufferPoolFBOWithContext, CaptureDiscardsAlphaBeforeShaderCopy)
     EXPECT_NE(shaderCopy, nullptr);
     if (shaderCopy)
     {
-      glBindFramebuffer(GL_DRAW_FRAMEBUFFER, shaderCopy->GetCurrentFramebuffer());
+      glBindFramebuffer(GL_DRAW_FRAMEBUFFER,
+                        static_cast<GLuint>(shaderCopy->GetCurrentFramebuffer()));
       glBlitFramebuffer(0, 4, 4, 0, 0, 0, 4, 4, GL_COLOR_BUFFER_BIT, GL_NEAREST);
-      glBindFramebuffer(GL_READ_FRAMEBUFFER, shaderCopy->GetCurrentFramebuffer());
+      glBindFramebuffer(GL_READ_FRAMEBUFFER,
+                        static_cast<GLuint>(shaderCopy->GetCurrentFramebuffer()));
       glReadPixels(0, 0, 1, 1, GL_RGBA, GL_UNSIGNED_BYTE, pixel);
       EXPECT_EQ(pixel[0], 255);
       EXPECT_EQ(pixel[3], 255);
@@ -431,7 +433,7 @@ TEST_P(TestRenderBufferPoolFBOWithContext, CaptureDiscardsAlphaBeforeShaderCopy)
     captured->Release();
   }
 
-  glBindFramebuffer(GL_READ_FRAMEBUFFER, clientFramebuffer);
+  glBindFramebuffer(GL_READ_FRAMEBUFFER, static_cast<GLuint>(clientFramebuffer));
   unsigned char clientPixel[4]{};
   glReadPixels(0, 0, 1, 1, GL_RGBA, GL_UNSIGNED_BYTE, clientPixel);
   EXPECT_EQ(clientPixel[0], 255);
@@ -453,7 +455,7 @@ TEST_P(TestRenderBufferPoolFBOWithContext, ClientFramebufferRemainsStableAcrossS
   EXPECT_EQ(client->GetCurrentFramebuffer(), framebuffer);
   EXPECT_FALSE(client->Allocate(AV_PIX_FMT_NONE, 0, 0));
   EXPECT_EQ(client->GetCurrentFramebuffer(), framebuffer);
-  glBindFramebuffer(GL_FRAMEBUFFER, framebuffer);
+  glBindFramebuffer(GL_FRAMEBUFFER, static_cast<GLuint>(framebuffer));
   EXPECT_EQ(glCheckFramebufferStatus(GL_FRAMEBUFFER), GL_FRAMEBUFFER_COMPLETE);
   EXPECT_EQ(glGetError(), GL_NO_ERROR);
   client->Release();

@@ -32,8 +32,8 @@ TEST(TestOverlayRendererUtil, BoundedPagesPreserveImages)
     images[i].stride = 23;
     images[i].bitmap = bitmap.data();
     images[i].color = i == 0 ? 0x12345600 : 0xabcdef30;
-    images[i].dst_x = 30 * i;
-    images[i].dst_y = 40 * i;
+    images[i].dst_x = static_cast<int>(30 * i);
+    images[i].dst_y = static_cast<int>(40 * i);
     images[i].next = i + 1 < images.size() ? &images[i + 1] : nullptr;
   }
   images.back().color = 0xffffffff;

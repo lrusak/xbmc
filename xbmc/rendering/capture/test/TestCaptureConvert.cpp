@@ -124,7 +124,7 @@ TEST(TestCaptureConvert, PQRampHonorsMasteringPeak)
   // one row per luminance step, gray PQ-coded RGBA64 tagged BT.2020 + PQ
   const std::vector<double> nits = {0.0, 1.0, 10.0, 50.0, 100.0, 203.0, 400.0, 1000.0, 10000.0};
   const unsigned int width = 4;
-  const unsigned int height = nits.size();
+  const unsigned int height = static_cast<unsigned int>(nits.size());
   const unsigned int stride = width * 8;
 
   std::vector<uint8_t> input(stride * height);

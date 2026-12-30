@@ -258,7 +258,7 @@ protected:
         break;
 
       char buffer[4096];
-      const int read = recv(client, buffer, sizeof(buffer), 0);
+      const int read = static_cast<int>(recv(client, buffer, sizeof(buffer), 0));
       if (read == 0)
         return testing::AssertionFailure() << "connection closed; response: " << received;
       if (read < 0)
@@ -312,7 +312,7 @@ protected:
         continue;
 
       char buffer[4096];
-      const int read = recv(client, buffer, sizeof(buffer), 0);
+      const int read = static_cast<int>(recv(client, buffer, sizeof(buffer), 0));
       if (read <= 0)
         return false;
       received.append(buffer, read);
@@ -352,7 +352,7 @@ protected:
                       static_cast<decltype(timeval::tv_usec)>(remaining.count() % 1000000)};
       if (select(static_cast<int>(client) + 1, &readable, nullptr, nullptr, &wait) != 1)
         return false;
-      const int read = recv(client, out + done, size - done, 0);
+      const int read = static_cast<int>(recv(client, out + done, size - done, 0));
       if (read <= 0)
         return false;
       done += read;

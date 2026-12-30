@@ -1021,7 +1021,8 @@ TEST_F(TestWebServer, CanGetRangedFileRange0_)
 TEST_F(TestWebServer, CanGetRangedFileRange0_End)
 {
   const std::string rangedFileContent = TEST_FILES_DATA_RANGES;
-  const std::string range = GenerateRangeHeaderValue(0, rangedFileContent.size());
+  const std::string range =
+      GenerateRangeHeaderValue(0, static_cast<unsigned int>(rangedFileContent.size()));
 
   CHttpRanges ranges;
   ASSERT_TRUE(ranges.Parse(range, rangedFileContent.size()));
@@ -1037,7 +1038,8 @@ TEST_F(TestWebServer, CanGetRangedFileRange0_End)
 TEST_F(TestWebServer, CanGetRangedFileRange0_2xEnd)
 {
   const std::string rangedFileContent = TEST_FILES_DATA_RANGES;
-  const std::string range = GenerateRangeHeaderValue(0, rangedFileContent.size() * 2);
+  const std::string range =
+      GenerateRangeHeaderValue(0, static_cast<unsigned int>(rangedFileContent.size() * 2));
 
   CHttpRanges ranges;
   ASSERT_TRUE(ranges.Parse(range, rangedFileContent.size()));
@@ -1054,7 +1056,8 @@ TEST_F(TestWebServer, CanGetRangedFileRange0_First)
 {
   const std::string rangedFileContent = TEST_FILES_DATA_RANGES;
   std::vector<std::string> rangedContent = StringUtils::Split(TEST_FILES_DATA_RANGES, ";");
-  const std::string range = GenerateRangeHeaderValue(0, rangedContent.front().size() - 1);
+  const std::string range =
+      GenerateRangeHeaderValue(0, static_cast<unsigned int>(rangedContent.front().size() - 1));
 
   CHttpRanges ranges;
   ASSERT_TRUE(ranges.Parse(range, rangedFileContent.size()));
@@ -1071,7 +1074,9 @@ TEST_F(TestWebServer, CanGetRangedFileRangeFirst_Second)
 {
   const std::string rangedFileContent = TEST_FILES_DATA_RANGES;
   std::vector<std::string> rangedContent = StringUtils::Split(TEST_FILES_DATA_RANGES, ";");
-  const std::string range = GenerateRangeHeaderValue(rangedContent.front().size() + 1, rangedContent.front().size() + 1 + rangedContent.at(2).size() - 1);
+  const std::string range = GenerateRangeHeaderValue(
+      static_cast<unsigned int>(rangedContent.front().size() + 1),
+      static_cast<unsigned int>(rangedContent.front().size() + 1 + rangedContent.at(2).size() - 1));
 
   CHttpRanges ranges;
   ASSERT_TRUE(ranges.Parse(range, rangedFileContent.size()));

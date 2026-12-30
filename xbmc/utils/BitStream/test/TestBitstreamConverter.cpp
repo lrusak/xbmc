@@ -45,7 +45,7 @@ TEST_P(TestBitstreamConverter, NalLengthValidation)
   // No padding: sanitizers should catch any read beyond the supplied packet.
   auto packet = std::make_unique<uint8_t[]>(std::max<size_t>(1, param.packet.size()));
   std::copy(param.packet.begin(), param.packet.end(), packet.get());
-  EXPECT_EQ(param.valid, converter.Convert(packet.get(), param.packet.size()));
+  EXPECT_EQ(param.valid, converter.Convert(packet.get(), static_cast<int>(param.packet.size())));
   if (param.valid)
   {
     const std::vector<uint8_t> expected{0, 0, 0, 1, 0x41};
@@ -62,7 +62,7 @@ TEST_P(TestBitstreamConverter, NalLengthValidation)
   std::vector<uint8_t> nextPacket(param.lengthSize, 0);
   nextPacket.back() = 1;
   nextPacket.push_back(0x41);
-  EXPECT_TRUE(converter.Convert(nextPacket.data(), nextPacket.size()));
+  EXPECT_TRUE(converter.Convert(nextPacket.data(), static_cast<int>(nextPacket.size())));
   EXPECT_EQ(5, converter.GetConvertSize());
 }
 
@@ -399,7 +399,8 @@ TEST(TestBitstreamConverterMpeg2, SequenceHeader)
   const std::vector<uint8_t> header{0x00, 0x00, 0x01, 0xB3, 0x78, 0x04, 0x38, 0x33};
 
   mpeg2_sequence sequence{};
-  EXPECT_TRUE(CBitstreamConverter::mpeg2_sequence_header(header.data(), header.size(), &sequence));
+  EXPECT_TRUE(CBitstreamConverter::mpeg2_sequence_header(
+      header.data(), static_cast<uint32_t>(header.size()), &sequence));
   EXPECT_EQ(sequence.width, 1920u);
   EXPECT_EQ(sequence.height, 1080u);
   EXPECT_EQ(sequence.ratio_info, 3u);
@@ -407,13 +408,15 @@ TEST(TestBitstreamConverterMpeg2, SequenceHeader)
   EXPECT_EQ(sequence.fps_rate, 25000u);
   EXPECT_EQ(sequence.fps_scale, 1000u);
 
-  EXPECT_FALSE(CBitstreamConverter::mpeg2_sequence_header(header.data(), header.size(), &sequence));
+  EXPECT_FALSE(CBitstreamConverter::mpeg2_sequence_header(
+      header.data(), static_cast<uint32_t>(header.size()), &sequence));
 
   // A group of pictures start code first
   std::vector<uint8_t> packet{0x00, 0x00, 0x01, 0xB8, 0x00, 0x00, 0x00};
   packet.insert(packet.end(), header.begin(), header.end());
   mpeg2_sequence afterGop{};
-  EXPECT_TRUE(CBitstreamConverter::mpeg2_sequence_header(packet.data(), packet.size(), &afterGop));
+  EXPECT_TRUE(CBitstreamConverter::mpeg2_sequence_header(
+      packet.data(), static_cast<uint32_t>(packet.size()), &afterGop));
   EXPECT_EQ(afterGop.width, 1920u);
   EXPECT_EQ(afterGop.height, 1080u);
 }
@@ -424,7 +427,8 @@ TEST(TestBitstreamConverterMpeg2, TruncatedSequenceHeader)
   const std::vector<uint8_t> header{0x00, 0x00, 0x01, 0xB3, 0x78, 0x04, 0x38, 0x33};
 
   mpeg2_sequence sequence{};
-  ASSERT_TRUE(CBitstreamConverter::mpeg2_sequence_header(header.data(), header.size(), &sequence));
+  ASSERT_TRUE(CBitstreamConverter::mpeg2_sequence_header(
+      header.data(), static_cast<uint32_t>(header.size()), &sequence));
 
   // Cut by the end of the packet right after the start code and inside vertical_size_value, and
   // cut inside vertical_size_value by the next start code
