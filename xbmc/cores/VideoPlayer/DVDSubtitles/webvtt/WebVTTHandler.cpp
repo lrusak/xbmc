@@ -912,7 +912,7 @@ void CWebVTTHandler::ConvertSubtitle(std::string& text)
   {
     const std::string baseStyleTag = ConvertStyleToOpenTags(flagTags, baseStyle);
     text.insert(0, baseStyleTag);
-    lastPos = baseStyleTag.length();
+    lastPos = static_cast<int>(baseStyleTag.length());
   }
 
   // Map to store opened CSS tags [tag name]+[style selector]

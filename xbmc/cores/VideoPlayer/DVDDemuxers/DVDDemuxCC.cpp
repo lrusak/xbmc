@@ -158,7 +158,7 @@ std::vector<CDemuxStream*> CDVDDemuxCC::GetStreams() const
 
 int CDVDDemuxCC::GetNrOfStreams() const
 {
-  return m_streams.size();
+  return static_cast<int>(m_streams.size());
 }
 
 DemuxPacket* CDVDDemuxCC::Read(DemuxPacket *pSrcPacket)
@@ -322,8 +322,8 @@ DemuxPacket* CDVDDemuxCC::Decode()
           data = m_ccDecoder->m_cc708decoders[service].text;
         }
 
-        pPacket = CDVDDemuxUtils::AllocateDemuxPacket(data.size());
-        pPacket->iSize = data.size();
+        pPacket = CDVDDemuxUtils::AllocateDemuxPacket(static_cast<int>(data.size()));
+        pPacket->iSize = static_cast<int>(data.size());
         if (pPacket->iSize)
           std::copy(data.begin(), data.end(), pPacket->pData);
 

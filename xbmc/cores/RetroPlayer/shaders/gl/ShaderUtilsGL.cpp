@@ -54,7 +54,7 @@ std::string CShaderUtilsGL::GetGLSLVersion(std::string& source)
 
     if (std::isdigit(sourceVersion.at(0)))
     {
-      version = std::stoul(sourceVersion, &sourceVersionSize, 10);
+      version = static_cast<unsigned int>(std::stoul(sourceVersion, &sourceVersionSize, 10));
 
       // Keep only source code after the version and its profile, if any. The
       // rest of that line can only be a comment, which may continue past it.

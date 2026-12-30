@@ -447,7 +447,7 @@ bool CAESinkPipewire::Initialize(AEAudioFormat& format, std::string& device)
   std::vector<const spa_pod*> params;
 
   // clang-format off
-  uint32_t buf_minsize = frames * pwChannels.size() * PWFormatToSampleSize(pwFormat);
+  uint32_t buf_minsize = static_cast<uint32_t>(frames * pwChannels.size() * PWFormatToSampleSize(pwFormat));
   params.emplace_back(static_cast<const spa_pod*>(spa_pod_builder_add_object(
       &builder, SPA_TYPE_OBJECT_ParamBuffers, SPA_PARAM_Buffers,
           SPA_PARAM_BUFFERS_blocks, SPA_POD_Int(1),
@@ -519,7 +519,8 @@ bool CAESinkPipewire::Initialize(AEAudioFormat& format, std::string& device)
 
   CLog::Log(LOGDEBUG, "CAESinkPipewire::{} - initialized", __FUNCTION__);
 
-  format.m_frameSize = pwChannels.size() * PWFormatToSampleSize(pwFormat);
+  format.m_frameSize =
+      static_cast<unsigned int>(pwChannels.size() * PWFormatToSampleSize(pwFormat));
   format.m_frames = frames;
 
   m_format = format;
@@ -578,7 +579,8 @@ unsigned int CAESinkPipewire::AddPackets(uint8_t** data,
     spa_buffer* spaBuffer = buffer->buffer;
     spa_data* spaData = &spaBuffer->datas[0];
     unsigned int max_frames = spaData->maxsize / m_format.m_frameSize;
-    unsigned int requested = buffer->requested ? buffer->requested : frames;
+    unsigned int requested =
+        buffer->requested ? static_cast<unsigned int>(buffer->requested) : frames;
     unsigned int target = std::min(requested, max_frames);
 
     if (buffer->size < target)
@@ -599,7 +601,7 @@ unsigned int CAESinkPipewire::AddPackets(uint8_t** data,
     {
       spaData->chunk->offset = 0;
       spaData->chunk->stride = m_format.m_frameSize;
-      spaData->chunk->size = buffer->size * m_format.m_frameSize;
+      spaData->chunk->size = static_cast<uint32_t>(buffer->size * m_format.m_frameSize);
 
       m_stream->QueueBuffer();
     }

@@ -734,8 +734,9 @@ void CSelectionStreams::Update(const std::shared_ptr<CDVDInputStream>& input, CD
 
 int CSelectionStreams::CountTypeOfSource(StreamType type, StreamSource source) const
 {
-  return std::count_if(m_Streams.begin(), m_Streams.end(),
-    [&](const SelectionStream& stream) {return (stream.type == type) && (stream.source == source);});
+  return static_cast<int>(
+      std::count_if(m_Streams.begin(), m_Streams.end(), [&](const SelectionStream& stream)
+                    { return (stream.type == type) && (stream.source == source); }));
 }
 
 bool CSelectionStreams::Matches(StreamType type,
@@ -751,8 +752,9 @@ bool CSelectionStreams::Matches(StreamType type,
 
 int CSelectionStreams::CountType(StreamType type) const
 {
-  return std::count_if(m_Streams.begin(), m_Streams.end(),
-                       [&](const SelectionStream& stream) { return stream.type == type; });
+  return static_cast<int>(std::count_if(m_Streams.begin(), m_Streams.end(),
+                                        [&](const SelectionStream& stream)
+                                        { return stream.type == type; }));
 }
 
 //------------------------------------------------------------------------------
@@ -5801,7 +5803,7 @@ bool CVideoPlayer::SetPlayerState(const std::string& state)
 int CVideoPlayer::GetChapterCount() const
 {
   std::unique_lock lock(m_StateSection);
-  return m_State.chapters.size();
+  return static_cast<int>(m_State.chapters.size());
 }
 
 int CVideoPlayer::GetChapter() const
@@ -5926,7 +5928,7 @@ int CVideoPlayer::GetNextBookmark(std::chrono::milliseconds ts)
   while (idx < bookmarks.size() && bookmarks[idx] <= ts)
     ++idx;
 
-  return idx < bookmarks.size() ? idx : -1;
+  return idx < bookmarks.size() ? static_cast<int>(idx) : -1;
 }
 
 std::optional<std::chrono::milliseconds> CVideoPlayer::GetBookmarkPos(int idx)
@@ -6087,7 +6089,7 @@ int CalculateCurrentChapter(
   for (std::size_t i = 0; i < end; ++i)
   {
     if (currentTime >= chapters[i].second && currentTime < chapters[i + 1].second)
-      return i + 1;
+      return static_cast<int>(i + 1);
   }
   if (currentTime >= chapters[end].second)
     return static_cast<int>(end + 1);
@@ -6808,8 +6810,8 @@ void CVideoPlayer::UpdateFileItemStreamDetails(CFileItem& item, UpdateStreamDeta
   SubtitleStreamInfo subtitleInfo;
   CVideoInfoTag* info = item.GetVideoInfoTag();
   GetVideoStreamInfo(CURRENT_STREAM, videoInfo);
-  info->m_streamDetails.SetStreams(videoInfo, m_processInfo->GetMaxTime() / 1000, audioInfo,
-                                   subtitleInfo, CStreamDetail::MEDIA);
+  info->m_streamDetails.SetStreams(videoInfo, static_cast<int>(m_processInfo->GetMaxTime() / 1000),
+                                   audioInfo, subtitleInfo, CStreamDetail::MEDIA);
 
   //grab all the audio and subtitle info and save it
 
@@ -7061,7 +7063,7 @@ int CVideoPlayer::GetPrograms(std::vector<ProgramInfo>& programs)
 {
   std::unique_lock lock(m_content.m_section);
   programs = m_programs;
-  return programs.size();
+  return static_cast<int>(programs.size());
 }
 
 void CVideoPlayer::SetProgram(int progId)
@@ -7072,7 +7074,7 @@ void CVideoPlayer::SetProgram(int progId)
 int CVideoPlayer::GetProgramsCount() const
 {
   std::unique_lock lock(m_content.m_section);
-  return m_programs.size();
+  return static_cast<int>(m_programs.size());
 }
 
 void CVideoPlayer::SetUpdateStreamDetails()

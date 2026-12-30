@@ -98,7 +98,7 @@ void CDVDClock::Pause(bool pause)
   if (pause && !m_paused)
   {
     if (!m_pauseClock)
-      m_speedAfterPause = m_systemFrequency * DVD_PLAYSPEED_NORMAL / m_systemUsed;
+      m_speedAfterPause = static_cast<int>(m_systemFrequency * DVD_PLAYSPEED_NORMAL / m_systemUsed);
     else
       m_speedAfterPause = DVD_PLAYSPEED_PAUSE;
 

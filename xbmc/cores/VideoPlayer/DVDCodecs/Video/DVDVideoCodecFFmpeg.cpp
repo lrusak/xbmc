@@ -162,7 +162,7 @@ CVideoBuffer* CVideoBufferPoolFFmpeg::Get()
   }
   else
   {
-    int id = m_all.size();
+    int id = static_cast<int>(m_all.size());
     buf = new CVideoBufferFFmpeg(*this, id);
     m_all.push_back(buf);
     m_used.push_back(id);
@@ -437,7 +437,7 @@ bool CDVDVideoCodecFFmpeg::Open(CDVDStreamInfo &hints, CDVDCodecOptions &options
         (uint8_t*)av_mallocz(hints.extradata.GetSize() + AV_INPUT_BUFFER_PADDING_SIZE);
     if (m_pCodecContext->extradata)
     {
-      m_pCodecContext->extradata_size = hints.extradata.GetSize();
+      m_pCodecContext->extradata_size = static_cast<int>(hints.extradata.GetSize());
       memcpy(m_pCodecContext->extradata, hints.extradata.GetData(), hints.extradata.GetSize());
     }
   }
@@ -1352,7 +1352,8 @@ int CDVDVideoCodecFFmpeg::FilterOpen(const std::string& filters, bool scale)
 
 #if LIBAVFILTER_BUILD >= AV_VERSION_INT(10, 6, 100)
   if ((result = av_opt_set_array(m_pFilterOut, "pixel_formats", AV_OPT_SEARCH_CHILDREN, 0,
-                                 m_formats.size(), AV_OPT_TYPE_PIXEL_FMT, m_formats.data())) < 0)
+                                 static_cast<unsigned int>(m_formats.size()), AV_OPT_TYPE_PIXEL_FMT,
+                                 m_formats.data())) < 0)
 #else
   if ((result = av_opt_set_int_list(m_pFilterOut, "pix_fmts", m_formats.data(), AV_PIX_FMT_NONE,
                                     AV_OPT_SEARCH_CHILDREN)) < 0)

@@ -54,7 +54,7 @@ bool CRenderBufferOpenGL::UploadTexture()
 
   glBindTexture(m_textureTarget, m_textureId);
 
-  const int stride = GetFrameSize() / m_height;
+  const int stride = static_cast<int>(GetFrameSize() / m_height);
 
   glPixelStorei(GL_UNPACK_ALIGNMENT, m_bpp);
 

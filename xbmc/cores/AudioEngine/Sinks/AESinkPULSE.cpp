@@ -931,8 +931,8 @@ bool CAESinkPULSE::Initialize(AEAudioFormat &format, std::string &device)
     return false;
   }
 
-  m_BytesPerSecond = pa_bytes_per_second(&spec);
-  unsigned int frameSize = pa_frame_size(&spec);
+  m_BytesPerSecond = static_cast<unsigned int>(pa_bytes_per_second(&spec));
+  unsigned int frameSize = static_cast<unsigned int>(pa_frame_size(&spec));
 
   m_Stream = pa_stream_new_extended(m_Context, "kodi audio stream", info, 1, NULL);
   pa_format_info_free(info[0]);

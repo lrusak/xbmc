@@ -1573,7 +1573,7 @@ int dvd_inputstreamnavigator_cb_readv(void * p_stream, void * p_iovec, int i_blo
 
   for (i_index = i_blocks; i_index; i_index--, lpiovec++)
   {
-    i_len = lpiovec->iov_len;
+    i_len = static_cast<int>(lpiovec->iov_len);
     p_base = reinterpret_cast<unsigned char*>(lpiovec->iov_base);
 
     if (i_len <= 0)
@@ -1589,7 +1589,7 @@ int dvd_inputstreamnavigator_cb_readv(void * p_stream, void * p_iovec, int i_blo
     {
       /* We reached the end of the file or a signal interrupted
       * the read. Return a partial read. */
-      int i_seek = lpstream->Seek(i_total,0);
+      int i_seek = static_cast<int>(lpstream->Seek(i_total, 0));
       if (i_seek < 0)
         return i_seek;
 

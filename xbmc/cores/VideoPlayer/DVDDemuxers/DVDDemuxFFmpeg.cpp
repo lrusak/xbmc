@@ -2496,7 +2496,7 @@ int CDVDDemuxFFmpeg::GetChapterCount()
   if (ich)
     return ich->GetChapterCount();
 
-  return m_chapters.size();
+  return static_cast<int>(m_chapters.size());
 }
 
 int CDVDDemuxFFmpeg::GetChapter()
@@ -2514,7 +2514,7 @@ int CDVDDemuxFFmpeg::GetChapter()
   for (std::size_t i = 0; i < end; ++i)
   {
     if (currentPts >= m_chapters[i].m_startPts && currentPts < m_chapters[i + 1].m_startPts)
-      return i + 1;
+      return static_cast<int>(i + 1);
   }
   if (currentPts >= m_chapters[end].m_startPts)
     return static_cast<int>(end + 1);
@@ -2785,7 +2785,7 @@ void CDVDDemuxFFmpeg::ParsePacket(AVPacket* pkt)
       FFmpegExtraData retExtraData = GetPacketExtradata(pkt, st->codecpar);
       if (retExtraData)
       {
-        st->codecpar->extradata_size = retExtraData.GetSize();
+        st->codecpar->extradata_size = static_cast<int>(retExtraData.GetSize());
         st->codecpar->extradata = retExtraData.TakeData();
 
         parser->second->m_codecCtx->extradata = st->codecpar->extradata;
@@ -2987,7 +2987,7 @@ void CDVDDemuxFFmpeg::GetL16Parameters(int &channels, int &samplerate)
           StringUtils::Trim(no_channels, " \t");
           if (!no_channels.empty())
           {
-            int val = strtol(no_channels.c_str(), NULL, 0);
+            int val = static_cast<int>(strtol(no_channels.c_str(), NULL, 0));
             if (val > 0)
               channels = val;
             else
@@ -3005,7 +3005,7 @@ void CDVDDemuxFFmpeg::GetL16Parameters(int &channels, int &samplerate)
           StringUtils::Trim(rate, " \t");
           if (!rate.empty())
           {
-            int val = strtol(rate.c_str(), NULL, 0);
+            int val = static_cast<int>(strtol(rate.c_str(), NULL, 0));
             if (val > 0)
               samplerate = val;
             else

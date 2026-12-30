@@ -683,7 +683,7 @@ std::shared_ptr<CDemuxStream> CDVDDemuxClient::GetStreamInternal(int iStreamId)
 
 int CDVDDemuxClient::GetNrOfStreams() const
 {
-  return m_streams.size();
+  return static_cast<int>(m_streams.size());
 }
 
 bool CDVDDemuxClient::IsVideoReady()

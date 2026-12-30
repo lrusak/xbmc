@@ -295,7 +295,7 @@ void CActiveAESink::StateMachine(int signal, Protocol *port, Message *msg)
             reply.fallback = m_extFallback;
             m_state = S_TOP_CONFIGURED_IDLE;
             m_extTimeout = 10s;
-            m_sinkLatency = (int64_t)(reply.latency * 1000);
+            m_sinkLatency = static_cast<int>(reply.latency * 1000);
             msg->Reply(CSinkControlProtocol::ACC, &reply, sizeof(SinkReply));
           }
           else

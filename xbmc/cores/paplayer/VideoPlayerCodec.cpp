@@ -445,7 +445,7 @@ int VideoPlayerCodec::ReadPCM(uint8_t* pBuffer, size_t size, size_t* actualsize)
     *actualsize = nLen;
     if (m_needConvert)
     {
-      int samples = *actualsize / (m_bitsPerSample>>3);
+      int samples = static_cast<int>(*actualsize / (m_bitsPerSample >> 3));
       int frames = samples / m_channels;
       m_pResampler->Resample(&pBuffer, frames, m_audioFrame.data, frames, 1.0);
       for (int i=0; i<m_planes; i++)
@@ -517,7 +517,7 @@ int VideoPlayerCodec::ReadPCM(uint8_t* pBuffer, size_t size, size_t* actualsize)
   {
     if (m_needConvert)
     {
-      int samples = *actualsize / (m_bitsPerSample>>3);
+      int samples = static_cast<int>(*actualsize / (m_bitsPerSample >> 3));
       int frames = samples / m_channels;
       m_pResampler->Resample(&pBuffer, frames, m_audioFrame.data, frames, 1.0);
       for (int i=0; i<m_planes; i++)
