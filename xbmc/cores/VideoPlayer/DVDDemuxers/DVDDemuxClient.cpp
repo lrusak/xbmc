@@ -400,7 +400,8 @@ DemuxPacket* CDVDDemuxClient::Read()
     if (m_dtsAtDisplayTime != DVD_NOPTS_VALUE && m_packet->dts != DVD_NOPTS_VALUE)
     {
       m_packet->dispTime = m_displayTime;
-      m_packet->dispTime += DVD_TIME_TO_MSEC(m_packet->dts - m_dtsAtDisplayTime);
+      m_packet->dispTime = static_cast<int>(m_packet->dispTime +
+                                            DVD_TIME_TO_MSEC(m_packet->dts - m_dtsAtDisplayTime));
     }
   }
 
@@ -683,7 +684,7 @@ std::shared_ptr<CDemuxStream> CDVDDemuxClient::GetStreamInternal(int iStreamId)
 
 int CDVDDemuxClient::GetNrOfStreams() const
 {
-  return m_streams.size();
+  return static_cast<int>(m_streams.size());
 }
 
 bool CDVDDemuxClient::IsVideoReady()

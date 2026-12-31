@@ -65,7 +65,8 @@ bool CPipewireStream::Connect(uint32_t id,
                               std::vector<const spa_pod*>& params,
                               const pw_stream_flags& flags)
 {
-  int ret = pw_stream_connect(m_stream.get(), direction, id, flags, params.data(), params.size());
+  int ret = pw_stream_connect(m_stream.get(), direction, id, flags, params.data(),
+                              static_cast<uint32_t>(params.size()));
   if (ret < 0)
   {
     CLog::Log(LOGERROR, "CPipewireStream: failed to connect stream: {}", spa_strerror(errno));

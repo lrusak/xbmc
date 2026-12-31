@@ -100,9 +100,9 @@ bool CInputStreamPVRRecording::GetPVRStreamTimes(Times& times)
   if (GetClient().GetRecordedStreamTimes(m_streamId, &streamTimes) == PVR_ERROR_NO_ERROR)
   {
     times.startTime = streamTimes.startTime;
-    times.ptsStart = streamTimes.ptsStart;
-    times.ptsBegin = streamTimes.ptsBegin;
-    times.ptsEnd = streamTimes.ptsEnd;
+    times.ptsStart = static_cast<double>(streamTimes.ptsStart);
+    times.ptsBegin = static_cast<double>(streamTimes.ptsBegin);
+    times.ptsEnd = static_cast<double>(streamTimes.ptsEnd);
     return true;
   }
   else

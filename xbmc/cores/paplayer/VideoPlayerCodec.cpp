@@ -408,7 +408,7 @@ bool VideoPlayerCodec::Seek(int64_t iSeekTime)
   // replays audio the caller believes it is already past, and since the caller keeps counting from
   // the time it requested, so times drift.
   // Note where we were asked to be so ReadPCM() can drop the packets in between.
-  m_skipToPts = ret ? DVD_MSEC_TO_TIME(iSeekTime) : DVD_NOPTS_VALUE;
+  m_skipToPts = ret ? DVD_MSEC_TO_TIME(static_cast<double>(iSeekTime)) : DVD_NOPTS_VALUE;
   m_skipDecodedOutput = false;
 
   return ret;
@@ -445,7 +445,7 @@ int VideoPlayerCodec::ReadPCM(uint8_t* pBuffer, size_t size, size_t* actualsize)
     *actualsize = nLen;
     if (m_needConvert)
     {
-      int samples = *actualsize / (m_bitsPerSample>>3);
+      int samples = static_cast<int>(*actualsize / (m_bitsPerSample >> 3));
       int frames = samples / m_channels;
       m_pResampler->Resample(&pBuffer, frames, m_audioFrame.data, frames, 1.0);
       for (int i=0; i<m_planes; i++)
@@ -517,7 +517,7 @@ int VideoPlayerCodec::ReadPCM(uint8_t* pBuffer, size_t size, size_t* actualsize)
   {
     if (m_needConvert)
     {
-      int samples = *actualsize / (m_bitsPerSample>>3);
+      int samples = static_cast<int>(*actualsize / (m_bitsPerSample >> 3));
       int frames = samples / m_channels;
       m_pResampler->Resample(&pBuffer, frames, m_audioFrame.data, frames, 1.0);
       for (int i=0; i<m_planes; i++)

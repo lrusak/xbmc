@@ -632,7 +632,7 @@ int CDVDSubtitlesLibass::GetPlayResY()
   if (!m_track)
   {
     CLog::Log(LOGERROR, "{} - ASS renderer/ASS track not initialized.", __FUNCTION__);
-    return VIEWPORT_HEIGHT;
+    return static_cast<int>(VIEWPORT_HEIGHT);
   }
   return m_track->PlayResY;
 }

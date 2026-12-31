@@ -493,7 +493,8 @@ cmsToneCurve* CColorManager::CreateToneCurve(CMS_TRC_TYPE gammaType,
       double gain = pow(wtipow - bkipow, gammaValue);
       for (int i=0; i<tableSize; i++)
       {
-        gammaTable[i] = gain * pow(((double) i)/(tableSize-1) + lift, gammaValue);
+        gammaTable[i] = static_cast<cmsFloat32Number>(
+            gain * pow(((double)i) / (tableSize - 1) + lift, gammaValue));
       }
     }
     break;
@@ -506,7 +507,8 @@ cmsToneCurve* CColorManager::CreateToneCurve(CMS_TRC_TYPE gammaType,
       double adjustedGamma = log(gain/(gain+pow(2,-gammaValue)-1))/log(2);
       for (int i=0; i<tableSize; i++)
       {
-        gammaTable[i] = gain * pow(((double) i)/(tableSize-1), adjustedGamma) + blackPoint.Y;
+        gammaTable[i] = static_cast<cmsFloat32Number>(
+            gain * pow(((double)i) / (tableSize - 1), adjustedGamma) + blackPoint.Y);
       }
     }
     break;
@@ -515,7 +517,8 @@ cmsToneCurve* CColorManager::CreateToneCurve(CMS_TRC_TYPE gammaType,
     {
       for (int i=0; i<tableSize; i++)
       {
-        gammaTable[i] = fmax(blackPoint.Y, pow(((double) i)/(tableSize-1), gammaValue));
+        gammaTable[i] = static_cast<cmsFloat32Number>(
+            fmax(blackPoint.Y, pow(((double)i) / (tableSize - 1), gammaValue)));
       }
     }
     break;
@@ -589,9 +592,12 @@ void CColorManager::Create3dLut(cmsHTRANSFORM transform, CMS_DATA_FORMAT format,
       for (int rIndex=0; rIndex<lutResolution; rIndex++)
       {
         int offset = rIndex * components;
-        input[offset + 0] = videoToPC(rIndex / (lutResolution-1.0));
-        input[offset + 1] = videoToPC(gIndex / (lutResolution-1.0));
-        input[offset + 2] = videoToPC(bIndex / (lutResolution-1.0));
+        input[offset + 0] =
+            static_cast<cmsFloat32Number>(videoToPC(rIndex / (lutResolution - 1.0)));
+        input[offset + 1] =
+            static_cast<cmsFloat32Number>(videoToPC(gIndex / (lutResolution - 1.0)));
+        input[offset + 2] =
+            static_cast<cmsFloat32Number>(videoToPC(bIndex / (lutResolution - 1.0)));
         if (format == CMS_DATA_FMT_RGBA)
           input[offset + 3] = 0.0f;
       }
@@ -599,7 +605,7 @@ void CColorManager::Create3dLut(cmsHTRANSFORM transform, CMS_DATA_FORMAT format,
       cmsDoTransform(transform, input, output, lutResolution);
       for (int i=0; i < lutResolution * components; i++)
       {
-        clutData[index + i] = PCToVideo(output[i]) * 65535;
+        clutData[index + i] = static_cast<uint16_t>(PCToVideo(output[i]) * 65535);
       }
     }
   }

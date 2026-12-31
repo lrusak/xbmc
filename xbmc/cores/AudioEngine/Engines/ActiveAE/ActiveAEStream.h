@@ -78,7 +78,7 @@ public:
 
   double GetLastError(unsigned int &time)
   {
-    time = m_timer.GetStartTime().time_since_epoch().count();
+    time = static_cast<unsigned int>(m_timer.GetStartTime().time_since_epoch().count());
     return m_lastError;
   }
 

@@ -361,7 +361,7 @@ extern "C"
       return NULL;
     }
 
-    len = (*end - *start);
+    len = static_cast<int>(*end - *start);
 
     if (++len <= 0)
       return NULL;
@@ -412,12 +412,12 @@ extern "C"
     tmp[2048 - 1] = 0;
     CLog::Log(LOGDEBUG, "  msg: {}", tmp);
 
-    return strlen(tmp);
+    return static_cast<int>(strlen(tmp));
   }
 
   char *dll_fullpath(char *absPath, const char *relPath, size_t maxLength)
   {
-    unsigned int len = strlen(relPath);
+    unsigned int len = static_cast<unsigned int>(strlen(relPath));
     if (len > maxLength && absPath != NULL) return NULL;
 
     // dll has to make sure it uses the correct path for now
@@ -584,13 +584,13 @@ extern "C"
 
         return -1;
       }
-      return ret;
+      return static_cast<int>(ret);
     }
     else if (!IS_STD_DESCRIPTOR(fd))
     {
       // it might be something else than a file, or the file is not emulated
       // let the operating system handle it
-      return read(fd, buffer, uiSize);
+      return static_cast<int>(read(fd, buffer, uiSize));
     }
     CLog::Log(LOGERROR, "{} emulated function failed", __FUNCTION__);
     errno = EBADF;
@@ -616,13 +616,13 @@ extern "C"
 
         return -1;
       }
-      return ret;
+      return static_cast<int>(ret);
     }
     else if (!IS_STD_DESCRIPTOR(fd))
     {
       // it might be something else than a file, or the file is not emulated
       // let the operating system handle it
-      return write(fd, buffer, uiSize);
+      return static_cast<int>(write(fd, buffer, uiSize));
     }
     CLog::Log(LOGERROR, "{} emulated function failed", __FUNCTION__);
     errno = EBADF;
@@ -894,7 +894,7 @@ extern "C"
       intptr_t ret = _wfindnext64i32(f, &wdata); // local dir
       if (ret != -1)
         to_finddata64i32(&wdata, data);
-      return ret;
+      return static_cast<int>(ret);
     }
 
     // we have a valid data structure. get next item!
@@ -1109,7 +1109,7 @@ extern "C"
           break;
         read += r;
       } while (bufSize > read);
-      return read / size;
+      return static_cast<int>(read / size);
     }
     CLog::Log(LOGERROR, "{} emulated function failed", __FUNCTION__);
     return 0;
@@ -1228,7 +1228,8 @@ extern "C"
       if (g_emuFileWrapper.StreamIsEmulatedFile(stream))
       {
         size_t len = strlen(szLine);
-        return dll_fwrite(static_cast<const void*>(szLine), sizeof(char), len, stream);
+        return static_cast<int>(
+            dll_fwrite(static_cast<const void*>(szLine), sizeof(char), len, stream));
       }
     }
 
@@ -1417,7 +1418,7 @@ extern "C"
   {
     std::string buffer = StringUtils::FormatV(format, va);
     CLog::Log(LOGDEBUG, "  msg: {}", buffer);
-    return buffer.length();
+    return static_cast<int>(buffer.length());
   }
 
   int dll_vfprintf(FILE *stream, const char *format, va_list va)
@@ -1433,14 +1434,14 @@ extern "C"
     if (IS_STDOUT_STREAM(stream) || IS_STDERR_STREAM(stream) || !IS_VALID_STREAM(stream))
     {
       CLog::Log(LOGINFO, "  msg: {}", tmp);
-      return strlen(tmp);
+      return static_cast<int>(strlen(tmp));
     }
     else
     {
       CFile* pFile = g_emuFileWrapper.GetFileXbmcByStream(stream);
       if (pFile != NULL)
       {
-        int len = strlen(tmp);
+        int len = static_cast<int>(strlen(tmp));
         // replace all '\n' occurrences with '\r\n'...
         char tmp2[2048];
         int j = 0;
@@ -1464,14 +1465,14 @@ extern "C"
         }
         // terminate string
         tmp2[j] = 0;
-        len = strlen(tmp2);
+        len = static_cast<int>(strlen(tmp2));
         pFile->Write(tmp2, len);
         return len;
       }
     }
 
     CLog::Log(LOGERROR, "{} emulated function failed", __FUNCTION__);
-    return strlen(tmp);
+    return static_cast<int>(strlen(tmp));
   }
 
   int dll_fscanf(FILE* stream, const char* format, ...)
@@ -1847,7 +1848,7 @@ extern "C"
         if (!var)
           return -1;
 
-        int size = strlen(envstring) + 1;
+        int size = static_cast<int>(strlen(envstring) + 1);
         char *value = (char*)malloc(size);
 
         if (!value)
@@ -1895,7 +1896,7 @@ extern "C"
 
           if (free_position != NULL)
           {
-            size = strlen(var) + strlen(value) + 2;
+            size = static_cast<int>(strlen(var) + strlen(value) + 2);
             *free_position = static_cast<char*>(malloc(size));
             if (*free_position)
             {

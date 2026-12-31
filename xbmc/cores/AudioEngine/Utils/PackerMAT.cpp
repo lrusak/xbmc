@@ -285,7 +285,7 @@ bool CPackerMAT::PackTrueHD(const uint8_t* data, int size)
     if (m_state.init == false)
     {
       m_state.init = true;
-      m_state.matFramesize = mat_start_code.size();
+      m_state.matFramesize = static_cast<uint32_t>(mat_start_code.size());
     }
   }
 
@@ -446,11 +446,11 @@ int CPackerMAT::FillDataBuffer(const uint8_t* data, int size, Type type)
     remaining -= nBytesBefore;
 
     // write the MAT middle code
-    AppendData(mat_middle_code.data(), mat_middle_code.size(), Type::DATA);
+    AppendData(mat_middle_code.data(), static_cast<int>(mat_middle_code.size()), Type::DATA);
 
     // if we're writing padding, deduct the size of the code from it
     if (type == Type::PADDING)
-      remaining -= mat_middle_code.size();
+      remaining -= static_cast<int>(mat_middle_code.size());
 
     // write remaining data after the MAT marker
     // Guard nullptr: for padding, data is nullptr - pointer arithmetic on nullptr
@@ -471,13 +471,13 @@ int CPackerMAT::FillDataBuffer(const uint8_t* data, int size, Type type)
     remaining -= nBytesBefore;
 
     // write the MAT end code
-    AppendData(mat_end_code.data(), mat_end_code.size(), Type::DATA);
+    AppendData(mat_end_code.data(), static_cast<int>(mat_end_code.size()), Type::DATA);
 
     assert(GetCount() == MAT_BUFFER_SIZE);
 
     // MAT markers don't displace padding, so reduce the amount of padding
     if (type == Type::PADDING)
-      remaining -= mat_end_code.size();
+      remaining -= static_cast<int>(mat_end_code.size());
 
     // any remaining data will be written in future calls
     return remaining;

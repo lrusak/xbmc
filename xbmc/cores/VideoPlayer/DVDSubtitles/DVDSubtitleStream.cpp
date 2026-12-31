@@ -87,7 +87,7 @@ bool CDVDSubtitleStream::Open(const std::string& strFile)
       m_subtitleData = std::move(converted);
     }
 
-    m_arrayParser.Reset(m_subtitleData.c_str(), m_subtitleData.size());
+    m_arrayParser.Reset(m_subtitleData.c_str(), static_cast<int>(m_subtitleData.size()));
     return true;
   }
 

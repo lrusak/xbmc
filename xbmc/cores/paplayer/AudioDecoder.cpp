@@ -315,7 +315,7 @@ int CAudioDecoder::ReadSamples(int numsamples)
       if (result != READ_ERROR && readSize)
       {
         // move it into our buffer
-        m_pcmBuffer.WriteData((char *)m_pcmInputBuffer, readSize);
+        m_pcmBuffer.WriteData((char*)m_pcmInputBuffer, static_cast<unsigned int>(readSize));
 
         // Declare queued once we have a fixed amount of decoded PCM ready.
         // Time-based (not a percentage of the 2-s buffer) so startup latency is

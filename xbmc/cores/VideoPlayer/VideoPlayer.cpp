@@ -700,7 +700,7 @@ void CSelectionStreams::Update(const std::shared_ptr<CDVDInputStream>& input,
         CDemuxStreamVideo* vstream = static_cast<CDemuxStreamVideo*>(stream);
         s.width = vstream->iWidth;
         s.height = vstream->iHeight;
-        s.aspect_ratio = vstream->fAspect;
+        s.aspect_ratio = static_cast<float>(vstream->fAspect);
         s.orientation = vstream->iOrientation;
         s.stereo_mode = vstream->stereo_mode;
         s.bitrate = vstream->iBitRate;
@@ -734,8 +734,9 @@ void CSelectionStreams::Update(const std::shared_ptr<CDVDInputStream>& input, CD
 
 int CSelectionStreams::CountTypeOfSource(StreamType type, StreamSource source) const
 {
-  return std::count_if(m_Streams.begin(), m_Streams.end(),
-    [&](const SelectionStream& stream) {return (stream.type == type) && (stream.source == source);});
+  return static_cast<int>(
+      std::count_if(m_Streams.begin(), m_Streams.end(), [&](const SelectionStream& stream)
+                    { return (stream.type == type) && (stream.source == source); }));
 }
 
 bool CSelectionStreams::Matches(StreamType type,
@@ -751,8 +752,9 @@ bool CSelectionStreams::Matches(StreamType type,
 
 int CSelectionStreams::CountType(StreamType type) const
 {
-  return std::count_if(m_Streams.begin(), m_Streams.end(),
-                       [&](const SelectionStream& stream) { return stream.type == type; });
+  return static_cast<int>(std::count_if(m_Streams.begin(), m_Streams.end(),
+                                        [&](const SelectionStream& stream)
+                                        { return stream.type == type; }));
 }
 
 //------------------------------------------------------------------------------
@@ -1617,9 +1619,9 @@ void CVideoPlayer::Prepare()
                     __FUNCTION__, starttime.count());
         }
 
-        CServiceBroker::GetAnnouncementManager()->Announce(
-            ANNOUNCEMENT::PlayerEvent{ANNOUNCEMENT::EVENT::PLAYER::Commercial{
-                StringUtils::SecondsToTimeString(edit->end.count(), TIME_FORMAT_MM_SS)}});
+        CServiceBroker::GetAnnouncementManager()->Announce(ANNOUNCEMENT::PlayerEvent{
+            ANNOUNCEMENT::EVENT::PLAYER::Commercial{StringUtils::SecondsToTimeString(
+                static_cast<long>(edit->end.count()), TIME_FORMAT_MM_SS)}});
       }
     }
   }
@@ -1629,10 +1631,10 @@ void CVideoPlayer::Prepare()
     double startpts = DVD_NOPTS_VALUE;
     if (m_pDemuxer)
     {
-      if (m_pDemuxer->SeekTime(starttime.count(), true, &startpts))
+      if (m_pDemuxer->SeekTime(static_cast<double>(starttime.count()), true, &startpts))
       {
-        FlushBuffers(starttime.count() / 1000 * AV_TIME_BASE, true, true,
-                     DVD_MSEC_TO_TIME(starttime.count()));
+        FlushBuffers(static_cast<double>(starttime.count() / 1000 * AV_TIME_BASE), true, true,
+                     DVD_MSEC_TO_TIME(static_cast<double>(starttime.count())));
         CLog::Log(LOGDEBUG, "{} - starting demuxer from: {}", __FUNCTION__, starttime.count());
       }
       else
@@ -1642,7 +1644,7 @@ void CVideoPlayer::Prepare()
 
     if (m_pSubtitleDemuxer)
     {
-      if (m_pSubtitleDemuxer->SeekTime(starttime.count(), true, &startpts))
+      if (m_pSubtitleDemuxer->SeekTime(static_cast<double>(starttime.count()), true, &startpts))
         CLog::Log(LOGDEBUG, "{} - starting subtitle demuxer from: {}", __FUNCTION__,
                   starttime.count());
       else
@@ -1650,7 +1652,7 @@ void CVideoPlayer::Prepare()
                   starttime.count());
     }
 
-    m_clock.Discontinuity(DVD_MSEC_TO_TIME(starttime.count()));
+    m_clock.Discontinuity(DVD_MSEC_TO_TIME(static_cast<double>(starttime.count())));
   }
 
   UpdatePlayState(0);
@@ -2955,7 +2957,7 @@ void CVideoPlayer::QueueAutoSceneSkip(std::chrono::milliseconds seekTime)
   }
 
   CDVDMsgPlayerSeek::CMode mode;
-  mode.time = seekTime.count();
+  mode.time = static_cast<double>(seekTime.count());
   mode.backward = true;
   mode.accurate = true;
   mode.restore = false;
@@ -2968,7 +2970,8 @@ void CVideoPlayer::MarkCommBreakSkipped(const EDL::Edit& edit, std::chrono::mill
 {
   CServiceBroker::GetAnnouncementManager()->Announce(ANNOUNCEMENT::PlayerEvent{
       ANNOUNCEMENT::EVENT::PLAYER::Commercial{StringUtils::SecondsToTimeString(
-          std::chrono::duration_cast<std::chrono::seconds>(edit.end - edit.start).count(),
+          static_cast<long>(
+              std::chrono::duration_cast<std::chrono::seconds>(edit.end - edit.start).count()),
           TIME_FORMAT_MM_SS)}});
 
   // use resolved seek target, not edit.start, to also suppress
@@ -3776,7 +3779,7 @@ void CVideoPlayer::HandleMessages()
         double offset;
         offset = m_clock.GetAbsoluteClock() - m_State.timestamp;
         offset *= m_playSpeed / DVD_PLAYSPEED_NORMAL;
-        offset = DVD_TIME_TO_MSEC(offset);
+        offset = static_cast<double>(DVD_TIME_TO_MSEC(offset));
         if (offset > 1000)
           offset = 1000;
         if (offset < -1000)
@@ -4119,7 +4122,7 @@ void CVideoPlayer::ExecuteTimeSeek(int64_t target, Direction direction, bool acc
 {
   const int64_t time = GetTime();
   CDVDMsgPlayerSeek::CMode mode;
-  mode.time = target;
+  mode.time = static_cast<double>(target);
   mode.backward = direction == Direction::BACKWARD;
   mode.accurate = accurate;
   mode.restore = true;
@@ -4281,7 +4284,7 @@ std::optional<CVideoPlayer::SeekCandidate> CVideoPlayer::GetSceneSeekCandidate(i
                           * Seeking is flushed and inaccurate, just like Seek()
                           */
                          CDVDMsgPlayerSeek::CMode mode;
-                         mode.time = sceneTime;
+                         mode.time = static_cast<double>(sceneTime);
                          mode.backward = direction == Direction::BACKWARD;
                          mode.accurate = false;
                          mode.restore = false;
@@ -4610,7 +4613,7 @@ void CVideoPlayer::SetTempo(float tempo)
   tempo = floor(tempo * 100.0f + 0.5f) / 100.0f;
   if (m_processInfo->IsTempoAllowed(tempo))
   {
-    int speed = tempo * DVD_PLAYSPEED_NORMAL;
+    int speed = static_cast<int>(tempo * DVD_PLAYSPEED_NORMAL);
     CDVDMsgPlayerSetSpeed::SpeedParams params = { speed, true };
     m_messenger.Put(std::make_shared<CDVDMsgPlayerSetSpeed>(params));
 
@@ -4905,7 +4908,8 @@ bool CVideoPlayer::OpenVideoStream(CDVDStreamInfo& hint, bool reset)
                                                                          &GetStopEvent());
       if (m_bStop)
         return false;
-      m_renderManager.TriggerUpdateResolution(framerate, hint.width, hint.height, hint.stereo_mode);
+      m_renderManager.TriggerUpdateResolution(static_cast<float>(framerate), hint.width,
+                                              hint.height, hint.stereo_mode);
     }
   }
 
@@ -5801,7 +5805,7 @@ bool CVideoPlayer::SetPlayerState(const std::string& state)
 int CVideoPlayer::GetChapterCount() const
 {
   std::unique_lock lock(m_StateSection);
-  return m_State.chapters.size();
+  return static_cast<int>(m_State.chapters.size());
 }
 
 int CVideoPlayer::GetChapter() const
@@ -5926,7 +5930,7 @@ int CVideoPlayer::GetNextBookmark(std::chrono::milliseconds ts)
   while (idx < bookmarks.size() && bookmarks[idx] <= ts)
     ++idx;
 
-  return idx < bookmarks.size() ? idx : -1;
+  return idx < bookmarks.size() ? static_cast<int>(idx) : -1;
 }
 
 std::optional<std::chrono::milliseconds> CVideoPlayer::GetBookmarkPos(int idx)
@@ -6087,7 +6091,7 @@ int CalculateCurrentChapter(
   for (std::size_t i = 0; i < end; ++i)
   {
     if (currentTime >= chapters[i].second && currentTime < chapters[i + 1].second)
-      return i + 1;
+      return static_cast<int>(i + 1);
   }
   if (currentTime >= chapters[end].second)
     return static_cast<int>(end + 1);
@@ -6195,7 +6199,7 @@ void CVideoPlayer::UpdatePlayState(double timeout)
       chapterNbEnabled = true;
     }
 
-    state.time = DVD_TIME_TO_MSEC(GetCaughtUpClock());
+    state.time = static_cast<double>(DVD_TIME_TO_MSEC(GetCaughtUpClock()));
 
     state.timeMax = static_cast<double>(rawStreamLength.count());
   }
@@ -6292,8 +6296,8 @@ void CVideoPlayer::UpdatePlayState(double timeout)
         const auto now = std::chrono::steady_clock::now();
         const auto duration =
             std::chrono::duration_cast<std::chrono::milliseconds>(now - m_dvd.iDVDStillStartTime);
-        state.time = duration.count();
-        state.timeMax = m_dvd.iDVDStillTime.count();
+        state.time = static_cast<double>(duration.count());
+        state.timeMax = static_cast<double>(m_dvd.iDVDStillTime.count());
         state.isInMenu = true;
       }
       else if (IsInMenuInternal())
@@ -6408,7 +6412,9 @@ void CVideoPlayer::UpdatePlayState(double timeout)
     state.canpause = true;
   }
 
-  m_processInfo->SetPlayTimes(state.startTime, state.time, state.timeMin, state.timeMax);
+  m_processInfo->SetPlayTimes(state.startTime, static_cast<int64_t>(state.time),
+                              static_cast<int64_t>(state.timeMin),
+                              static_cast<int64_t>(state.timeMax));
 
   std::unique_lock lock(m_StateSection);
   m_State = state;
@@ -6808,8 +6814,8 @@ void CVideoPlayer::UpdateFileItemStreamDetails(CFileItem& item, UpdateStreamDeta
   SubtitleStreamInfo subtitleInfo;
   CVideoInfoTag* info = item.GetVideoInfoTag();
   GetVideoStreamInfo(CURRENT_STREAM, videoInfo);
-  info->m_streamDetails.SetStreams(videoInfo, m_processInfo->GetMaxTime() / 1000, audioInfo,
-                                   subtitleInfo, CStreamDetail::MEDIA);
+  info->m_streamDetails.SetStreams(videoInfo, static_cast<int>(m_processInfo->GetMaxTime() / 1000),
+                                   audioInfo, subtitleInfo, CStreamDetail::MEDIA);
 
   //grab all the audio and subtitle info and save it
 
@@ -7061,7 +7067,7 @@ int CVideoPlayer::GetPrograms(std::vector<ProgramInfo>& programs)
 {
   std::unique_lock lock(m_content.m_section);
   programs = m_programs;
-  return programs.size();
+  return static_cast<int>(programs.size());
 }
 
 void CVideoPlayer::SetProgram(int progId)
@@ -7072,7 +7078,7 @@ void CVideoPlayer::SetProgram(int progId)
 int CVideoPlayer::GetProgramsCount() const
 {
   std::unique_lock lock(m_content.m_section);
-  return m_programs.size();
+  return static_cast<int>(m_programs.size());
 }
 
 void CVideoPlayer::SetUpdateStreamDetails()

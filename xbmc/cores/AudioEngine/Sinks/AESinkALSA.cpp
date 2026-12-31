@@ -823,9 +823,9 @@ bool CAESinkALSA::InitializeHW(const ALSAConfig &inconfig, ALSAConfig &outconfig
     m_fragmented = true;
   }
 
-  m_originalPeriodSize   = periodSize;
-  outconfig.periodSize   = fragments * periodSize;
-  outconfig.frameSize    = snd_pcm_frames_to_bytes(m_pcm, 1);
+  m_originalPeriodSize = static_cast<unsigned int>(periodSize);
+  outconfig.periodSize = static_cast<unsigned int>(fragments * periodSize);
+  outconfig.frameSize = static_cast<unsigned int>(snd_pcm_frames_to_bytes(m_pcm, 1));
 
   m_bufferSize = (unsigned int)bufferSize;
   m_timeout    = std::ceil((double)(bufferSize * 1000) / (double)sampleRate);
@@ -920,7 +920,7 @@ unsigned int CAESinkALSA::AddPackets(uint8_t **data, unsigned int frames, unsign
     else // take care as we can come here a second time if the sink does not eat all data
       amount = (unsigned int) data_left;
 
-    int ret = snd_pcm_writei(m_pcm, buffer, amount);
+    int ret = static_cast<int>(snd_pcm_writei(m_pcm, buffer, amount));
     if (ret < 0)
     {
       CLog::Log(LOGERROR, "CAESinkALSA - snd_pcm_writei({}) {} - trying to recover", ret,
@@ -929,7 +929,7 @@ unsigned int CAESinkALSA::AddPackets(uint8_t **data, unsigned int frames, unsign
       if(ret < 0)
       {
         HandleError("snd_pcm_writei(1)", ret);
-        ret = snd_pcm_writei(m_pcm, buffer, amount);
+        ret = static_cast<int>(snd_pcm_writei(m_pcm, buffer, amount));
         if (ret < 0)
         {
           HandleError("snd_pcm_writei(2)", ret);

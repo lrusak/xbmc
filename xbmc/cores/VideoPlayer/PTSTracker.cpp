@@ -96,7 +96,7 @@ void CPtsTracker::Add(double pts)
     if (!m_haspattern)
     {
       m_haspattern = true;
-      m_patternlength = m_pattern.size();
+      m_patternlength = static_cast<int>(m_pattern.size());
 
       if (!m_lastPattern.empty() && !CheckPattern(m_lastPattern))
       {
@@ -170,7 +170,7 @@ void CPtsTracker::GetPattern(std::vector<double>& pattern)
   for (int i = 1; i <= m_ringfill / 2; i++)
   {
     //check the existing pattern length first
-    int length = checkexisting ? m_pattern.size() : i;
+    int length = checkexisting ? static_cast<int>(m_pattern.size()) : i;
 
     bool hasmatch = true;
     for (int j = 1; j <= m_ringfill / length; j++)

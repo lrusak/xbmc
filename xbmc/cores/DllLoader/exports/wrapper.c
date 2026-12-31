@@ -145,12 +145,12 @@ int __wrap_close(int fd)
 
 ssize_t __wrap_write(int fd, const void *buf, size_t count)
 {
-  return dll_write(fd, buf, count);
+  return dll_write(fd, buf, (unsigned int)count);
 }
 
 ssize_t __wrap_read(int fd, void *buf, size_t count)
 {
-  return dll_read(fd, buf, count);
+  return dll_read(fd, buf, (unsigned int)count);
 }
 
 __off_t __wrap_lseek(int filedes, __off_t offset, int whence)

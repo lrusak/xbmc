@@ -397,7 +397,9 @@ void CRenderManager::FrameMove()
         ++it;
     }
 
-    m_playerPort->UpdateRenderBuffers(m_queued.size(), m_discard.size(), m_free.size());
+    m_playerPort->UpdateRenderBuffers(static_cast<int>(m_queued.size()),
+                                      static_cast<int>(m_discard.size()),
+                                      static_cast<int>(m_free.size()));
     m_bRenderGUI = true;
   }
 
@@ -989,7 +991,9 @@ bool CRenderManager::AddVideoPicture(const VideoPicture& picture, volatile std::
   m.contentRect = picture.contentRect;
   m_queued.push_back(m_free.front());
   m_free.pop_front();
-  m_playerPort->UpdateRenderBuffers(m_queued.size(), m_discard.size(), m_free.size());
+  m_playerPort->UpdateRenderBuffers(static_cast<int>(m_queued.size()),
+                                    static_cast<int>(m_discard.size()),
+                                    static_cast<int>(m_free.size()));
 
   // signal to any waiters to check state
   if (m_presentstep == PRESENT_IDLE)
@@ -1094,7 +1098,7 @@ int CRenderManager::WaitForBuffer(volatile std::atomic_bool& bStop,
   m_overlays.Release(m_free.front());
 
   // return buffer level
-  return m_queued.size() + m_discard.size();
+  return static_cast<int>(m_queued.size() + m_discard.size());
 }
 
 void CRenderManager::PrepareNextRender()
@@ -1232,7 +1236,9 @@ void CRenderManager::PrepareNextRender()
     m_presentpts = m_Queue[idx].pts - m_displayLatency;
     m_presentevent.notifyAll();
 
-    m_playerPort->UpdateRenderBuffers(m_queued.size(), m_discard.size(), m_free.size());
+    m_playerPort->UpdateRenderBuffers(static_cast<int>(m_queued.size()),
+                                      static_cast<int>(m_discard.size()),
+                                      static_cast<int>(m_free.size()));
   }
   else if (!combined && allowEarly && renderPts > (nextFramePts - frametime))
   {
@@ -1266,8 +1272,8 @@ bool CRenderManager::GetStats(int &lateframes, double &pts, int &queued, int &di
   std::unique_lock lock(m_presentlock);
   lateframes = m_lateframes / 10;
   pts = m_presentpts;
-  queued = m_queued.size();
-  discard  = m_discard.size();
+  queued = static_cast<int>(m_queued.size());
+  discard = static_cast<int>(m_discard.size());
   return true;
 }
 

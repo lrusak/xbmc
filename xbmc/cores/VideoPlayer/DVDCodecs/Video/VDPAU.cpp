@@ -470,7 +470,7 @@ void CVideoSurfaces::Reset()
 int CVideoSurfaces::Size()
 {
   std::unique_lock lock(m_section);
-  return m_state.size();
+  return static_cast<int>(m_state.size());
 }
 
 //-----------------------------------------------------------------------------
@@ -2643,7 +2643,8 @@ void CMixer::InitCycle()
     if (m_SeenInterlaceFlag)
     {
       double ratio = (double)m_mixerInput[1].DVDPic.iDisplayHeight / m_mixerInput[1].DVDPic.iHeight;
-      m_mixerInput[1].DVDPic.iDisplayHeight = lrint(ratio*(m_mixerInput[1].DVDPic.iHeight-NUM_CROP_PIX*2));
+      m_mixerInput[1].DVDPic.iDisplayHeight = static_cast<unsigned int>(
+          lrint(ratio * (m_mixerInput[1].DVDPic.iHeight - NUM_CROP_PIX * 2)));
       m_processPicture.crop = true;
     }
   }
@@ -3345,7 +3346,8 @@ bool COutput::EnsureBufferPool()
 
   // Creation of outputSurfaces
   VdpOutputSurface outputSurface;
-  for (int i = m_bufferPool->outputSurfaces.size(); i < m_bufferPool->numOutputSurfaces; i++)
+  for (int i = static_cast<int>(m_bufferPool->outputSurfaces.size());
+       i < m_bufferPool->numOutputSurfaces; i++)
   {
     vdp_st = m_config.context->GetProcs().vdp_output_surface_create(m_config.context->GetDevice(),
                                       VDP_RGBA_FORMAT_B8G8R8A8,

@@ -1408,7 +1408,8 @@ void CActiveAE::Configure(AEAudioFormat *desiredFmt)
         CLog::Log(LOGWARNING,
                   "ActiveAE::{} - sink returned large period time of {} ms, reducing to {} ms",
                   __FUNCTION__, (int)(buffertime * 1000), (int)(MAX_BUFFER_TIME * 1000));
-        m_sinkFormat.m_frames = MAX_BUFFER_TIME * m_sinkFormat.m_sampleRate;
+        m_sinkFormat.m_frames =
+            static_cast<unsigned int>(MAX_BUFFER_TIME * m_sinkFormat.m_sampleRate);
       }
     }
   }
@@ -1432,7 +1433,7 @@ void CActiveAE::Configure(AEAudioFormat *desiredFmt)
     inputFormat.m_frameSize = inputFormat.m_channelLayout.Count() *
                               (CAEUtil::DataFormatToBits(inputFormat.m_dataFormat) >> 3);
     m_silenceBuffers = std::make_unique<CActiveAEBufferPool>(inputFormat);
-    m_silenceBuffers->Create(MAX_WATER_LEVEL*1000);
+    m_silenceBuffers->Create(static_cast<unsigned int>(MAX_WATER_LEVEL * 1000));
     sinkInputFormat = inputFormat;
     m_internalFormat = inputFormat;
 
@@ -1511,7 +1512,7 @@ void CActiveAE::Configure(AEAudioFormat *desiredFmt)
         if (!m_encoderBuffers)
         {
           m_encoderBuffers = std::make_unique<CActiveAEBufferPool>(format);
-          m_encoderBuffers->Create(MAX_WATER_LEVEL*1000);
+          m_encoderBuffers->Create(static_cast<unsigned int>(MAX_WATER_LEVEL * 1000));
         }
       }
 
@@ -1549,11 +1550,13 @@ void CActiveAE::Configure(AEAudioFormat *desiredFmt)
       if (!(*it)->m_inputBuffers)
       {
         // align input buffers with period of sink or encoder
-        (*it)->m_format.m_frames = m_internalFormat.m_frames * ((float)(*it)->m_format.m_sampleRate / m_internalFormat.m_sampleRate);
+        (*it)->m_format.m_frames = static_cast<unsigned int>(
+            m_internalFormat.m_frames *
+            ((float)(*it)->m_format.m_sampleRate / m_internalFormat.m_sampleRate));
 
         // create buffer pool
         (*it)->m_inputBuffers = std::make_unique<CActiveAEBufferPool>((*it)->m_format);
-        (*it)->m_inputBuffers->Create(MAX_CACHE_LEVEL*1000);
+        (*it)->m_inputBuffers->Create(static_cast<unsigned int>(MAX_CACHE_LEVEL * 1000));
         (*it)->m_streamSpace = (*it)->m_format.m_frameSize * (*it)->m_format.m_frames;
 
         // if input format does not follow ffmpeg channel mask, we may need to remap channels
@@ -1574,8 +1577,9 @@ void CActiveAE::Configure(AEAudioFormat *desiredFmt)
             (*it)->m_inputBuffers->m_format, outputFormat, m_settings.resampleQuality);
         (*it)->m_processingBuffers->ForceResampler((*it)->m_forceResampler);
 
-        (*it)->m_processingBuffers->Create(MAX_CACHE_LEVEL * 1000, false, m_settings.stereoupmix,
-                                           m_settings.normalizelevels, m_settings.mixSubLevel);
+        (*it)->m_processingBuffers->Create(static_cast<unsigned int>(MAX_CACHE_LEVEL * 1000), false,
+                                           m_settings.stereoupmix, m_settings.normalizelevels,
+                                           m_settings.mixSubLevel);
 
         // A stream only sends its resample ratio when it changes, so keep it
         // across a sink change
@@ -1605,19 +1609,20 @@ void CActiveAE::Configure(AEAudioFormat *desiredFmt)
         vizFormat.m_channelLayout = AE_CH_LAYOUT_2_0;
         vizFormat.m_dataFormat = AE_FMT_FLOAT;
         vizFormat.m_sampleRate = 44100;
-        vizFormat.m_frames =
+        vizFormat.m_frames = static_cast<unsigned int>(
             m_internalFormat.m_frames *
-            (static_cast<float>(vizFormat.m_sampleRate) / m_internalFormat.m_sampleRate);
+            (static_cast<float>(vizFormat.m_sampleRate) / m_internalFormat.m_sampleRate));
 
         // input buffers
         m_vizBuffersInput = std::make_unique<CActiveAEBufferPool>(m_internalFormat);
-        m_vizBuffersInput->Create(2000 + m_stats.GetMaxDelay() * 1000);
+        m_vizBuffersInput->Create(static_cast<unsigned int>(2000 + m_stats.GetMaxDelay() * 1000));
 
         // resample buffers
         m_vizBuffers = std::make_unique<CActiveAEBufferPoolResample>(m_internalFormat, vizFormat,
                                                                      m_settings.resampleQuality);
         //! @todo use cache of sync + water level
-        m_vizBuffers->Create(2000 + m_stats.GetMaxDelay() * 1000, false, false);
+        m_vizBuffers->Create(static_cast<unsigned int>(2000 + m_stats.GetMaxDelay() * 1000), false,
+                             false);
         m_vizInitialized = false;
       }
     }
@@ -1639,7 +1644,7 @@ void CActiveAE::Configure(AEAudioFormat *desiredFmt)
   {
     m_sinkBuffers = std::make_unique<CActiveAEBufferPoolResample>(sinkInputFormat, m_sinkFormat,
                                                                   m_settings.resampleQuality);
-    m_sinkBuffers->Create(MAX_WATER_LEVEL*1000, true, false);
+    m_sinkBuffers->Create(static_cast<unsigned int>(MAX_WATER_LEVEL * 1000), true, false);
   }
 
   ConfigureLowLatency();
@@ -2224,7 +2229,8 @@ bool CActiveAE::RunStages()
     {
       float buftime = (float)(*it)->m_inputBuffers->m_format.m_frames / (*it)->m_inputBuffers->m_format.m_sampleRate;
       if ((*it)->m_inputBuffers->m_format.m_dataFormat == AE_FMT_RAW)
-        buftime = (*it)->m_inputBuffers->m_format.m_streamInfo.GetDuration() / 1000;
+        buftime =
+            static_cast<float>((*it)->m_inputBuffers->m_format.m_streamInfo.GetDuration() / 1000);
       while ((time < MAX_CACHE_LEVEL || (*it)->m_streamIsBuffering) &&
              !(*it)->m_inputBuffers->m_freeSamples.empty())
       {
@@ -2420,7 +2426,8 @@ bool CActiveAE::RunStages()
             // fading
             if ((*it)->m_fadingSamples == -1)
             {
-              (*it)->m_fadingSamples = m_internalFormat.m_sampleRate * (float)(*it)->m_fadingTime / 1000.0f;
+              (*it)->m_fadingSamples = static_cast<int>(m_internalFormat.m_sampleRate *
+                                                        (float)(*it)->m_fadingTime / 1000.0f);
               if ((*it)->m_fadingSamples > 0)
                 (*it)->m_volume = (*it)->m_fadingBase;
               else
@@ -2435,7 +2442,8 @@ bool CActiveAE::RunStages()
               nb_floats = out->pkt->config.channels / out->pkt->planes;
               nb_loops = out->pkt->nb_samples;
               float delta = (*it)->m_fadingTarget - (*it)->m_fadingBase;
-              int samples = m_internalFormat.m_sampleRate * (float)(*it)->m_fadingTime / 1000.0f;
+              int samples = static_cast<int>(m_internalFormat.m_sampleRate *
+                                             (float)(*it)->m_fadingTime / 1000.0f);
               fadingStep = delta / samples;
             }
 
@@ -2504,7 +2512,8 @@ bool CActiveAE::RunStages()
             // fading
             if ((*it)->m_fadingSamples == -1)
             {
-              (*it)->m_fadingSamples = m_internalFormat.m_sampleRate * (float)(*it)->m_fadingTime / 1000.0f;
+              (*it)->m_fadingSamples = static_cast<int>(m_internalFormat.m_sampleRate *
+                                                        (float)(*it)->m_fadingTime / 1000.0f);
               (*it)->m_volume = (*it)->m_fadingBase;
             }
             if ((*it)->m_fadingSamples > 0)
@@ -2512,7 +2521,8 @@ bool CActiveAE::RunStages()
               nb_floats = mix->pkt->config.channels / mix->pkt->planes;
               nb_loops = mix->pkt->nb_samples;
               float delta = (*it)->m_fadingTarget - (*it)->m_fadingBase;
-              int samples = m_internalFormat.m_sampleRate * (float)(*it)->m_fadingTime / 1000.0f;
+              int samples = static_cast<int>(m_internalFormat.m_sampleRate *
+                                             (float)(*it)->m_fadingTime / 1000.0f);
               fadingStep = delta / samples;
             }
 
@@ -2623,7 +2633,7 @@ bool CActiveAE::RunStages()
             int64_t now = std::chrono::duration_cast<std::chrono::milliseconds>(
                               std::chrono::steady_clock::now().time_since_epoch())
                               .count();
-            int64_t timestamp = now + status.GetDelay() * 1000;
+            int64_t timestamp = static_cast<int64_t>(now + status.GetDelay() * 1000);
             busy |= m_vizBuffers->ResampleBuffers(timestamp);
             while(!m_vizBuffers->m_outputSamples.empty())
             {
@@ -2857,7 +2867,8 @@ CSampleBuffer* CActiveAE::SyncStream(CActiveAEStream *stream)
     if (m_mode == MODE_RAW)
     {
       buf->pkt->nb_samples = 0;
-      buf->pkt->pause_burst_ms = stream->m_processingBuffers->m_inputFormat.m_streamInfo.GetDuration();
+      buf->pkt->pause_burst_ms =
+          static_cast<int>(stream->m_processingBuffers->m_inputFormat.m_streamInfo.GetDuration());
     }
     else
     {
@@ -2880,7 +2891,7 @@ CSampleBuffer* CActiveAE::SyncStream(CActiveAEStream *stream)
         ret->pkt->nb_samples = 0;
         ret->pkt->pause_burst_ms = 0;
         ret->mediaSpeed = speed;
-        int framesToDelay = error / speed / 1000 * ret->pkt->config.sample_rate;
+        int framesToDelay = static_cast<int>(error / speed / 1000 * ret->pkt->config.sample_rate);
         if (framesToDelay > ret->pkt->max_nb_samples)
           framesToDelay = ret->pkt->max_nb_samples;
         if (m_mode == MODE_TRANSCODE)
@@ -2894,9 +2905,10 @@ CSampleBuffer* CActiveAE::SyncStream(CActiveAEStream *stream)
         if (m_mode == MODE_RAW)
         {
           ret->pkt->nb_samples = 0;
-          ret->pkt->pause_burst_ms = error;
+          ret->pkt->pause_burst_ms = static_cast<int>(error);
           if (error > stream->m_format.m_streamInfo.GetDuration())
-            ret->pkt->pause_burst_ms = stream->m_format.m_streamInfo.GetDuration();
+            ret->pkt->pause_burst_ms =
+                static_cast<int>(stream->m_format.m_streamInfo.GetDuration());
 
           stream->m_syncError.Correction(-ret->pkt->pause_burst_ms);
           error -= ret->pkt->pause_burst_ms;
@@ -2922,7 +2934,8 @@ CSampleBuffer* CActiveAE::SyncStream(CActiveAEStream *stream)
     else
     {
       CSampleBuffer* buf = stream->m_processingBuffers->m_outputSamples.front();
-      int framesToSkip = -error / buf->mediaSpeed / 1000 * buf->pkt->config.sample_rate;
+      int framesToSkip =
+          static_cast<int>(-error / buf->mediaSpeed / 1000 * buf->pkt->config.sample_rate);
       if (framesToSkip > buf->pkt->nb_samples)
         framesToSkip = buf->pkt->nb_samples;
       if (m_mode == MODE_TRANSCODE)
@@ -3109,7 +3122,8 @@ void CActiveAE::LoadSettings()
   m_settings.atempoThreshold = settings->GetInt(CSettings::SETTING_AUDIOOUTPUT_ATEMPOTHRESHOLD) / 100.0;
   m_settings.streamNoise = settings->GetBool(CSettings::SETTING_AUDIOOUTPUT_STREAMNOISE);
   m_settings.silenceTimeoutMinutes = settings->GetInt(CSettings::SETTING_AUDIOOUTPUT_STREAMSILENCE);
-  m_settings.mixSubLevel = settings->GetInt(CSettings::SETTING_AUDIOOUTPUT_MIXSUBLEVEL) / 100.0;
+  m_settings.mixSubLevel =
+      static_cast<float>(settings->GetInt(CSettings::SETTING_AUDIOOUTPUT_MIXSUBLEVEL) / 100.0);
   m_settings.lowLatencyMode = settings->GetBool(CSettings::SETTING_AUDIOOUTPUT_LOWLATENCY);
 }
 
