@@ -47,7 +47,7 @@ std::string unique_path(const std::string& input)
   auto randchar = [&gen]()
   {
     const std::string set = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
-    std::uniform_int_distribution<> select(0, set.size() - 1);
+    std::uniform_int_distribution<> select(0, static_cast<int>(set.size() - 1));
     return set[select(gen)];
   };
 

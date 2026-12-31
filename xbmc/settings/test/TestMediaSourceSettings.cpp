@@ -147,12 +147,12 @@ TEST(TestMediaSourceSettings, SaveString)
   CMediaSourceSettings& ms = CMediaSourceSettings::GetInstance();
   EXPECT_TRUE(ms.Load(XBMC_REF_FILE_PATH("/xbmc/settings/test/test-MediaSources.xml")));
 
-  int refprograms = ms.GetSources(MediaSection::PROGRAMS).size();
-  int reffiles = ms.GetSources(MediaSection::FILES).size();
-  int refmusic = ms.GetSources(MediaSection::MUSIC).size();
-  int refvideo = ms.GetSources(MediaSection::VIDEO).size();
-  int refpictures = ms.GetSources(MediaSection::PICTURES).size();
-  int refgames = ms.GetSources(MediaSection::GAMES).size();
+  int refprograms = static_cast<int>(ms.GetSources(MediaSection::PROGRAMS).size());
+  int reffiles = static_cast<int>(ms.GetSources(MediaSection::FILES).size());
+  int refmusic = static_cast<int>(ms.GetSources(MediaSection::MUSIC).size());
+  int refvideo = static_cast<int>(ms.GetSources(MediaSection::VIDEO).size());
+  int refpictures = static_cast<int>(ms.GetSources(MediaSection::PICTURES).size());
+  int refgames = static_cast<int>(ms.GetSources(MediaSection::GAMES).size());
 
   XFILE::CFile* file;
   file = XBMC_CREATETEMPFILE(".xml");

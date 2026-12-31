@@ -23,7 +23,7 @@ TEST(TestHttpParser, General)
                    "home=amejia&favorite+flavor=orange\r\n";
   std::string refstr, varstr;
 
-  EXPECT_EQ(a.Done, a.addBytes(str.c_str(), str.length()));
+  EXPECT_EQ(a.Done, a.addBytes(str.c_str(), static_cast<unsigned int>(str.length())));
 
   refstr = "POST";
   varstr = a.getMethod();

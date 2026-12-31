@@ -144,7 +144,7 @@ XFILE::CFile *CXBMCTestUtils::CreateCorruptedFile(std::string const& strFileName
 
   if (tmpfile && inputfile.Open(strFileName))
   {
-    srand(time(NULL));
+    srand(static_cast<unsigned int>(time(NULL)));
     while ((size = inputfile.Read(buf, sizeof(buf))) > 0)
     {
       for (i = 0; i < size; i++)

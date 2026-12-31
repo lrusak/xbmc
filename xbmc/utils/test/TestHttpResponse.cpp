@@ -23,7 +23,7 @@ TEST(TestHttpResponse, General)
              "    <p>blah blah blah</p>\r\n"
              "  </body>\r\n"
              "</html>\r\n";
-  a.SetContent(content.c_str(), content.length());
+  a.SetContent(content.c_str(), static_cast<unsigned int>(content.length()));
 
   response = a.Create();;
   EXPECT_EQ((unsigned int)210, response.size());

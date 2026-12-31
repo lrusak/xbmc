@@ -626,7 +626,7 @@ TEST_F(TestRenderBufferPoolFBOOSX, ClientFramebufferRemainsStableDuringGrowthAnd
   ASSERT_TRUE(m_pool->BeginClientFrame());
   auto client = GetClient(4, 4);
   ASSERT_NE(client, nullptr);
-  const GLuint framebuffer = client->GetCurrentFramebuffer();
+  const GLuint framebuffer = static_cast<GLuint>(client->GetCurrentFramebuffer());
   ASSERT_NE(framebuffer, 0);
   glBindFramebuffer(GL_FRAMEBUFFER, framebuffer);
 
@@ -649,7 +649,7 @@ TEST_F(TestRenderBufferPoolFBOOSX, CapturedTextureIsOpaqueAndReadableThroughGuiF
   ASSERT_TRUE(m_pool->BeginClientFrame());
   auto client = GetClient(4, 4);
   ASSERT_NE(client, nullptr);
-  const GLuint framebuffer = client->GetCurrentFramebuffer();
+  const GLuint framebuffer = static_cast<GLuint>(client->GetCurrentFramebuffer());
   glBindFramebuffer(GL_FRAMEBUFFER, framebuffer);
   glClearColor(1.0f, 0.0f, 0.0f, 0.0f);
   glClear(GL_COLOR_BUFFER_BIT);
@@ -683,7 +683,7 @@ TEST_F(TestRenderBufferPoolFBOOSX, GuiShaderSamplesCapturedTextureWithNearestAnd
   ASSERT_TRUE(m_pool->BeginClientFrame());
   auto client = GetClient(4, 4);
   ASSERT_NE(client, nullptr);
-  glBindFramebuffer(GL_FRAMEBUFFER, client->GetCurrentFramebuffer());
+  glBindFramebuffer(GL_FRAMEBUFFER, static_cast<GLuint>(client->GetCurrentFramebuffer()));
   glClearColor(1.0f, 0.0f, 0.0f, 0.0f);
   glClear(GL_COLOR_BUFFER_BIT);
   auto captured = Capture(client.get(), 4, 4);
@@ -803,7 +803,7 @@ TEST_F(TestRenderBufferPoolFBOOSX, CaptureNormalizesBothOriginsWithinLargerClien
 
     for (unsigned int height : {4u, 8u, 2u})
     {
-      glBindFramebuffer(GL_FRAMEBUFFER, framebuffer);
+      glBindFramebuffer(GL_FRAMEBUFFER, static_cast<GLuint>(framebuffer));
       glDisable(GL_SCISSOR_TEST);
       glClearColor(0, 0, 1, 0);
       glClear(GL_COLOR_BUFFER_BIT);
@@ -837,7 +837,8 @@ TEST_F(TestRenderBufferPoolFBOOSX, CaptureNormalizesBothOriginsWithinLargerClien
       glGetIntegerv(GL_VIEWPORT, viewport.data());
       EXPECT_EQ(viewport, (std::array<GLint, 4>{1, 2, 3, 4}));
       glReadBuffer(GL_COLOR_ATTACHMENT0);
-      glBindFramebuffer(GL_READ_FRAMEBUFFER, captured->GetCurrentFramebuffer());
+      glBindFramebuffer(GL_READ_FRAMEBUFFER,
+                        static_cast<GLuint>(captured->GetCurrentFramebuffer()));
       std::array<unsigned char, 4> pixel{};
       glReadPixels(0, 0, 1, 1, GL_RGBA, GL_UNSIGNED_BYTE, pixel.data());
       EXPECT_EQ(pixel, (std::array<unsigned char, 4>{255, 0, 0, 255}));
@@ -862,7 +863,7 @@ TEST_F(TestRenderBufferPoolFBOOSX, SameSizeCaptureResumesAfterFlushAcrossContext
     ASSERT_TRUE(m_pool->BeginClientFrame());
     auto client = GetClient(4, 4);
     ASSERT_NE(client, nullptr);
-    glBindFramebuffer(GL_FRAMEBUFFER, client->GetCurrentFramebuffer());
+    glBindFramebuffer(GL_FRAMEBUFFER, static_cast<GLuint>(client->GetCurrentFramebuffer()));
     glClearColor(0.0f, 1.0f, 0.0f, 0.0f);
     glClear(GL_COLOR_BUFFER_BIT);
     auto first = Capture(client.get(), 4, 4);
@@ -874,7 +875,7 @@ TEST_F(TestRenderBufferPoolFBOOSX, SameSizeCaptureResumesAfterFlushAcrossContext
     auto second = Capture(client.get(), 4, 4);
     ASSERT_NE(second, nullptr);
     EXPECT_TRUE(m_pool->IsConfigured());
-    glBindFramebuffer(GL_READ_FRAMEBUFFER, second->GetCurrentFramebuffer());
+    glBindFramebuffer(GL_READ_FRAMEBUFFER, static_cast<GLuint>(second->GetCurrentFramebuffer()));
     std::array<unsigned char, 4> pixel{};
     glReadPixels(0, 0, 1, 1, GL_RGBA, GL_UNSIGNED_BYTE, pixel.data());
     EXPECT_EQ(pixel, (std::array<unsigned char, 4>{0, 255, 0, 255}));
@@ -1298,7 +1299,7 @@ TEST_F(TestRPRendererFBOOSX, CaptureSizeChangesPresentCurrentPixelsThroughShader
   {
     SCOPED_TRACE(size);
     ASSERT_TRUE(m_pool->BeginClientFrame());
-    glBindFramebuffer(GL_FRAMEBUFFER, client->GetCurrentFramebuffer());
+    glBindFramebuffer(GL_FRAMEBUFFER, static_cast<GLuint>(client->GetCurrentFramebuffer()));
     glDisable(GL_SCISSOR_TEST);
     glClearColor(size == 4 ? 1 : 0, size == 4 ? 0 : 1, 0, 0);
     glClear(GL_COLOR_BUFFER_BIT);
@@ -1342,7 +1343,7 @@ TEST_F(TestRPRendererFBOOSX, FailedShaderPresentsCaptureAndDisablesPreset)
   ASSERT_TRUE(m_pool->BeginClientFrame());
   auto client = GetClient(4, 4);
   ASSERT_NE(client, nullptr);
-  glBindFramebuffer(GL_FRAMEBUFFER, client->GetCurrentFramebuffer());
+  glBindFramebuffer(GL_FRAMEBUFFER, static_cast<GLuint>(client->GetCurrentFramebuffer()));
   glClearColor(1, 0, 0, 0);
   glClear(GL_COLOR_BUFFER_BIT);
   auto red = Capture(client.get(), 4, 4);
@@ -1428,7 +1429,7 @@ TEST_F(TestRPRendererFBOOSX, ShaderPresentationUsesBackbufferAcrossCaptureReuseA
     ASSERT_TRUE(m_pool->BeginClientFrame());
     auto client = GetClient(4, 4);
     ASSERT_NE(client, nullptr);
-    glBindFramebuffer(GL_FRAMEBUFFER, client->GetCurrentFramebuffer());
+    glBindFramebuffer(GL_FRAMEBUFFER, static_cast<GLuint>(client->GetCurrentFramebuffer()));
     const float red = frame % 2 ? 0.5f : 0.25f;
     glClearColor(red, 0.125f, 0, 0);
     glClear(GL_COLOR_BUFFER_BIT);
@@ -1565,7 +1566,7 @@ TEST_F(TestRPRendererFBOOSX, FilteredAndUnfilteredControlsPreserveOrientationCro
     ASSERT_NE(client, nullptr);
     for (unsigned int height : {4u, 8u})
     {
-      glBindFramebuffer(GL_FRAMEBUFFER, client->GetCurrentFramebuffer());
+      glBindFramebuffer(GL_FRAMEBUFFER, static_cast<GLuint>(client->GetCurrentFramebuffer()));
       glDisable(GL_SCISSOR_TEST);
       glClearColor(0, 0, 1, 0);
       glClear(GL_COLOR_BUFFER_BIT);

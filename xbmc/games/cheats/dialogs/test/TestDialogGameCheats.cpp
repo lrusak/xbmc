@@ -472,7 +472,7 @@ TEST_F(TestDialogGameCheats, RefreshClampsRowIndexToLastRemainingRow)
     const int lastRow = FIRST_CHEAT + (getMore ? 100 : 99);
     EXPECT_EQ(dialog.GetFocusedControlID(), lastRow);
     EXPECT_TRUE(dialog.GetControl(lastRow)->HasFocus());
-    EXPECT_FLOAT_EQ(dialog.List().ScrollOffset(), getMore ? 6300 : 6230);
+    EXPECT_FLOAT_EQ(dialog.List().ScrollOffset(), getMore ? 6300.0f : 6230.0f);
     dialog.List().FinishScroll();
     EXPECT_TRUE(dialog.List().IsOnScreen(lastRow));
 

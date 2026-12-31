@@ -119,7 +119,7 @@ protected:
   {
     m_state->data.resize(FILE_SIZE);
     for (int64_t i = 0; i < FILE_SIZE; ++i)
-      m_state->data[i] = PatternAt(i);
+      m_state->data[static_cast<size_t>(i)] = PatternAt(i);
 
     CServiceBroker::RegisterDNSNameCache(std::make_shared<CDNSNameCache>());
     ASSERT_TRUE(m_webServer.Start(0, "", ""));

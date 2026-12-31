@@ -34,7 +34,7 @@ public:
   }
   bool CreateBufferObject(uint64_t size) override
   {
-    m_memory = std::make_unique<uint8_t[]>(size);
+    m_memory = std::make_unique<uint8_t[]>(static_cast<size_t>(size));
     m_fd = FAKE_FD;
     return true;
   }

@@ -658,7 +658,7 @@ void TestNfsMount::Serve(uint32_t error,
         std::vector<size_t> mountCalls{0}; // answered so far, by socket
         while (!stop)
         {
-          if (poll(sockets.data(), sockets.size(), 50) <= 0)
+          if (poll(sockets.data(), static_cast<nfds_t>(sockets.size()), 50) <= 0)
             continue;
           if (sockets[0].revents)
           {
@@ -1042,9 +1042,9 @@ protected:
   //! The test file's bytes from \p from to \p to
   static std::vector<char> Bytes(uint64_t from, uint64_t to)
   {
-    std::vector<char> data(to - from);
+    std::vector<char> data(static_cast<size_t>(to - from));
     for (uint64_t offset = from; offset < to; ++offset)
-      data[offset - from] = ByteAt(offset);
+      data[static_cast<size_t>(offset - from)] = ByteAt(offset);
     return data;
   }
 
