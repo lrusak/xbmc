@@ -3273,7 +3273,7 @@ TEST_F(TestVideoInfoScanner, ARefreshLeavesAMovieWhoseNewDefaultIsAPartOfItsStac
 // The new default is a playlist file, which a scan passes over unless it is a .strm
 TEST_F(TestVideoInfoScanner, ARefreshLeavesAMovieWhoseNewDefaultIsAPlaylistFile)
 {
-  for (const std::string& extension : {"m3u8", "pls", "strm"})
+  for (const std::string extension : {"m3u8", "pls", "strm"})
   {
     SCOPED_TRACE(extension);
     const std::string folder{Folder(m_root, "Film " + extension)};

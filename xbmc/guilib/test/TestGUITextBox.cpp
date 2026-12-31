@@ -65,7 +65,9 @@ public:
     EXPECT_EQ(1000u, m_lastRenderTime);
     EXPECT_EQ(4000u, m_autoScrollDelayTime);
     if (m_autoScrollRepeatAnim)
+    {
       EXPECT_EQ(ANIM_PROCESS_NORMAL, m_autoScrollRepeatAnim->GetQueuedProcess());
+    }
   }
 };
 

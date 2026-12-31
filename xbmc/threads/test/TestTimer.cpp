@@ -105,7 +105,9 @@ TEST(TestTimer, RestartPostponesTimeout)
   }
   ASSERT_TRUE(WaitFor([&] { return !timer.IsRunning(); }));
   if (inTime)
+  {
     EXPECT_EQ(calls, 1);
+  }
   EXPECT_GE(firedAt.load() - restartedAt, 100ms);
 }
 
