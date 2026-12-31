@@ -142,7 +142,7 @@ int CSimpleFileCache::WriteToCache(const char *pBuffer, size_t iSize)
   // when reader waits for data it will wait on the event.
   m_hDataAvailEvent->Set();
 
-  return written;
+  return static_cast<int>(written);
 }
 
 int64_t CSimpleFileCache::GetAvailableRead()
@@ -181,7 +181,7 @@ int CSimpleFileCache::ReadFromCache(char *pBuffer, size_t iMaxSize)
   if (readBytes > 0)
     m_space.Set();
 
-  return readBytes;
+  return static_cast<int>(readBytes);
 }
 
 int64_t CSimpleFileCache::WaitForData(uint32_t iMinAvail, std::chrono::milliseconds timeout)

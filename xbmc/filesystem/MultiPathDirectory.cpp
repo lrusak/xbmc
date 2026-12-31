@@ -241,7 +241,7 @@ void CMultiPathDirectory::MergeItems(CFileItemList &items)
     {
       // we have a multipath so remove the items and add the new item
       std::string newPath = ConstructMultiPath(items, stack);
-      for (unsigned int k = stack.size() - 1; k > 0; --k)
+      for (size_t k = stack.size() - 1; k > 0; --k)
         items.Remove(stack[k]);
       *(items.begin() + i) = std::make_shared<CFileItem>(*pItem1, newPath);
       CLog::Log(LOGDEBUG, "  New path: {}", CURL::GetRedacted(newPath));

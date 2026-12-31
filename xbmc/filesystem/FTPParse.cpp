@@ -48,7 +48,7 @@ void setMonFromName(struct tm& time_struct, const std::string& name)
   std::smatch match;
   if (std::regex_search(months, match, std::regex(name, std::regex_constants::icase)))
   {
-    int pos = match.position();
+    const int pos = static_cast<int>(match.position());
     if (name.size() == 3 && pos % 3 == 0)
       time_struct.tm_mon = pos / 3;
   }
@@ -86,7 +86,7 @@ void CFTPParse::setTime(const std::string& str)
     setMonFromName(time_struct, month);
 
     /* set the day of the month */
-    time_struct.tm_mday = std::stol(day);
+    time_struct.tm_mday = std::stoi(day);
 
     time_t t = time(NULL);
     struct tm *current_time;
@@ -99,8 +99,8 @@ void CFTPParse::setTime(const std::string& str)
     if (std::regex_match(year, match, std::regex("(\\d{2}):(\\d{2})")))
     {
       /* set the hour and minute */
-      time_struct.tm_hour = std::stol(match[1].str());
-      time_struct.tm_min = std::stol(match[2].str());
+      time_struct.tm_hour = std::stoi(match[1].str());
+      time_struct.tm_min = std::stoi(match[2].str());
 
       /* set the year */
       if ((current_time->tm_mon - time_struct.tm_mon < 0) ||
@@ -137,16 +137,16 @@ void CFTPParse::setTime(const std::string& str)
     setMonFromName(time_struct, month);
 
     /* set the day of the month and year */
-    time_struct.tm_mday = std::stol(day);
-    time_struct.tm_year = std::stol(year) - 1900;
+    time_struct.tm_mday = std::stoi(day);
+    time_struct.tm_year = std::stoi(year) - 1900;
 
     /* set the hour and minute */
-    time_struct.tm_hour = std::stol(hour);
-    time_struct.tm_min = std::stol(minute);
+    time_struct.tm_hour = std::stoi(hour);
+    time_struct.tm_min = std::stoi(minute);
 
     /* set the second if given*/
     if (!second.empty())
-      time_struct.tm_sec = std::stol(second);
+      time_struct.tm_sec = std::stoi(second);
   }
   // Regex to read MSDOS time format
   else if (std::regex_match(str, match,
@@ -165,8 +165,8 @@ void CFTPParse::setTime(const std::string& str)
     auto am_or_pm = match[6].str();
 
     /* set the month and the day of the month */
-    time_struct.tm_mon = std::stol(month) - 1;
-    time_struct.tm_mday = std::stol(day);
+    time_struct.tm_mon = std::stoi(month) - 1;
+    time_struct.tm_mday = std::stoi(day);
 
     /* set the year */
     time_struct.tm_year = std::stoi(year);

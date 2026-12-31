@@ -177,8 +177,8 @@ int64_t CZipFile::Seek(int64_t iFilePosition, int iWhence)
         m_ZStream.total_out = 0;
         while (m_iFilePos < iFilePosition)
         {
-          const ssize_t iToRead =
-              (iFilePosition - m_iFilePos) > blockSize ? blockSize : iFilePosition - m_iFilePos;
+          const ssize_t iToRead = static_cast<ssize_t>(
+              (iFilePosition - m_iFilePos) > blockSize ? blockSize : iFilePosition - m_iFilePos);
           if (Read(buf.data(), iToRead) != iToRead)
             return -1;
         }
@@ -196,7 +196,8 @@ int64_t CZipFile::Seek(int64_t iFilePosition, int iWhence)
       iFilePosition += m_iFilePos;
       while (m_iFilePos < iFilePosition)
       {
-        ssize_t iToRead = (iFilePosition - m_iFilePos)>blockSize ? blockSize : iFilePosition - m_iFilePos;
+        ssize_t iToRead = static_cast<ssize_t>(
+            (iFilePosition - m_iFilePos) > blockSize ? blockSize : iFilePosition - m_iFilePos);
         if (Read(buf.data(), iToRead) != iToRead)
           return -1;
       }
@@ -343,7 +344,7 @@ ssize_t CZipFile::Read(void* lpBuf, size_t uiBufSize)
     if (m_iFilePos < 0 || static_cast<uint64_t>(m_iFilePos) >= mZipItem.csize)
       return 0;
     if (uiBufSize + static_cast<uint64_t>(m_iFilePos) > mZipItem.csize)
-      uiBufSize = mZipItem.csize - m_iFilePos;
+      uiBufSize = static_cast<size_t>(mZipItem.csize - m_iFilePos);
 
     if (uiBufSize == 0)
       return 0; // we are past eof, this shouldn't happen but test anyway

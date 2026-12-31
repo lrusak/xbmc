@@ -173,7 +173,7 @@ bool CFile::Copy(const CURL& url2, const CURL& dest, XFILE::IFileCallback* pCall
         float averageSpeed = llPos / end;
         int ipercent = 0;
         if(llFileSize)
-          ipercent = 100 * llPos / llFileSize;
+          ipercent = static_cast<int>(100 * llPos / llFileSize);
 
         if(!pCallback->OnFileCallback(pContext, ipercent, averageSpeed))
         {
@@ -616,14 +616,14 @@ ssize_t CFile::Read(void *lpBuf, size_t uiBufSize)
         (char *)lpBuf, std::min<std::streamsize>((std::streamsize)uiBufSize,
                                                   m_pBuffer->in_avail()));
       if (m_bitStreamStats && nBytes>0)
-        m_bitStreamStats->AddSampleBytes(nBytes);
+        m_bitStreamStats->AddSampleBytes(static_cast<unsigned int>(nBytes));
       return nBytes;
     }
     else
     {
       const ssize_t nBytes = m_pBuffer->sgetn((char*)lpBuf, uiBufSize);
       if (m_bitStreamStats && nBytes>0)
-        m_bitStreamStats->AddSampleBytes(nBytes);
+        m_bitStreamStats->AddSampleBytes(static_cast<unsigned int>(nBytes));
       return nBytes;
     }
   }
@@ -634,7 +634,7 @@ ssize_t CFile::Read(void *lpBuf, size_t uiBufSize)
     {
       const ssize_t nBytes = m_pFile->Read(lpBuf, uiBufSize);
       if (m_bitStreamStats && nBytes>0)
-        m_bitStreamStats->AddSampleBytes(nBytes);
+        m_bitStreamStats->AddSampleBytes(static_cast<unsigned int>(nBytes));
       return nBytes;
     }
     else
@@ -653,7 +653,7 @@ ssize_t CFile::Read(void *lpBuf, size_t uiBufSize)
         done+=curr;
       }
       if (m_bitStreamStats && done > 0)
-        m_bitStreamStats->AddSampleBytes(done);
+        m_bitStreamStats->AddSampleBytes(static_cast<unsigned int>(done));
       return done;
     }
   }
@@ -1193,7 +1193,7 @@ CFileStreamBuffer::pos_type CFileStreamBuffer::seekoff(
   // try to seek within buffer
   if(gptr()+offset2 >= eback() && gptr()+offset2 < egptr())
   {
-    gbump(offset2);
+    gbump(static_cast<int>(offset2));
     return pos + offset2;
   }
 
