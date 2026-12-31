@@ -27,7 +27,8 @@ TEST(TestAEPackIEC61937, ADtsHdFrameThatFitsItsBurstIsPacked)
   std::vector<uint8_t> frame(8000, 0x11);
   std::vector<uint8_t> dest(MAX_IEC61937_PACKET + GUARD, CANARY);
 
-  EXPECT_EQ(8192, CAEPackIEC61937::PackDTSHD(frame.data(), frame.size(), dest.data(), 2048));
+  EXPECT_EQ(8192, CAEPackIEC61937::PackDTSHD(frame.data(), static_cast<unsigned int>(frame.size()),
+                                             dest.data(), 2048));
 }
 
 //! A DTS-HD MA frame at peak bit rate taken for HRA: 8320 bytes into an 8192-byte burst. The
@@ -37,7 +38,8 @@ TEST(TestAEPackIEC61937, ADtsHdFrameLargerThanItsBurstIsDropped)
   std::vector<uint8_t> frame(8320, 0x11);
   std::vector<uint8_t> dest(MAX_IEC61937_PACKET + GUARD, CANARY);
 
-  EXPECT_EQ(0, CAEPackIEC61937::PackDTSHD(frame.data(), frame.size(), dest.data(), 2048));
+  EXPECT_EQ(0, CAEPackIEC61937::PackDTSHD(frame.data(), static_cast<unsigned int>(frame.size()),
+                                          dest.data(), 2048));
   for (unsigned int i = 0; i < dest.size(); ++i)
     ASSERT_EQ(CANARY, dest[i]) << "byte " << i << " written";
 }
@@ -48,7 +50,8 @@ TEST(TestAEPackIEC61937, ABurstLargerThanTheDestinationBufferIsDropped)
   std::vector<uint8_t> frame(1000, 0x11);
   std::vector<uint8_t> dest(MAX_IEC61937_PACKET + GUARD, CANARY);
 
-  EXPECT_EQ(0, CAEPackIEC61937::PackDTSHD(frame.data(), frame.size(), dest.data(), 16384));
+  EXPECT_EQ(0, CAEPackIEC61937::PackDTSHD(frame.data(), static_cast<unsigned int>(frame.size()),
+                                          dest.data(), 16384));
   for (unsigned int i = MAX_IEC61937_PACKET; i < dest.size(); ++i)
     ASSERT_EQ(CANARY, dest[i]) << "byte " << i << " written past the destination buffer";
 }
@@ -59,10 +62,18 @@ TEST(TestAEPackIEC61937, OddSizedFramesDoNotReadPastInputBuffer)
   std::vector<uint8_t> dest(MAX_IEC61937_PACKET, CANARY);
 
   // Short AC-3 (< 6 bytes) and odd lengths must not read past oddFrame.size()
-  EXPECT_GT(CAEPackIEC61937::PackAC3(oddFrame.data(), oddFrame.size(), dest.data()), 0);
-  EXPECT_GT(CAEPackIEC61937::PackEAC3(oddFrame.data(), oddFrame.size(), dest.data()), 0);
-  EXPECT_GT(CAEPackIEC61937::PackTrueHD(oddFrame.data(), oddFrame.size(), dest.data()), 0);
-  EXPECT_EQ(8192, CAEPackIEC61937::PackDTSHD(oddFrame.data(), oddFrame.size(), dest.data(), 2048));
+  EXPECT_GT(CAEPackIEC61937::PackAC3(oddFrame.data(), static_cast<unsigned int>(oddFrame.size()),
+                                     dest.data()),
+            0);
+  EXPECT_GT(CAEPackIEC61937::PackEAC3(oddFrame.data(), static_cast<unsigned int>(oddFrame.size()),
+                                      dest.data()),
+            0);
+  EXPECT_GT(CAEPackIEC61937::PackTrueHD(oddFrame.data(), static_cast<unsigned int>(oddFrame.size()),
+                                        dest.data()),
+            0);
+  EXPECT_EQ(8192,
+            CAEPackIEC61937::PackDTSHD(oddFrame.data(), static_cast<unsigned int>(oddFrame.size()),
+                                       dest.data(), 2048));
 }
 
 TEST(TestAEPackIEC61937, PackDtsHdPrefixMatchesStagingBuffer)
@@ -83,12 +94,12 @@ TEST(TestAEPackIEC61937, PackDtsHdPrefixMatchesStagingBuffer)
     std::vector<uint8_t> expected(MAX_IEC61937_PACKET, CANARY);
     std::vector<uint8_t> actual(MAX_IEC61937_PACKET, CANARY);
 
-    const int expectedSize =
-        CAEPackIEC61937::PackDTSHD(staged.data(), staged.size(), expected.data(), 2048);
+    const int expectedSize = CAEPackIEC61937::PackDTSHD(
+        staged.data(), static_cast<unsigned int>(staged.size()), expected.data(), 2048);
     const std::array<uint16_t, 6> prefix{0x0100, 0,      0,
                                          0,      0xfefe, static_cast<uint16_t>(payloadSize)};
-    const int actualSize =
-        CAEPackIEC61937::PackDTSHD(payload.data(), payload.size(), actual.data(), 2048, prefix);
+    const int actualSize = CAEPackIEC61937::PackDTSHD(
+        payload.data(), static_cast<unsigned int>(payload.size()), actual.data(), 2048, prefix);
 
     EXPECT_EQ(expectedSize, actualSize);
     EXPECT_EQ(expected, actual);

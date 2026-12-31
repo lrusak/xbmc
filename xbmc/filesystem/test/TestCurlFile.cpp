@@ -172,7 +172,7 @@ private:
         if (!WaitReadable(client))
           continue;
         char buffer[4096];
-        const int read = recv(client, buffer, sizeof(buffer), 0);
+        const int read = static_cast<int>(recv(client, buffer, sizeof(buffer), 0));
         if (read <= 0)
           break;
         received.append(buffer, read);

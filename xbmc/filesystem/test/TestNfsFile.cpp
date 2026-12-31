@@ -1042,9 +1042,9 @@ protected:
   //! The test file's bytes from \p from to \p to
   static std::vector<char> Bytes(uint64_t from, uint64_t to)
   {
-    std::vector<char> data(to - from);
+    std::vector<char> data(static_cast<size_t>(to - from));
     for (uint64_t offset = from; offset < to; ++offset)
-      data[offset - from] = ByteAt(offset);
+      data[static_cast<size_t>(offset - from)] = ByteAt(offset);
     return data;
   }
 

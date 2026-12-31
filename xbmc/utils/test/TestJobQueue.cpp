@@ -249,7 +249,8 @@ TEST_F(TestJobQueue, DestructionWaitsForACallbackInProgress)
                           destroyed = true;
                         }};
 
-  EXPECT_FALSE(poll(NOT_IDLE.count(), [&destroyed]() { return destroyed.load(); }));
+  EXPECT_FALSE(poll(static_cast<unsigned int>(NOT_IDLE.count()),
+                    [&destroyed]() { return destroyed.load(); }));
 
   shared.release = true;
   EXPECT_TRUE(poll([&destroyed]() { return destroyed.load(); }));

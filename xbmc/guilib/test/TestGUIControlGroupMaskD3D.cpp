@@ -554,7 +554,7 @@ TEST_P(TestGUIControlGroupMaskD3DWindows, DisjointNestedMasksRecoverFromExhausti
     for (int side = 0; side < 2; ++side)
     {
       auto* outer = new CRotatingMask;
-      const float position = side == 0 ? 24 : 88;
+      const float position = side == 0 ? 24.0f : 88.0f;
       outer->SetPosition(position, position);
       outer->SetWidth(16);
       outer->SetHeight(16);

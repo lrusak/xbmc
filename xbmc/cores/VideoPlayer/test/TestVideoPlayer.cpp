@@ -109,9 +109,10 @@ public:
     }
     m_messenger.Init();
     m_Edl.ResetLastEditTime();
-    m_clock.Discontinuity(DVD_MSEC_TO_TIME((timeInFile - sinceUpdate).count()));
+    m_clock.Discontinuity(
+        DVD_MSEC_TO_TIME(static_cast<double>((timeInFile - sinceUpdate).count())));
     UpdatePlayState(0);
-    m_clock.Discontinuity(DVD_MSEC_TO_TIME(timeInFile.count()));
+    m_clock.Discontinuity(DVD_MSEC_TO_TIME(static_cast<double>(timeInFile.count())));
     CheckAutoSceneSkip();
 
     std::shared_ptr<CDVDMsg> msg;

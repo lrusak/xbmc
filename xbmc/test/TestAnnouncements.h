@@ -60,14 +60,14 @@ private:
   template<class Event>
   long Count(KODI::MEDIA::TYPE type, int id) const
   {
-    return std::ranges::count_if(m_announcementQueue,
-                                 [type, id](const ANNOUNCEMENT::Announcement& announcement)
-                                 {
-                                   const auto* library{
-                                       std::get_if<ANNOUNCEMENT::VideoLibraryEvent>(&announcement)};
-                                   const auto* event{std::get_if<Event>(library)};
-                                   return event && event->type == type && event->id == id;
-                                 });
+    return static_cast<long>(std::ranges::count_if(
+        m_announcementQueue,
+        [type, id](const ANNOUNCEMENT::Announcement& announcement)
+        {
+          const auto* library{std::get_if<ANNOUNCEMENT::VideoLibraryEvent>(&announcement)};
+          const auto* event{std::get_if<Event>(library)};
+          return event && event->type == type && event->id == id;
+        }));
   }
 };
 

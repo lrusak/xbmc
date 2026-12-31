@@ -112,7 +112,7 @@ TYPED_TEST(EmptyTagParser, EmptyProperties) {
   TypeParam *tg  = &this->value_;
   CMusicInfoTag tag;
   PropertyMap props;
-  int tagcount = end(tags) - tags;
+  int tagcount = static_cast<int>(end(tags) - tags);
   for(int i = 0; i < tagcount; i++) {
     props.insert(tags[i], StringList());
   }
@@ -128,7 +128,7 @@ TYPED_TEST(TestTagParser, FooProperties) {
   TypeParam *tg  = &this->value_;
   CMusicInfoTag tag;
   PropertyMap props;
-  int tagcount = end(tags) - tags;
+  int tagcount = static_cast<int>(end(tags) - tags);
   for(int i = 0; i < tagcount; i++) {
     props.insert(tags[i], String("foo"));
   }

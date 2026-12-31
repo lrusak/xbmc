@@ -74,14 +74,17 @@ TEST(TestCueDocument, LoadTracks)
   static const auto duration = std::array{241, 213, 100};
   for (size_t i = 0; i < 3; ++i)
   {
-    EXPECT_EQ(scannedItems[i]->GetPath(), "The Dark Side Of The Moon.mp3");
-    ASSERT_TRUE(scannedItems[i]->GetMusicInfoTag() != nullptr);
-    EXPECT_EQ(scannedItems[i]->GetMusicInfoTag()->GetArtist(), std::vector{"Pink Floyd"s});
-    EXPECT_EQ(scannedItems[i]->GetMusicInfoTag()->GetAlbumArtist(), std::vector{"Pink Floyd"s});
-    EXPECT_EQ(scannedItems[i]->GetMusicInfoTag()->GetCueSheet(), "TestCueSheet"s);
-    EXPECT_EQ(scannedItems[i]->GetMusicInfoTag()->GetGenre(), std::vector{"TestGenre"s});
-    EXPECT_EQ(scannedItems[i]->GetMusicInfoTag()->GetTitle(), trackNames[i]);
-    EXPECT_EQ(scannedItems[i]->GetMusicInfoTag()->GetTrackNumber(), i + 1);
-    EXPECT_EQ(scannedItems[i]->GetMusicInfoTag()->GetDuration(), duration[i]);
+    EXPECT_EQ(scannedItems[static_cast<int>(i)]->GetPath(), "The Dark Side Of The Moon.mp3");
+    ASSERT_TRUE(scannedItems[static_cast<int>(i)]->GetMusicInfoTag() != nullptr);
+    EXPECT_EQ(scannedItems[static_cast<int>(i)]->GetMusicInfoTag()->GetArtist(),
+              std::vector{"Pink Floyd"s});
+    EXPECT_EQ(scannedItems[static_cast<int>(i)]->GetMusicInfoTag()->GetAlbumArtist(),
+              std::vector{"Pink Floyd"s});
+    EXPECT_EQ(scannedItems[static_cast<int>(i)]->GetMusicInfoTag()->GetCueSheet(), "TestCueSheet"s);
+    EXPECT_EQ(scannedItems[static_cast<int>(i)]->GetMusicInfoTag()->GetGenre(),
+              std::vector{"TestGenre"s});
+    EXPECT_EQ(scannedItems[static_cast<int>(i)]->GetMusicInfoTag()->GetTitle(), trackNames[i]);
+    EXPECT_EQ(scannedItems[static_cast<int>(i)]->GetMusicInfoTag()->GetTrackNumber(), i + 1);
+    EXPECT_EQ(scannedItems[static_cast<int>(i)]->GetMusicInfoTag()->GetDuration(), duration[i]);
   }
 }

@@ -64,9 +64,9 @@ long PlainHttpWarnings(const std::vector<AddonInfoPtr>& repositories)
   logger->sinks().pop_back();
 
   const auto lines{sink->last_formatted()};
-  return std::ranges::count_if(
+  return static_cast<long>(std::ranges::count_if(
       lines, [](const std::string& line)
-      { return line.find("repository.test.plainhttp uses plain HTTP") != std::string::npos; });
+      { return line.find("repository.test.plainhttp uses plain HTTP") != std::string::npos; }));
 }
 
 namespace fs = std::filesystem;
