@@ -112,8 +112,8 @@ void CGUIDialogTextViewer::ShowForFile(const std::string& path, bool useMonoFont
     std::string data;
     try
     {
-      data.resize(file.GetLength()+1);
-      file.Read(data.data(), file.GetLength());
+      data.resize(static_cast<size_t>(file.GetLength() + 1));
+      file.Read(data.data(), static_cast<size_t>(file.GetLength()));
       CGUIDialogTextViewer* pDialog = CServiceBroker::GetGUI()->GetWindowManager().GetWindow<CGUIDialogTextViewer>(WINDOW_DIALOG_TEXT_VIEWER);
       pDialog->SetHeading(URIUtils::GetFileName(path));
       pDialog->SetText(data);

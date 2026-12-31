@@ -312,14 +312,14 @@ bool CONTEXTMENU::ShowFor(const std::shared_ptr<CFileItem>& fileItem, const CCon
       ++i;
     }
   }
-  const int propertyMenuSize = buttons.size();
+  const int propertyMenuSize = static_cast<int>(buttons.size());
 
   if (menuItems.empty() && propertyMenuSize == 0)
     return true;
 
   buttons.reserve(menuItems.size());
   for (size_t i = 0; i < menuItems.size(); ++i)
-    buttons.Add(i, menuItems[i]->GetLabel(*fileItem));
+    buttons.Add(static_cast<unsigned int>(i), menuItems[i]->GetLabel(*fileItem));
 
   int selected = CGUIDialogContextMenu::Show(buttons);
   if (selected < 0 || selected >= static_cast<int>(buttons.size()))

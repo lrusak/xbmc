@@ -104,13 +104,13 @@ typedef struct SScanSettings
      \param contentOverride content type of the item. Defaults to CONTENT_NONE (which is ignored).
      \return database id of the added item, or -1 on failure.
      */
-    long AddVideo(CFileItem* pItem,
-                  const ADDON::ScraperPtr& scraper,
-                  bool videoFolder = false,
-                  bool useLocal = true,
-                  const CVideoInfoTag* showInfo = nullptr,
-                  bool libraryImport = false,
-                  ADDON::ContentType contentOverride = ADDON::ContentType::NONE);
+    int AddVideo(CFileItem* pItem,
+                 const ADDON::ScraperPtr& scraper,
+                 bool videoFolder = false,
+                 bool useLocal = true,
+                 const CVideoInfoTag* showInfo = nullptr,
+                 bool libraryImport = false,
+                 ADDON::ContentType contentOverride = ADDON::ContentType::NONE);
 
     /*! \brief Retrieve information for a list of items and add them to the database.
      \param items list of items to retrieve info for.
@@ -237,7 +237,7 @@ typedef struct SScanSettings
      which isn't then worked out again
      */
     InfoRet RetrieveInfoForEpisodes(CFileItem* item,
-                                    long showID,
+                                    int showID,
                                     EPISODELIST& files,
                                     const ADDON::ScraperPtr& scraper,
                                     bool useLocal,

@@ -1826,7 +1826,7 @@ void CTeletextDecoder::Showlink(int column, int linkpage)
   if (m_txtCache->ADIPTable[linkpage][0])
   {
     m_RenderInfo.PosX = column*width;
-    int l = strlen(m_txtCache->ADIPTable[linkpage]);
+    int l = static_cast<int>(strlen(m_txtCache->ADIPTable[linkpage]));
 
     if (l > 9) /* smaller font, if no space for one half space at front and end */
       SetFontWidth(oldfontwidth * 10 / (l+1));

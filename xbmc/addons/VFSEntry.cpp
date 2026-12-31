@@ -291,7 +291,7 @@ int CVFSEntry::Stat(const CURL& url, struct __stat64* buffer) const
 
   *buffer = {};
   buffer->st_dev = statBuffer.deviceId;
-  buffer->st_ino = statBuffer.fileSerialNumber;
+  buffer->st_ino = static_cast<decltype(buffer->st_ino)>(statBuffer.fileSerialNumber);
   buffer->st_size = statBuffer.size;
   buffer->st_atime = statBuffer.accessTime;
   buffer->st_mtime = statBuffer.modificationTime;

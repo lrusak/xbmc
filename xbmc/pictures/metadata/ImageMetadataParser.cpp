@@ -225,7 +225,7 @@ void CImageMetadataParser::ExtractExif(Exiv2::ExifData& exifData)
     else if (exifKey == "Exif.Photo.ApertureValue")
     {
       m_imageMetadata->exifInfo.ApertureFNumber =
-          static_cast<double>(it->value().toFloat()) * log(2.0) * 0.5;
+          static_cast<float>(static_cast<double>(it->value().toFloat()) * log(2.0) * 0.5);
     }
     else if (exifKey == "Exif.Photo.MaxApertureValue")
     {
@@ -233,7 +233,7 @@ void CImageMetadataParser::ExtractExif(Exiv2::ExifData& exifData)
       // have appropriate aperture information yet.
       if (m_imageMetadata->exifInfo.ApertureFNumber == 0)
         m_imageMetadata->exifInfo.ApertureFNumber =
-            static_cast<double>(it->value().toFloat()) * log(2.0) * 0.5;
+            static_cast<float>(static_cast<double>(it->value().toFloat()) * log(2.0) * 0.5);
     }
     else if (exifKey == "Exif.Photo.ShutterSpeedValue")
     {
@@ -242,7 +242,7 @@ void CImageMetadataParser::ExtractExif(Exiv2::ExifData& exifData)
       if (m_imageMetadata->exifInfo.ExposureTime == 0)
       {
         m_imageMetadata->exifInfo.ExposureTime =
-            1 / exp(static_cast<double>(it->value().toFloat()) * log(2.0));
+            static_cast<float>(1 / exp(static_cast<double>(it->value().toFloat()) * log(2.0)));
       }
     }
     else if (exifKey == "Exif.Photo.ExposureBiasValue")

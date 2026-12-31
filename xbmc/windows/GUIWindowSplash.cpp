@@ -45,8 +45,9 @@ void CGUIWindowSplash::Render()
   if (!m_image)
     return;
 
-  m_image->SetWidth(CServiceBroker::GetWinSystem()->GetGfxContext().GetWidth());
-  m_image->SetHeight(CServiceBroker::GetWinSystem()->GetGfxContext().GetHeight());
+  m_image->SetWidth(static_cast<float>(CServiceBroker::GetWinSystem()->GetGfxContext().GetWidth()));
+  m_image->SetHeight(
+      static_cast<float>(CServiceBroker::GetWinSystem()->GetGfxContext().GetHeight()));
   m_image->AllocResources();
   m_image->Render();
   m_image->FreeResources();

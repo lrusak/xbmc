@@ -245,7 +245,7 @@ void CDatabase::Split(const std::string& strFileNameAndPath,
 {
   strFileName = "";
   strPath = "";
-  int i = strFileNameAndPath.size() - 1;
+  int i = static_cast<int>(strFileNameAndPath.size() - 1);
   while (i > 0)
   {
     char ch = strFileNameAndPath[i];

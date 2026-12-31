@@ -203,8 +203,8 @@ void CCueDocument::GetSongs(std::vector<CSong>& songs)
         aSong.iEndOffset = track.iEndTime;
         if (aSong.iEndOffset)
           // Convert offset in frames (75 per second) to duration in whole seconds with rounding
-          aSong.iDuration =
-              CUtil::ConvertMilliSecsToSecsIntRounded(aSong.iEndOffset - aSong.iStartOffset);
+          aSong.iDuration = static_cast<int>(
+              CUtil::ConvertMilliSecsToSecsIntRounded(aSong.iEndOffset - aSong.iStartOffset));
         else
           aSong.iDuration = 0;
 
@@ -433,7 +433,7 @@ int CCueDocument::ExtractTimeFromIndex(const std::string &index)
   int secs = atoi(time[1].c_str());
   int frames = atoi(time[2].c_str());
 
-  return CUtil::ConvertSecsToMilliSecs(mins*60 + secs) + frames * 1000 / 75;
+  return static_cast<int>(CUtil::ConvertSecsToMilliSecs(mins * 60 + secs) + frames * 1000 / 75);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////
@@ -516,8 +516,8 @@ bool CCueDocument::LoadTracks(CFileItemList& scannedItems, const CFileItem& item
 
       if (!song.iDuration && tag.GetDuration() > 0)
       { // must be the last song
-        song.iDuration = CUtil::ConvertMilliSecsToSecsIntRounded(
-            CUtil::ConvertSecsToMilliSecs(tag.GetDuration()) - song.iStartOffset);
+        song.iDuration = static_cast<int>(CUtil::ConvertMilliSecsToSecsIntRounded(
+            CUtil::ConvertSecsToMilliSecs(tag.GetDuration()) - song.iStartOffset));
       }
       if (tag.Loaded() && oneFilePerTrack &&
           !(tag.GetAlbum().empty() || tag.GetArtist().empty() || tag.GetTitle().empty()))

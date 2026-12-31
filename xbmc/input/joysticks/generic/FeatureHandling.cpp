@@ -74,7 +74,7 @@ unsigned int CJoystickFeature::MotionTimeMs() const
   auto now = std::chrono::steady_clock::now();
   auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(now - m_motionStartTimeMs);
 
-  return duration.count();
+  return static_cast<unsigned int>(duration.count());
 }
 
 // --- CScalarFeature ----------------------------------------------------------

@@ -140,7 +140,7 @@ void CGUIDialogExtendedProgressBar::UpdateState(unsigned int currentTime)
 
     // ensure the current item is in our range
     if (m_iCurrentItem >= m_handles.size())
-      m_iCurrentItem = m_handles.size() - 1;
+      m_iCurrentItem = static_cast<unsigned int>(m_handles.size() - 1);
 
     // update the current item ptr
     if (currentTime > m_iLastSwitchTime &&

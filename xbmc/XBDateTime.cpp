@@ -239,7 +239,7 @@ void CDateTimeSpan::SetFromPeriod(const std::string &period)
       days *= 31;
   }
 
-  SetDateTimeSpan(days, 0, 0, 0);
+  SetDateTimeSpan(static_cast<int>(days), 0, 0, 0);
 }
 
 /////////////////////////////////////////////////
@@ -761,7 +761,7 @@ bool CDateTime::SetFromDateString(const std::string &date)
   if (!months[j])
     return false;
 
-  return SetDateTime(atol(strYear.c_str()),j+1,atol(strDay.c_str()),0,0,0);
+  return SetDateTime(std::atoi(strYear.c_str()), j + 1, std::atoi(strDay.c_str()), 0, 0, 0);
 }
 
 int CDateTime::GetDay() const
@@ -1132,7 +1132,7 @@ bool CDateTime::SetFromRFC1123DateTime(const std::string &dateTime)
   if (date.size() != 29)
     return false;
 
-  int day  = strtol(date.substr(5, 2).c_str(), NULL, 10);
+  int day = std::atoi(date.substr(5, 2).c_str());
 
   std::string strMonth = date.substr(8, 3);
   int month = 0;
@@ -1148,10 +1148,10 @@ bool CDateTime::SetFromRFC1123DateTime(const std::string &dateTime)
   if (month < 1)
     return false;
 
-  int year = strtol(date.substr(12, 4).c_str(), NULL, 10);
-  int hour = strtol(date.substr(17, 2).c_str(), NULL, 10);
-  int min  = strtol(date.substr(20, 2).c_str(), NULL, 10);
-  int sec  = strtol(date.substr(23, 2).c_str(), NULL, 10);
+  int year = std::atoi(date.substr(12, 4).c_str());
+  int hour = std::atoi(date.substr(17, 2).c_str());
+  int min = std::atoi(date.substr(20, 2).c_str());
+  int sec = std::atoi(date.substr(23, 2).c_str());
 
   return SetDateTime(year, month, day, hour, min, sec);
 }
@@ -1326,17 +1326,17 @@ std::string CDateTime::GetAsLocalizedTime(const std::string &format, bool withSe
     {
       int partLength=0;
 
-      int pos=strFormat.find_first_not_of(c,i+1);
+      int pos = static_cast<int>(strFormat.find_first_not_of(c, i + 1));
       if (pos>-1)
       {
         // Get length of the hour mask, eg. HH
-        partLength=pos-i;
+        partLength = static_cast<int>(pos - i);
         i=pos-1;
       }
       else
       {
         // mask ends at the end of the string, extract it
-        partLength=length-i;
+        partLength = static_cast<int>(length - i);
         i=length;
       }
 
@@ -1362,17 +1362,17 @@ std::string CDateTime::GetAsLocalizedTime(const std::string &format, bool withSe
     {
       int partLength=0;
 
-      int pos=strFormat.find_first_not_of(c,i+1);
+      int pos = static_cast<int>(strFormat.find_first_not_of(c, i + 1));
       if (pos>-1)
       {
         // Get length of the minute mask, eg. mm
-        partLength=pos-i;
+        partLength = static_cast<int>(pos - i);
         i=pos-1;
       }
       else
       {
         // mask ends at the end of the string, extract it
-        partLength=length-i;
+        partLength = static_cast<int>(length - i);
         i=length;
       }
 
@@ -1389,17 +1389,17 @@ std::string CDateTime::GetAsLocalizedTime(const std::string &format, bool withSe
     {
       int partLength=0;
 
-      int pos=strFormat.find_first_not_of(c,i+1);
+      int pos = static_cast<int>(strFormat.find_first_not_of(c, i + 1));
       if (pos>-1)
       {
         // Get length of the seconds mask, eg. ss
-        partLength=pos-i;
+        partLength = static_cast<int>(pos - i);
         i=pos-1;
       }
       else
       {
         // mask ends at the end of the string, extract it
-        partLength=length-i;
+        partLength = static_cast<int>(length - i);
         i=length;
       }
 
@@ -1419,7 +1419,7 @@ std::string CDateTime::GetAsLocalizedTime(const std::string &format, bool withSe
     }
     else if (c=='x') // add meridiem symbol
     {
-      int pos=strFormat.find_first_not_of(c,i+1);
+      int pos = static_cast<int>(strFormat.find_first_not_of(c, i + 1));
       if (pos>-1)
       {
         // Get length of the meridiem mask

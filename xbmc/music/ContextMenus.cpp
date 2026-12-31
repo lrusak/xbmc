@@ -171,7 +171,7 @@ bool CMusicGoToArtist::Execute(const std::shared_ptr<CFileItem>& item) const
       {
         std::vector<int> ids;
         for (unsigned int i = 0; i < artistIds.size(); ++i)
-          ids.push_back(artistIds[i].asInteger());
+          ids.push_back(static_cast<int>(artistIds[i].asInteger()));
 
         idArtist = SelectArtist(database, ids);
       }

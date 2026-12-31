@@ -99,7 +99,7 @@ CleanerResult CImageCacheCleaner::ScanOldestCache(unsigned int imageLimit)
     CLog::LogF(LOGDEBUG, "found no old cached images to process");
     return CleanerResult{0, {}, {}};
   }
-  unsigned int processedCount = images.size();
+  unsigned int processedCount = static_cast<unsigned int>(images.size());
   CLog::LogF(LOGDEBUG, "found {} old cached images to process", processedCount);
 
   auto usedImages = GetUsedImages(images);
@@ -110,7 +110,7 @@ CleanerResult CImageCacheCleaner::ScanOldestCache(unsigned int imageLimit)
 
   m_textureDB->SetKeepCachedImages(usedImages);
 
-  unsigned int keptCount = usedImages.size();
+  unsigned int keptCount = static_cast<unsigned int>(usedImages.size());
   CLog::LogF(LOGDEBUG, "cleaning {} unused images from cache, keeping {}", images.size(),
              keptCount);
 

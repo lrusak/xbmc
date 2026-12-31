@@ -315,7 +315,7 @@ uint32_t CIRTranslator::TranslateUniversalRemoteString(const std::string& szButt
   const char* szCode = szButton.c_str() + 3;
 
   // Button Code is 255 - OBC (Original Button Code) of the button
-  uint32_t buttonCode = 255 - atol(szCode);
+  uint32_t buttonCode = static_cast<uint32_t>(255 - atol(szCode));
   if (buttonCode > 255)
     buttonCode = 0;
 

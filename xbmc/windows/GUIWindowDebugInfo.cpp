@@ -73,14 +73,14 @@ void CGUIWindowDebugInfo::Process(unsigned int currentTime, CDirtyRegionList &di
 
   static int yShift = 20;
   static int xShift = 40;
-  static unsigned int lastShift = time(nullptr);
+  static unsigned int lastShift = static_cast<unsigned int>(time(nullptr));
   time_t now = time(nullptr);
   if (now - lastShift > 10)
   {
     yShift *= -1;
     if (now % 5 == 0)
       xShift *= -1;
-    lastShift = now;
+    lastShift = static_cast<unsigned int>(now);
     MarkDirtyRegion();
   }
 

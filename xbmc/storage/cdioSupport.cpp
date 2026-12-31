@@ -505,7 +505,7 @@ int CCdIoSupport::ReadBlock(int superblock, uint32_t offset, uint8_t bufnum, tra
 bool CCdIoSupport::IsIt(int num)
 {
   signature_t *sigp = &sigs[num];
-  int len = strlen(sigp->sig_str);
+  int len = static_cast<int>(strlen(sigp->sig_str));
 
   //! @todo check that num < largest sig.
   return 0 == memcmp(&buffer[sigp->buf_num][sigp->offset], sigp->sig_str, len);

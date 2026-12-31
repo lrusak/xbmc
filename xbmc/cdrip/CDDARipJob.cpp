@@ -183,7 +183,7 @@ int CCDDARipJob::RipChunk(CFile& reader, const std::unique_ptr<CEncoder>& encode
   if (reader.GetPosition() == reader.GetLength())
     return 2;
 
-  return -(1 - encres);
+  return static_cast<int>(-(1 - encres));
 }
 
 std::unique_ptr<CEncoder> CCDDARipJob::SetupEncoder(CFile& reader)

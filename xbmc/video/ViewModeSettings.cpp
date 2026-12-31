@@ -61,7 +61,7 @@ static int GetViewModeIndex(int viewMode)
   for (i = 0; i < NUMBER_OF_VIEW_MODES; i++)
   {
     if (viewModes[i].viewMode == viewMode)
-      return i;
+      return static_cast<int>(i);
   }
 
   return 0; // An invalid view mode will always return the first view mode

@@ -272,11 +272,11 @@ unsigned int CGUIWindowSettingsScreenCalibration::FindCurrentResolution()
       if (m_Res[i] == RES_CUSTOM)
       {
         m_Res[i] = curRes;
-        return i;
+        return static_cast<unsigned int>(i);
       }
     }
     else if (m_Res[i] == CServiceBroker::GetWinSystem()->GetGfxContext().GetVideoResolution())
-      return i;
+      return static_cast<unsigned int>(i);
   }
   CLog::Log(LOGERROR, "CALIBRATION: Reported current resolution: {}",
             CServiceBroker::GetWinSystem()->GetGfxContext().GetVideoResolution());
@@ -365,16 +365,17 @@ void CGUIWindowSettingsScreenCalibration::ResetControls()
         static_cast<float>(CONTROL_SUBTITLES_SPACE) / DEFAULT_GUI_HEIGHT * info.iHeight;
     m_subtitlesHalfSpace = static_cast<int>(scaledSpace / 2);
     const auto barHeight = static_cast<int>(scaledHeight - scaledSpace);
-    pControl->SetLimits(0,
-                        m_subtitlesHalfSpace + barHeight + info.Overscan.top + info.guiInsets.top,
-                        0, info.Overscan.bottom + m_subtitlesHalfSpace - info.guiInsets.bottom);
+    pControl->SetLimits(
+        0,
+        static_cast<int>(m_subtitlesHalfSpace + barHeight + info.Overscan.top + info.guiInsets.top),
+        0, static_cast<int>(info.Overscan.bottom + m_subtitlesHalfSpace - info.guiInsets.bottom));
     pControl->SetHeight(scaledHeight);
     pControl->SetWidth(width / DEFAULT_GUI_WIDTH * static_cast<float>(info.iWidth));
     // If the vertical margin has been changed from the previous calibration,
     // the text bar could appear offscreen, then force move to visible area
     if (info.iSubtitles - m_subtitleVerticalMargin >
         info.iHeight + info.guiInsets.top - info.guiInsets.bottom)
-      info.iSubtitles = info.Overscan.bottom - info.guiInsets.bottom;
+      info.iSubtitles = static_cast<int>(info.Overscan.bottom - info.guiInsets.bottom);
     // We want the text to be at the base of the bar,
     // then we shift the position to include the vertical margin
     pControl->SetPosition((info.iWidth - pControl->GetWidth()) * 0.5f,
@@ -405,9 +406,10 @@ void CGUIWindowSettingsScreenCalibration::ResetControls()
     const float posX = 0 + info.guiInsets.right;
     const auto posY =
         static_cast<float>(info.Overscan.bottom) - info.guiInsets.bottom - pControl->GetHeight();
-    pControl->SetLimits(posX, posY, posX, posY);
+    pControl->SetLimits(static_cast<int>(posX), static_cast<int>(posY), static_cast<int>(posX),
+                        static_cast<int>(posY));
     pControl->SetPosition(posX, posY);
-    pControl->SetLocation(posX, posY, false);
+    pControl->SetLocation(static_cast<int>(posX), static_cast<int>(posY), false);
   }
   // Enable the default control
   EnableControl(m_iControl);
@@ -574,7 +576,8 @@ bool CGUIWindowSettingsScreenCalibration::UpdateFromControl(int iControl)
       // Keep the subtitle bar within the overscan boundary
       if (info.Overscan.bottom + m_subtitleVerticalMargin < info.iSubtitles)
       {
-        info.iSubtitles = info.Overscan.bottom - info.guiInsets.bottom + m_subtitleVerticalMargin;
+        info.iSubtitles = static_cast<int>(info.Overscan.bottom - info.guiInsets.bottom +
+                                           m_subtitleVerticalMargin);
 
         // We want the text to be at the base of the bar,
         // then we shift the position to include the vertical margin
@@ -595,7 +598,8 @@ bool CGUIWindowSettingsScreenCalibration::UpdateFromControl(int iControl)
       const auto barHeight = static_cast<int>(scaledHeight - scaledSpace);
 
       pControl->SetLimits(0,
-                          m_subtitlesHalfSpace + barHeight + info.Overscan.top + info.guiInsets.top,
+                          static_cast<int>(m_subtitlesHalfSpace + barHeight + info.Overscan.top +
+                                           info.guiInsets.top),
                           0, info.Overscan.bottom + m_subtitlesHalfSpace);
     }
   }
