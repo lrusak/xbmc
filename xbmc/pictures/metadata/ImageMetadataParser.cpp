@@ -299,7 +299,7 @@ void CImageMetadataParser::ExtractExif(Exiv2::ExifData& exifData)
           m_focalPlaneUnits = 0;
           break; // None
         case 2:
-          m_focalPlaneUnits = 25.4;
+          m_focalPlaneUnits = 25.4f;
           break; // inch
         case 3:
           m_focalPlaneUnits = 10;
@@ -308,7 +308,7 @@ void CImageMetadataParser::ExtractExif(Exiv2::ExifData& exifData)
           m_focalPlaneUnits = 1;
           break; // millimeter
         case 5:
-          m_focalPlaneUnits = .001;
+          m_focalPlaneUnits = .001f;
           break; // micrometer
       }
     }
