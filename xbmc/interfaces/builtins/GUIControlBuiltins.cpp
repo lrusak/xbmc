@@ -83,8 +83,8 @@ static int SendMessage(const std::vector<std::string>& params)
  */
 static int SetFocus(const std::vector<std::string>& params)
 {
-  int controlID = atol(params[0].c_str());
-  int subItem = (params.size() > 1) ? atol(params[1].c_str())+1 : 0;
+  int controlID = std::atoi(params[0].c_str());
+  int subItem = (params.size() > 1) ? std::atoi(params[1].c_str()) + 1 : 0;
   int absID = 0;
   if (params.size() > 2 && StringUtils::EqualsNoCase(params[2].c_str(), "absolute"))
     absID = 1;
@@ -100,7 +100,7 @@ static int SetFocus(const std::vector<std::string>& params)
  */
 static int SetVisible(const std::vector<std::string>& params)
 {
-  int controlID = std::stol(params[0]);
+  int controlID = std::stoi(params[0]);
   CGUIMessage msg{GUI_MSG_VISIBLE,
                   CServiceBroker::GetGUI()->GetWindowManager().GetActiveWindowOrDialog(),
                   controlID};
@@ -115,7 +115,7 @@ static int SetVisible(const std::vector<std::string>& params)
  */
 static int SetHidden(const std::vector<std::string>& params)
 {
-  int controlID = std::stol(params[0]);
+  int controlID = std::stoi(params[0]);
   CGUIMessage msg{GUI_MSG_HIDDEN,
                   CServiceBroker::GetGUI()->GetWindowManager().GetActiveWindowOrDialog(),
                   controlID};

@@ -139,7 +139,7 @@ namespace XBMCAddon
       if (pos < 0 || pos >= iPlayListSize)
         throw PlayListException("array out of bound");
 
-      CFileItemPtr ptr((*pPlayList)[pos]);
+      CFileItemPtr ptr((*pPlayList)[static_cast<int>(pos)]);
 
       return new XBMCAddon::xbmcgui::ListItem(ptr);
     }

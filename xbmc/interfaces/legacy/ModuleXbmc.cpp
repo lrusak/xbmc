@@ -154,7 +154,7 @@ namespace XBMCAddon
         {
           DelayedCallGuard dcguard;
           lh = dcguard.getLanguageHook(); // borrow this
-          long nextSleep = endTime.GetTimeLeft().count();
+          long nextSleep = static_cast<long>(endTime.GetTimeLeft().count());
           if (nextSleep > 100)
             nextSleep = 100; // only sleep for 100 millis
           KODI::TIME::Sleep(std::chrono::milliseconds(nextSleep));

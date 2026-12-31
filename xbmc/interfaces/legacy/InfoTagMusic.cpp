@@ -98,7 +98,7 @@ namespace XBMCAddon
 
     int InfoTagMusic::getRating()
     {
-      return infoTag->GetRating();
+      return static_cast<int>(infoTag->GetRating());
     }
 
     int InfoTagMusic::getUserRating()

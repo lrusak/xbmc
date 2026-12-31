@@ -106,7 +106,7 @@ static int PlayOffset(const std::vector<std::string>& params)
     }
   }
   // play the desired offset
-  int pos = atol(strPos.c_str());
+  int pos = std::atoi(strPos.c_str());
 
   const auto& components = CServiceBroker::GetAppComponents();
   const auto appPlayer = components.GetComponent<CApplicationPlayer>();
@@ -165,7 +165,7 @@ static int PlayerControl(const std::vector<std::string>& params)
     strFrames = params[0].substr(13);
     StringUtils::TrimRight(strFrames, ")");
     float frames = (float) atof(strFrames.c_str());
-    appPlayer->FrameAdvance(frames);
+    appPlayer->FrameAdvance(static_cast<int>(frames));
   }
   else if (paramlow =="rewind" || paramlow == "forward")
   {
