@@ -1724,7 +1724,8 @@ bool CGUIBaseContainer::CalculateScreenRange()
 
   const CGraphicContext& gfxContext = winSystem->GetGfxContext();
   m_screenStart = 0.0f;
-  m_screenEnd = (m_orientation == HORIZONTAL) ? gfxContext.GetWidth() : gfxContext.GetHeight();
+  m_screenEnd = static_cast<float>((m_orientation == HORIZONTAL) ? gfxContext.GetWidth()
+                                                                 : gfxContext.GetHeight());
 
   if (m_orientation == HORIZONTAL)
   {

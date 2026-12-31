@@ -135,7 +135,7 @@ bool CAutoSwitch::ByThumbPercent(bool bHideParentDirItems, int iPercent, const C
   if (numItems <= 0)
     return false;
 
-  const float numThumbs = std::ranges::count_if(vecItems, hasThumb);
+  const float numThumbs = static_cast<float>(std::ranges::count_if(vecItems, hasThumb));
   return numThumbs / numItems * 100.f > iPercent;
 }
 
@@ -170,7 +170,7 @@ bool CAutoSwitch::ByFolderThumbPercentage(bool hideParentDirItems, int percent, 
 float CAutoSwitch::MetadataPercentage(const CFileItemList &vecItems)
 {
   int total = vecItems.Size();
-  const float count =
+  const float count = static_cast<float>(
       std::ranges::count_if(vecItems,
                             [&total](const auto& item)
                             {
@@ -180,6 +180,6 @@ float CAutoSwitch::MetadataPercentage(const CFileItemList &vecItems)
                               return item->HasMusicInfoTag() || item->HasVideoInfoTag() ||
                                      item->HasPictureInfoTag() ||
                                      item->HasProperty(KODI::ITEM::PROPERTY::ADDON_ID);
-                            });
+                            }));
   return total != 0 ? count / total : 0.0f;
 }

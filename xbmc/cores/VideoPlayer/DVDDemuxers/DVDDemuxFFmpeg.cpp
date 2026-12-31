@@ -2580,10 +2580,10 @@ bool CDVDDemuxFFmpeg::SeekChapter(int chapter, double* startpts)
   if (chapter < 1 || m_chapters.empty() || chapter > static_cast<int>(m_chapters.size()))
     return false;
 
-  return SeekTime(
-      std::chrono::duration_cast<std::chrono::milliseconds>(m_chapters[chapter - 1].m_startPts)
-          .count(),
-      true, startpts);
+  return SeekTime(static_cast<double>(std::chrono::duration_cast<std::chrono::milliseconds>(
+                                          m_chapters[chapter - 1].m_startPts)
+                                          .count()),
+                  true, startpts);
 }
 
 std::string CDVDDemuxFFmpeg::GetStreamCodecName(int iStreamId)

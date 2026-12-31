@@ -147,7 +147,8 @@ void CGUIDialogKeyboardTouch::DoProcess(unsigned int currentTime, CDirtyRegionLi
   if (closed || (m_active && m_keyboard && m_keyboard->ConsumeRenderDirty()))
   {
     const auto& context = CServiceBroker::GetWinSystem()->GetGfxContext();
-    dirtyregions.emplace_back(CRect(0, 0, context.GetWidth(), context.GetHeight()));
+    dirtyregions.emplace_back(CRect(0, 0, static_cast<float>(context.GetWidth()),
+                                    static_cast<float>(context.GetHeight())));
   }
   CGUIDialog::DoProcess(currentTime, dirtyregions);
 }

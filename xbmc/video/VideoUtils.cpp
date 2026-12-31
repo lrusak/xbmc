@@ -577,7 +577,7 @@ ResumeInformation GetItemResumeInformation(const CFileItem& item)
     }
     else
     {
-      resumeInfo.startOffset = CUtil::ConvertSecsToMilliSecs(startOffset);
+      resumeInfo.startOffset = CUtil::ConvertSecsToMilliSecs(static_cast<double>(startOffset));
       resumeInfo.partNumber = partNumber;
     }
     resumeInfo.isResumable = true;

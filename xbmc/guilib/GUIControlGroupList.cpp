@@ -755,7 +755,8 @@ void CGUIControlGroupList::ScrollPages(float pages)
     // Using the middle of the focused control as origin helps deal with the alignment thrown off
     // by controls of different sizes. The expected target control can be missed by a few pixels otherwise.
     float origin = GetControlOffset(focusedControl) + Size(focusedControl) / 2;
-    SGUIControlAndOffset newFocusedControl = GetFocusableControlAt(origin + pages * Size(), pages);
+    SGUIControlAndOffset newFocusedControl =
+        GetFocusableControlAt(origin + pages * Size(), static_cast<int>(pages));
 
     if (newFocusedControl.control)
     {

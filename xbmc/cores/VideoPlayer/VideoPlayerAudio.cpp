@@ -65,7 +65,7 @@ CVideoPlayerAudio::CVideoPlayerAudio(CDVDClock* pClock,
   m_maxspeedadjust = 0.0;
 
   // allows max bitrate of 18 Mbit/s (TrueHD max peak) during m_messageQueueTimeSize seconds
-  m_messageQueue.SetMaxDataSize(18 * messageQueueTimeSize / 8 * 1024 * 1024);
+  m_messageQueue.SetMaxDataSize(static_cast<int>(18 * messageQueueTimeSize / 8 * 1024 * 1024));
   m_messageQueue.SetMaxTimeSize(messageQueueTimeSize);
 
   m_disconAdjustTimeMs = processInfo.GetMaxPassthroughOffSyncDuration();
@@ -220,7 +220,7 @@ void CVideoPlayerAudio::UpdatePlayerInfo()
     m_info = info;
   }
 
-  m_processInfo.SetAudioLiveBitRate(info.bitrate);
+  m_processInfo.SetAudioLiveBitRate(static_cast<int>(info.bitrate));
   m_processInfo.SetAudioQueueLevel(info.queueLevel);
   m_processInfo.SetAudioQueueDataLevel(std::min(99, m_messageQueue.GetLevel(true)));
 }

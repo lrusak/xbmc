@@ -165,7 +165,7 @@ static int PlayerControl(const std::vector<std::string>& params)
     strFrames = params[0].substr(13);
     StringUtils::TrimRight(strFrames, ")");
     float frames = (float) atof(strFrames.c_str());
-    appPlayer->FrameAdvance(frames);
+    appPlayer->FrameAdvance(static_cast<int>(frames));
   }
   else if (paramlow =="rewind" || paramlow == "forward")
   {

@@ -60,7 +60,8 @@ double CDVDClock::GetClock(bool interpolated /*= true*/)
   std::unique_lock lock(m_critSection);
 
   int64_t current = m_videoRefClock->GetTime(interpolated);
-  m_systemAdjust += m_speedAdjust * (current - m_lastSystemTime);
+  m_systemAdjust = static_cast<int64_t>(static_cast<double>(m_systemAdjust) +
+                                        m_speedAdjust * (current - m_lastSystemTime));
   m_lastSystemTime = current;
 
   return SystemToPlaying(current);
@@ -73,7 +74,8 @@ double CDVDClock::GetClock(double& absolute, bool interpolated /*= true*/)
   std::unique_lock lock(m_systemsection);
   absolute = SystemToAbsolute(current);
 
-  m_systemAdjust += m_speedAdjust * (current - m_lastSystemTime);
+  m_systemAdjust = static_cast<int64_t>(static_cast<double>(m_systemAdjust) +
+                                        m_speedAdjust * (current - m_lastSystemTime));
   m_lastSystemTime = current;
 
   return SystemToPlaying(current);
@@ -124,7 +126,8 @@ void CDVDClock::Advance(double time)
 
   if (m_pauseClock)
   {
-    m_pauseClock += time / DVD_TIME_BASE * m_systemFrequency;
+    m_pauseClock = static_cast<int64_t>(static_cast<double>(m_pauseClock) +
+                                        time / DVD_TIME_BASE * m_systemFrequency);
   }
 }
 
@@ -264,7 +267,7 @@ int CDVDClock::UpdateFramerate(double fps, double* interval /*= NULL*/)
 
   m_videoRefClock->SetSpeed(speed);
 
-  return rate;
+  return static_cast<int>(rate);
 }
 
 bool CDVDClock::GetClockInfo(int& MissedVblanks, double& ClockSpeed, double& RefreshRate) const

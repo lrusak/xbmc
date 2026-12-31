@@ -306,7 +306,7 @@ unsigned int CActiveAEStream::AddData(const uint8_t* const *data, unsigned int o
           m_lastPtsJump = pts;
         }
         m_lastPts = pts;
-        m_currentBuffer->timestamp = pts;
+        m_currentBuffer->timestamp = static_cast<int64_t>(pts);
         m_currentBuffer->pkt_start_offset = m_currentBuffer->pkt->nb_samples;
       }
 

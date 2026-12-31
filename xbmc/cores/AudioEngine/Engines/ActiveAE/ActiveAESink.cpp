@@ -289,8 +289,8 @@ void CActiveAESink::StateMachine(int signal, Protocol *port, Message *msg)
             {
               reply.format.m_frames = 61440;
             }
-            reply.cacheTotal = m_sink->GetCacheTotal();
-            reply.latency = m_sink->GetLatency();
+            reply.cacheTotal = static_cast<float>(m_sink->GetCacheTotal());
+            reply.latency = static_cast<float>(m_sink->GetLatency());
             reply.hasVolume = m_sink->HasVolume();
             reply.fallback = m_extFallback;
             m_state = S_TOP_CONFIGURED_IDLE;
@@ -1105,7 +1105,8 @@ void CActiveAESink::OpenSink()
   else
   {
     m_sampleOfSilence.pkt->nb_samples = 0;
-    m_sampleOfSilence.pkt->pause_burst_ms = m_sinkFormat.m_streamInfo.GetDuration();
+    m_sampleOfSilence.pkt->pause_burst_ms =
+        static_cast<int>(m_sinkFormat.m_streamInfo.GetDuration());
   }
 
   const auto settingsComponent = CServiceBroker::GetSettingsComponent();
@@ -1217,7 +1218,7 @@ unsigned int CActiveAESink::OutputSamples(CSampleBuffer* samples)
         m_sink->AddPause(samples->pkt->pause_burst_ms);
         m_sink->GetDelay(status);
         m_stats->UpdateSinkDelay(status, samples->pool ? 1 : 0);
-        return status.delay * 1000;
+        return static_cast<unsigned int>(status.delay * 1000);
       }
     }
   }
@@ -1276,7 +1277,7 @@ unsigned int CActiveAESink::OutputSamples(CSampleBuffer* samples)
     m_stats->UpdateSinkDelay(status, samples->pool ? 1 : 0);
   }
 
-  return status.delay * 1000;
+  return static_cast<unsigned int>(status.delay * 1000);
 }
 
 void CActiveAESink::SwapInit(CSampleBuffer* samples)

@@ -498,8 +498,8 @@ bool CVideoGUIInfo::GetLabel(std::string& value,
         break;
       case LISTITEM_ENDTIME_RESUME:
       {
-        const CDateTimeSpan duration(0, 0, 0,
-                                     tag->GetDuration() - tag->GetResumePoint().timeInSeconds);
+        const CDateTimeSpan duration(
+            0, 0, 0, static_cast<int>(tag->GetDuration() - tag->GetResumePoint().timeInSeconds));
         value = (CDateTime::GetCurrentDateTime() + duration).GetAsLocalizedTime("", false);
         return true;
       }

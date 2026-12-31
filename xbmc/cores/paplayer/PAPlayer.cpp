@@ -950,8 +950,9 @@ bool PAPlayer::QueueData(StreamInfo *si)
         return false;
       }
 
-      si->m_framesSent += si->m_audioFormat.m_streamInfo.GetDuration() / 1000 *
-                          si->m_audioFormat.m_streamInfo.m_sampleRate;
+      si->m_framesSent = static_cast<int64_t>(static_cast<double>(si->m_framesSent) +
+                                              si->m_audioFormat.m_streamInfo.GetDuration() / 1000 *
+                                                  si->m_audioFormat.m_streamInfo.m_sampleRate);
     }
   }
 
@@ -1033,7 +1034,8 @@ int64_t PAPlayer::GetTimeInternal()
   time = time * 1000.0;
 
   m_playerGUIData.m_time = (int64_t)time; //update for GUI
-  CDataCacheCore::GetInstance().SetPlayTimes(0, time, 0, m_playerGUIData.m_totalTime);
+  CDataCacheCore::GetInstance().SetPlayTimes(0, static_cast<int64_t>(time), 0,
+                                             m_playerGUIData.m_totalTime);
 
   return (int64_t)time;
 }
@@ -1062,7 +1064,9 @@ bool PAPlayer::SetTimeInternal(int64_t time)
       static_cast<int64_t>(time / 1000 * m_currentStream->m_audioFormat.m_sampleRate);
 
   if (m_currentStream->m_stream)
-    m_currentStream->m_framesSent += m_currentStream->m_stream->GetDelay() * m_currentStream->m_audioFormat.m_sampleRate;
+    m_currentStream->m_framesSent = static_cast<int64_t>(
+        static_cast<double>(m_currentStream->m_framesSent) +
+        m_currentStream->m_stream->GetDelay() * m_currentStream->m_audioFormat.m_sampleRate);
 
   return true;
 }
@@ -1228,9 +1232,9 @@ void PAPlayer::CloseFileCB(StreamInfo &si)
   IPlayerCallback *cb = &m_callback;
   CFileItem fileItem(*si.m_fileItem);
   CBookmark bookmark;
-  double total = si.m_decoderTotal;
+  double total = static_cast<double>(si.m_decoderTotal);
   if (si.m_endOffset)
-    total = si.m_endOffset;
+    total = static_cast<double>(si.m_endOffset);
   total -= si.m_startOffset;
   bookmark.totalTimeInSeconds = total / 1000;
   bookmark.timeInSeconds = (static_cast<double>(si.m_framesSent) /

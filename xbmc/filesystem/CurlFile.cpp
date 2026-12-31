@@ -2321,7 +2321,7 @@ double CCurlFile::GetDownloadSpeed()
   curl_off_t speed = 0;
   if (g_curlInterface.easy_getinfo(m_state->m_easyHandle, CURLINFO_SPEED_DOWNLOAD_T, &speed) ==
       CURLE_OK)
-    return speed;
+    return static_cast<double>(speed);
 #else
   double time = 0.0, size = 0.0;
   if (g_curlInterface.easy_getinfo(m_state->m_easyHandle, CURLINFO_TOTAL_TIME, &time) == CURLE_OK

@@ -700,7 +700,7 @@ void CSelectionStreams::Update(const std::shared_ptr<CDVDInputStream>& input,
         CDemuxStreamVideo* vstream = static_cast<CDemuxStreamVideo*>(stream);
         s.width = vstream->iWidth;
         s.height = vstream->iHeight;
-        s.aspect_ratio = vstream->fAspect;
+        s.aspect_ratio = static_cast<float>(vstream->fAspect);
         s.orientation = vstream->iOrientation;
         s.stereo_mode = vstream->stereo_mode;
         s.bitrate = vstream->iBitRate;
@@ -1631,10 +1631,10 @@ void CVideoPlayer::Prepare()
     double startpts = DVD_NOPTS_VALUE;
     if (m_pDemuxer)
     {
-      if (m_pDemuxer->SeekTime(starttime.count(), true, &startpts))
+      if (m_pDemuxer->SeekTime(static_cast<double>(starttime.count()), true, &startpts))
       {
-        FlushBuffers(starttime.count() / 1000 * AV_TIME_BASE, true, true,
-                     DVD_MSEC_TO_TIME(starttime.count()));
+        FlushBuffers(static_cast<double>(starttime.count() / 1000 * AV_TIME_BASE), true, true,
+                     DVD_MSEC_TO_TIME(static_cast<double>(starttime.count())));
         CLog::Log(LOGDEBUG, "{} - starting demuxer from: {}", __FUNCTION__, starttime.count());
       }
       else
@@ -1644,7 +1644,7 @@ void CVideoPlayer::Prepare()
 
     if (m_pSubtitleDemuxer)
     {
-      if (m_pSubtitleDemuxer->SeekTime(starttime.count(), true, &startpts))
+      if (m_pSubtitleDemuxer->SeekTime(static_cast<double>(starttime.count()), true, &startpts))
         CLog::Log(LOGDEBUG, "{} - starting subtitle demuxer from: {}", __FUNCTION__,
                   starttime.count());
       else
@@ -1652,7 +1652,7 @@ void CVideoPlayer::Prepare()
                   starttime.count());
     }
 
-    m_clock.Discontinuity(DVD_MSEC_TO_TIME(starttime.count()));
+    m_clock.Discontinuity(DVD_MSEC_TO_TIME(static_cast<double>(starttime.count())));
   }
 
   UpdatePlayState(0);
@@ -2957,7 +2957,7 @@ void CVideoPlayer::QueueAutoSceneSkip(std::chrono::milliseconds seekTime)
   }
 
   CDVDMsgPlayerSeek::CMode mode;
-  mode.time = seekTime.count();
+  mode.time = static_cast<double>(seekTime.count());
   mode.backward = true;
   mode.accurate = true;
   mode.restore = false;
@@ -3778,7 +3778,7 @@ void CVideoPlayer::HandleMessages()
         double offset;
         offset = m_clock.GetAbsoluteClock() - m_State.timestamp;
         offset *= m_playSpeed / DVD_PLAYSPEED_NORMAL;
-        offset = DVD_TIME_TO_MSEC(offset);
+        offset = static_cast<double>(DVD_TIME_TO_MSEC(offset));
         if (offset > 1000)
           offset = 1000;
         if (offset < -1000)
@@ -4121,7 +4121,7 @@ void CVideoPlayer::ExecuteTimeSeek(int64_t target, Direction direction, bool acc
 {
   const int64_t time = GetTime();
   CDVDMsgPlayerSeek::CMode mode;
-  mode.time = target;
+  mode.time = static_cast<double>(target);
   mode.backward = direction == Direction::BACKWARD;
   mode.accurate = accurate;
   mode.restore = true;
@@ -4283,7 +4283,7 @@ std::optional<CVideoPlayer::SeekCandidate> CVideoPlayer::GetSceneSeekCandidate(i
                           * Seeking is flushed and inaccurate, just like Seek()
                           */
                          CDVDMsgPlayerSeek::CMode mode;
-                         mode.time = sceneTime;
+                         mode.time = static_cast<double>(sceneTime);
                          mode.backward = direction == Direction::BACKWARD;
                          mode.accurate = false;
                          mode.restore = false;
@@ -4612,7 +4612,7 @@ void CVideoPlayer::SetTempo(float tempo)
   tempo = floor(tempo * 100.0f + 0.5f) / 100.0f;
   if (m_processInfo->IsTempoAllowed(tempo))
   {
-    int speed = tempo * DVD_PLAYSPEED_NORMAL;
+    int speed = static_cast<int>(tempo * DVD_PLAYSPEED_NORMAL);
     CDVDMsgPlayerSetSpeed::SpeedParams params = { speed, true };
     m_messenger.Put(std::make_shared<CDVDMsgPlayerSetSpeed>(params));
 
@@ -4907,7 +4907,8 @@ bool CVideoPlayer::OpenVideoStream(CDVDStreamInfo& hint, bool reset)
                                                                          &GetStopEvent());
       if (m_bStop)
         return false;
-      m_renderManager.TriggerUpdateResolution(framerate, hint.width, hint.height, hint.stereo_mode);
+      m_renderManager.TriggerUpdateResolution(static_cast<float>(framerate), hint.width,
+                                              hint.height, hint.stereo_mode);
     }
   }
 
@@ -6197,7 +6198,7 @@ void CVideoPlayer::UpdatePlayState(double timeout)
       chapterNbEnabled = true;
     }
 
-    state.time = DVD_TIME_TO_MSEC(GetCaughtUpClock());
+    state.time = static_cast<double>(DVD_TIME_TO_MSEC(GetCaughtUpClock()));
 
     state.timeMax = static_cast<double>(rawStreamLength.count());
   }
@@ -6294,8 +6295,8 @@ void CVideoPlayer::UpdatePlayState(double timeout)
         const auto now = std::chrono::steady_clock::now();
         const auto duration =
             std::chrono::duration_cast<std::chrono::milliseconds>(now - m_dvd.iDVDStillStartTime);
-        state.time = duration.count();
-        state.timeMax = m_dvd.iDVDStillTime.count();
+        state.time = static_cast<double>(duration.count());
+        state.timeMax = static_cast<double>(m_dvd.iDVDStillTime.count());
         state.isInMenu = true;
       }
       else if (IsInMenuInternal())
@@ -6410,7 +6411,9 @@ void CVideoPlayer::UpdatePlayState(double timeout)
     state.canpause = true;
   }
 
-  m_processInfo->SetPlayTimes(state.startTime, state.time, state.timeMin, state.timeMax);
+  m_processInfo->SetPlayTimes(state.startTime, static_cast<int64_t>(state.time),
+                              static_cast<int64_t>(state.timeMin),
+                              static_cast<int64_t>(state.timeMax));
 
   std::unique_lock lock(m_StateSection);
   m_State = state;

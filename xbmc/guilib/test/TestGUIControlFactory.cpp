@@ -905,14 +905,14 @@ TEST_P(TestGetScroller, GetScroller)
   EXPECT_EQ(value.GetDuration(), GetParam().duration);
   if (!GetParam().values.empty())
   {
-    value.ScrollTo(GetParam().values[0].first);
+    value.ScrollTo(static_cast<float>(GetParam().values[0].first));
     EXPECT_TRUE(value.Update(1));
   }
   for (const auto& def : GetParam().values)
   {
     EXPECT_TRUE(value.Update(def.first));
     EXPECT_FLOAT_EQ(value.GetValue(), def.second);
-    value.ScrollTo(def.first);
+    value.ScrollTo(static_cast<float>(def.first));
     EXPECT_TRUE(value.Update(1));
   }
 }

@@ -203,7 +203,11 @@ void CGUIDialogCMSSettings::OnSettingChanged(const std::shared_ptr<const CSettin
   else if (settingId == SETTING_VIDEO_CMSGAMMAMODE)
     CServiceBroker::GetSettingsComponent()->GetSettings()->SetInt(SETTING_VIDEO_CMSGAMMAMODE, std::static_pointer_cast<const CSettingInt>(setting)->GetValue());
   else if (settingId == SETTING_VIDEO_CMSGAMMA)
-    CServiceBroker::GetSettingsComponent()->GetSettings()->SetInt(SETTING_VIDEO_CMSGAMMA, static_cast<float>(std::static_pointer_cast<const CSettingNumber>(setting)->GetValue())*100);
+    CServiceBroker::GetSettingsComponent()->GetSettings()->SetInt(
+        SETTING_VIDEO_CMSGAMMA,
+        static_cast<int>(static_cast<float>(
+                             std::static_pointer_cast<const CSettingNumber>(setting)->GetValue()) *
+                         100));
   else if (settingId == SETTING_VIDEO_CMSLUTSIZE)
     CServiceBroker::GetSettingsComponent()->GetSettings()->SetInt(SETTING_VIDEO_CMSLUTSIZE, std::static_pointer_cast<const CSettingInt>(setting)->GetValue());
 }

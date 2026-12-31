@@ -408,7 +408,7 @@ bool VideoPlayerCodec::Seek(int64_t iSeekTime)
   // replays audio the caller believes it is already past, and since the caller keeps counting from
   // the time it requested, so times drift.
   // Note where we were asked to be so ReadPCM() can drop the packets in between.
-  m_skipToPts = ret ? DVD_MSEC_TO_TIME(iSeekTime) : DVD_NOPTS_VALUE;
+  m_skipToPts = ret ? DVD_MSEC_TO_TIME(static_cast<double>(iSeekTime)) : DVD_NOPTS_VALUE;
   m_skipDecodedOutput = false;
 
   return ret;

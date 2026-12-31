@@ -119,7 +119,8 @@ std::string CPlayerGUIInfo::GetCurrentSeekTime(TIME_FORMAT format) const
     format = TIME_FORMAT_HH_MM_SS;
 
   return StringUtils::SecondsToTimeString(
-      g_application.GetTime() + m_appPlayer->GetSeekHandler().GetSeekSize(), format);
+      static_cast<long>(g_application.GetTime() + m_appPlayer->GetSeekHandler().GetSeekSize()),
+      format);
 }
 
 std::string CPlayerGUIInfo::GetSeekTime(TIME_FORMAT format) const
@@ -254,7 +255,7 @@ bool CPlayerGUIInfo::GetLabel(std::string& value,
       float speed = m_appPlayer->GetPlaySpeed();
       float tempo = m_appPlayer->GetPlayTempo();
       if (speed == 1.0f)
-        playTimeRemaining /= tempo;
+        playTimeRemaining = static_cast<int>(playTimeRemaining / tempo);
       time += CDateTimeSpan(0, 0, 0, playTimeRemaining);
       value = time.GetAsLocalizedTime(static_cast<TIME_FORMAT>(info.GetData1()));
       return true;

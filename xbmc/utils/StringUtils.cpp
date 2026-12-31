@@ -1547,7 +1547,7 @@ std::string StringUtils::BinaryStringToString(std::string_view in)
         unsigned long num{};
         std::from_chars_result res = std::from_chars(start, end, num);
         cur += res.ptr - start - 1;
-        out.push_back(num);
+        out.push_back(static_cast<char>(num));
         continue;
       }
     }

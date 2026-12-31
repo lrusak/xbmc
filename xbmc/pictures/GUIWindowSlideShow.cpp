@@ -898,7 +898,8 @@ void CGUIWindowSlideShow::Render()
 
   if (IsShowingVideo())
   {
-    gfxCtx.SetViewWindow(0, 0, m_coordsRes.iWidth, m_coordsRes.iHeight);
+    gfxCtx.SetViewWindow(0, 0, static_cast<float>(m_coordsRes.iWidth),
+                         static_cast<float>(m_coordsRes.iHeight));
     gfxCtx.SetRenderingResolution(gfxCtx.GetVideoResolution(), false);
 
     auto& components = CServiceBroker::GetAppComponents();

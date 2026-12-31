@@ -110,7 +110,7 @@ bool CSkinGUIInfo::GetInt(int& value,
     case SKIN_TIMER_ELAPSEDSECS:
     {
       auto skin = CServiceBroker::GetGUI()->GetSkinInfo();
-      value = skin ? skin->GetTimerElapsedSeconds(info.GetData3()) : 0;
+      value = static_cast<int>(skin ? skin->GetTimerElapsedSeconds(info.GetData3()) : 0);
       return true;
     }
     default:
