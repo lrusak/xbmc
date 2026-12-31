@@ -43,7 +43,7 @@ void CVideoSyncOML::Run(CEvent& stopEvent)
     }
     else
     {
-      usleep(interval - timeSinceVblank + 1000);
+      usleep(static_cast<useconds_t>(interval - timeSinceVblank + 1000));
     }
     uint64_t newMsc;
     timeSinceVblank = m_winSystem.GetVblankTiming(newMsc, interval);
@@ -59,7 +59,7 @@ void CVideoSyncOML::Run(CEvent& stopEvent)
     }
 
     uint64_t now = CurrentHostCounter();
-    m_refClock->UpdateClock(newMsc - msc, now);
+    m_refClock->UpdateClock(static_cast<int>(newMsc - msc), now);
     msc = newMsc;
   }
 }

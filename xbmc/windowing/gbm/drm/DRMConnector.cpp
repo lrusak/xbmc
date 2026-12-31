@@ -111,7 +111,7 @@ std::vector<uint8_t> CDRMConnector::GetEDID() const
     return {};
   }
 
-  drmModePropertyBlobPtr blob = drmModeGetPropertyBlob(m_fd, blob_id);
+  drmModePropertyBlobPtr blob = drmModeGetPropertyBlob(m_fd, static_cast<uint32_t>(blob_id));
   if (!blob)
     return {};
 

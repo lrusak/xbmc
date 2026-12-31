@@ -90,13 +90,14 @@ bool CRenderSystemDX::InitRenderSystem()
   auto outputSize = m_deviceResources->GetOutputSize();
   // set camera to center of screen
   CPoint camPoint = { outputSize.Width * 0.5f, outputSize.Height * 0.5f };
-  SetCameraPosition(camPoint, outputSize.Width, outputSize.Height);
+  SetCameraPosition(camPoint, static_cast<int>(outputSize.Width),
+                    static_cast<int>(outputSize.Height));
 
   const DXGI_ADAPTER_DESC AIdentifier = m_deviceResources->GetAdapterDesc();
   m_RenderRenderer = KODI::PLATFORM::WINDOWS::FromW(AIdentifier.Description);
   uint32_t version = 0;
   for (uint32_t decimal = m_deviceResources->GetDeviceFeatureLevel() >> 8, round = 0; decimal > 0; decimal >>= 4, ++round)
-    version += (decimal % 16) * std::pow(10, round);
+    version = static_cast<uint32_t>(version + (decimal % 16) * std::pow(10, round));
   m_RenderVersion = StringUtils::Format("{:.1f}", static_cast<float>(version) / 10.0f);
 
   CGUITextureD3D::Register();
@@ -113,7 +114,8 @@ void CRenderSystemDX::OnResize()
 
   // set camera to center of screen
   CPoint camPoint = { outputSize.Width * 0.5f, outputSize.Height * 0.5f };
-  SetCameraPosition(camPoint, outputSize.Width, outputSize.Height);
+  SetCameraPosition(camPoint, static_cast<int>(outputSize.Width),
+                    static_cast<int>(outputSize.Height));
 
   CheckInterlacedStereoView();
 }
@@ -163,7 +165,9 @@ void CRenderSystemDX::CheckInterlacedStereoView()
   {
     const auto outputSize = m_deviceResources->GetOutputSize();
     DXGI_FORMAT texFormat = m_deviceResources->GetBackBuffer().GetFormat();
-    if (!m_rightEyeTex.Create(outputSize.Width, outputSize.Height, 1, D3D11_USAGE_DEFAULT, texFormat))
+    if (!m_rightEyeTex.Create(static_cast<UINT>(outputSize.Width),
+                              static_cast<UINT>(outputSize.Height), 1, D3D11_USAGE_DEFAULT,
+                              texFormat))
     {
       CLog::LogF(LOGERROR, "Failed to create right eye buffer.");
       CServiceBroker::GetWinSystem()->GetGfxContext().SetStereoMode(

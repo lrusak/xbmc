@@ -84,7 +84,7 @@ void CDRMPlane::FindModifiers()
   if (blob_id == 0)
     return;
 
-  drmModePropertyBlobPtr blob = drmModeGetPropertyBlob(m_fd, blob_id);
+  drmModePropertyBlobPtr blob = drmModeGetPropertyBlob(m_fd, static_cast<uint32_t>(blob_id));
   if (!blob)
     return;
 

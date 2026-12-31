@@ -126,7 +126,8 @@ void CRenderSystemBase::ShowSplash(const std::string& message)
       int width = CServiceBroker::GetWinSystem()->GetGfxContext().GetWidth();
       int height = CServiceBroker::GetWinSystem()->GetGfxContext().GetHeight();
       float y = height - textHeight - 100;
-      m_splashMessageLayout->RenderOutline(width/2, y, 0, 0xFF000000, XBFONT_CENTER_X, width);
+      m_splashMessageLayout->RenderOutline(static_cast<float>(width / 2), y, 0, 0xFF000000,
+                                           XBFONT_CENTER_X, static_cast<float>(width));
     }
   }
 

@@ -427,8 +427,7 @@ bool CWinEventsX11::MessagePump()
 
         Status status;
         int len;
-        len = Xutf8LookupString(m_xic, &xevent.xkey,
-                                m_keybuf, m_keybuf_len,
+        len = Xutf8LookupString(m_xic, &xevent.xkey, m_keybuf, static_cast<int>(m_keybuf_len),
                                 &xkeysym, &status);
         if (status == XBufferOverflow)
         {
@@ -436,8 +435,7 @@ bool CWinEventsX11::MessagePump()
           m_keybuf = (char*)realloc(m_keybuf, m_keybuf_len);
           if (m_keybuf == nullptr)
             throw std::runtime_error("Failed to realloc memory, insufficient memory available");
-          len = Xutf8LookupString(m_xic, &xevent.xkey,
-                                  m_keybuf, m_keybuf_len,
+          len = Xutf8LookupString(m_xic, &xevent.xkey, m_keybuf, static_cast<int>(m_keybuf_len),
                                   &xkeysym, &status);
         }
         switch (status)
@@ -662,7 +660,7 @@ XBMCKey CWinEventsX11::LookupXbmcKeySym(KeySym keysym)
 {
   // try direct mapping first
   std::map<uint32_t, uint32_t>::iterator it;
-  it = m_symLookupTable.find(keysym);
+  it = m_symLookupTable.find(static_cast<uint32_t>(keysym));
   if (it != m_symLookupTable.end())
   {
     return (XBMCKey)(it->second);

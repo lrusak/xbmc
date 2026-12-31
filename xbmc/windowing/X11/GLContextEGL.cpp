@@ -534,7 +534,7 @@ void CGLContextEGL::SwapBuffers()
         CLog::Log(LOGWARNING, "CGLContextEGL::SwapBuffers: last msc time greater than interval");
       }
       uint64_t sleeptime = m_sync.interval - lastIncrement;
-      usleep(sleeptime);
+      usleep(static_cast<useconds_t>(sleeptime));
       cont++;
       msc2++;
       CLog::Log(LOGDEBUG, "CGLContextEGL::SwapBuffers: sync sleep: {}", sleeptime);
@@ -551,7 +551,7 @@ void CGLContextEGL::SwapBuffers()
       CLog::Log(LOGWARNING, "CGLContextEGL::SwapBuffers: last msc time greater than interval (1)");
     }
     uint64_t sleeptime = m_sync.interval - lastIncrement;
-    usleep(sleeptime);
+    usleep(static_cast<useconds_t>(sleeptime));
     msc2++;
   }
   {

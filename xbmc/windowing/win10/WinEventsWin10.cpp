@@ -197,8 +197,8 @@ void CWinEventsWin10::UpdateWindowSize()
 
   XBMC_Event newEvent = {};
   newEvent.type = XBMC_VIDEORESIZE;
-  newEvent.resize.width = size.Width;
-  newEvent.resize.height = size.Height;
+  newEvent.resize.width = static_cast<int>(size.Width);
+  newEvent.resize.height = static_cast<int>(size.Height);
   newEvent.resize.scale = 1.0;
   if (g_application.GetRenderGUI() && !DX::Windowing()->IsAlteringWindow() &&
       newEvent.resize.width > 0 && newEvent.resize.height > 0)
@@ -268,7 +268,7 @@ void CWinEventsWin10::HandleWindowSizeChanged()
   }
   if (m_bResized)
   {
-    DX::Windowing()->OnResize(m_logicalWidth, m_logicalHeight);
+    DX::Windowing()->OnResize(static_cast<int>(m_logicalWidth), static_cast<int>(m_logicalHeight));
     UpdateWindowSize();
   }
   m_bResized = false;
@@ -336,8 +336,8 @@ void CWinEventsWin10::OnPointerPressed(const CoreWindow&, const PointerEventArgs
   else
   {
     newEvent.type = XBMC_MOUSEBUTTONDOWN;
-    newEvent.button.x = position.X;
-    newEvent.button.y = position.Y;
+    newEvent.button.x = static_cast<uint16_t>(position.X);
+    newEvent.button.y = static_cast<uint16_t>(position.Y);
     if (point.PointerDevice().PointerDeviceType() == PointerDeviceType::Mouse)
     {
       if (point.Properties().IsLeftButtonPressed())
@@ -373,8 +373,8 @@ void CWinEventsWin10::OnPointerMoved(const CoreWindow&, const PointerEventArgs& 
 
   XBMC_Event newEvent = {};
   newEvent.type = XBMC_MOUSEMOTION;
-  newEvent.motion.x = position.X;
-  newEvent.motion.y = position.Y;
+  newEvent.motion.x = static_cast<uint16_t>(position.X);
+  newEvent.motion.y = static_cast<uint16_t>(position.Y);
   MessagePush(&newEvent);
 }
 
@@ -391,8 +391,8 @@ void CWinEventsWin10::OnPointerReleased(const CoreWindow&, const PointerEventArg
 
   XBMC_Event newEvent = {};
   newEvent.type = XBMC_MOUSEBUTTONUP;
-  newEvent.button.x = position.X;
-  newEvent.button.y = position.Y;
+  newEvent.button.x = static_cast<uint16_t>(position.X);
+  newEvent.button.y = static_cast<uint16_t>(position.Y);
 
   if (point.Properties().PointerUpdateKind() == PointerUpdateKind::LeftButtonReleased)
     newEvent.button.button = XBMC_BUTTON_LEFT;
@@ -419,8 +419,8 @@ void CWinEventsWin10::OnPointerWheelChanged(const CoreWindow&, const PointerEven
 {
   XBMC_Event newEvent = {};
   newEvent.type = XBMC_MOUSEBUTTONDOWN;
-  newEvent.button.x = args.CurrentPoint().Position().X;
-  newEvent.button.y = args.CurrentPoint().Position().Y;
+  newEvent.button.x = static_cast<uint16_t>(args.CurrentPoint().Position().X);
+  newEvent.button.y = static_cast<uint16_t>(args.CurrentPoint().Position().Y);
   newEvent.button.button = args.CurrentPoint().Properties().MouseWheelDelta() > 0 ? XBMC_BUTTON_WHEELUP : XBMC_BUTTON_WHEELDOWN;
   MessagePush(&newEvent);
   newEvent.type = XBMC_MOUSEBUTTONUP;
@@ -577,7 +577,7 @@ void CWinEventsWin10::OnDpiChanged(const DisplayInformation& sender, const winrt
   // See DeviceResources.cpp for more details.
   //critical_section::scoped_lock lock(m_deviceResources->GetCriticalSection());
   RECT resizeRect = { 0,0,0,0 };
-  DX::Windowing()->DPIChanged(sender.LogicalDpi(), resizeRect);
+  DX::Windowing()->DPIChanged(static_cast<WORD>(sender.LogicalDpi()), resizeRect);
   CGenericTouchInputHandler::GetInstance().SetScreenDPI(DX::DisplayMetrics::Dpi100);
 }
 

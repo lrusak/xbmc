@@ -103,7 +103,8 @@ GLuint CGuiCompositeShaderGLES::CreateLUTTexture(const std::vector<float>& data)
   // format with well-defined behavior. Half-float precision is sufficient for
   // a 1024-entry LUT.
   bool uploaded = false;
-  glTexImage2D(GL_TEXTURE_2D, 0, GL_R16F, data.size(), 1, 0, GL_RED, GL_FLOAT, data.data());
+  glTexImage2D(GL_TEXTURE_2D, 0, GL_R16F, static_cast<GLsizei>(data.size()), 1, 0, GL_RED, GL_FLOAT,
+               data.data());
   if (glGetError() == GL_NO_ERROR)
   {
     uploaded = true;
@@ -113,8 +114,8 @@ GLuint CGuiCompositeShaderGLES::CreateLUTTexture(const std::vector<float>& data)
     while (glGetError() != GL_NO_ERROR)
     {
     }
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_LUMINANCE, data.size(), 1, 0, GL_LUMINANCE, GL_FLOAT,
-                 data.data());
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_LUMINANCE, static_cast<GLsizei>(data.size()), 1, 0,
+                 GL_LUMINANCE, GL_FLOAT, data.data());
     if (glGetError() == GL_NO_ERROR)
       uploaded = true;
     else
