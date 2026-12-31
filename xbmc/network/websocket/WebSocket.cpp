@@ -325,7 +325,8 @@ const CWebSocketMessage* CWebSocket::Handle(const char* &buffer, size_t &length,
             case WebSocketPing:
               msg = GetMessage();
               if (msg != NULL)
-                msg->AddFrame(Pong(frame->GetApplicationData(), frame->GetLength()));
+                msg->AddFrame(
+                    Pong(frame->GetApplicationData(), static_cast<uint32_t>(frame->GetLength())));
               break;
 
             case WebSocketConnectionClose:

@@ -39,7 +39,7 @@ bool CWebSocketV13::Handshake(const char* data, size_t length, std::string &resp
   std::string strHeader(data, length);
   const char *value;
   HttpParser header;
-  if (header.addBytes(data, length) != HttpParser::Done)
+  if (header.addBytes(data, static_cast<unsigned int>(length)) != HttpParser::Done)
   {
     CLog::Log(LOGINFO, "WebSocket [RFC6455]: incomplete handshake received");
     return false;

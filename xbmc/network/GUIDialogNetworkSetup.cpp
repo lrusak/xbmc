@@ -417,7 +417,7 @@ bool CGUIDialogNetworkSetup::SetPath(const std::string &path)
   {
     if (m_protocols[i].type == url.GetProtocol())
     {
-      m_protocol = i;
+      m_protocol = static_cast<int>(i);
       break;
     }
   }

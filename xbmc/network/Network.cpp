@@ -438,7 +438,7 @@ bool CNetworkBase::WakeOnLan(const char* mac)
   }
 
   // Setup the socket
-  if ((packet = socket (AF_INET, SOCK_DGRAM, IPPROTO_UDP)) < 0)
+  if ((packet = static_cast<int>(socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP))) < 0)
   {
     CLog::Log(LOGERROR, "{} - Unable to create socket ({})", __FUNCTION__, strerror(errno));
     return false;
@@ -545,7 +545,7 @@ static const char* ConnectHostPort(SOCKET soc, const struct sockaddr_in& addr, s
     {
       char message [32];
 
-      result = recv(soc, message, sizeof(message), 0);
+      result = static_cast<int>(recv(soc, message, sizeof(message), 0));
     }
 
     if (result == 0)
@@ -563,7 +563,7 @@ bool CNetworkBase::PingHost(unsigned long ipaddr, unsigned short port, unsigned 
   struct sockaddr_in addr;
   addr.sin_family = AF_INET;
   addr.sin_port = htons(port);
-  addr.sin_addr.s_addr = ipaddr;
+  addr.sin_addr.s_addr = static_cast<decltype(addr.sin_addr.s_addr)>(ipaddr);
 
   SOCKET soc = socket(AF_INET, SOCK_STREAM, 0);
 
@@ -622,7 +622,7 @@ std::vector<SOCKET> CreateTCPServerSocket(const int port, const bool bindLocal, 
     KODI::NETWORK::SetReusePort(sock);
     KODI::NETWORK::SetIPv6Only(sock, 1);
 
-    if (bind(sock, result->ai_addr, result->ai_addrlen) != 0)
+    if (bind(sock, result->ai_addr, static_cast<int>(result->ai_addrlen)) != 0)
     {
       closesocket(sock);
       CLog::Log(LOGDEBUG, "{} Server: Failed to bind {} serversocket", callerName,

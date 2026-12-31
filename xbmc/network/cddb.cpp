@@ -82,7 +82,8 @@ bool Xcddb::openSocket()
 
   for(addr = result; addr; addr = addr->ai_next)
   {
-    if(getnameinfo(addr->ai_addr, addr->ai_addrlen, namebuf, sizeof(namebuf), portbuf, sizeof(portbuf),NI_NUMERICHOST))
+    if (getnameinfo(addr->ai_addr, static_cast<socklen_t>(addr->ai_addrlen), namebuf,
+                    sizeof(namebuf), portbuf, sizeof(portbuf), NI_NUMERICHOST))
     {
       strcpy(namebuf, "[unknown]");
       strcpy(portbuf, "[unknown]");
@@ -93,7 +94,7 @@ bool Xcddb::openSocket()
         if (fd == INVALID_SOCKET)
           continue;
 
-        if (connect(fd, addr->ai_addr, addr->ai_addrlen) != SOCKET_ERROR)
+        if (connect(fd, addr->ai_addr, static_cast<int>(addr->ai_addrlen)) != SOCKET_ERROR)
           break;
 
         closesocket(fd);
@@ -129,7 +130,8 @@ bool Xcddb::Send( const void *buffer, int bytes )
   tmp_buffer.get()[bytes] = 0x0d;
   tmp_buffer.get()[bytes + 1] = 0x0a;
   tmp_buffer.get()[bytes + 2] = 0x00;
-  int iErr = send((SOCKET)m_cddb_socket, (const char*)tmp_buffer.get(), bytes + 2, 0);
+  int iErr =
+      static_cast<int>(send((SOCKET)m_cddb_socket, (const char*)tmp_buffer.get(), bytes + 2, 0));
   if (iErr <= 0)
   {
     return false;
@@ -140,7 +142,7 @@ bool Xcddb::Send( const void *buffer, int bytes )
 //-------------------------------------------------------------------------------------------------------------------
 bool Xcddb::Send( const char *buffer)
 {
-  int iErr = Send(buffer, strlen(buffer));
+  int iErr = Send(buffer, static_cast<int>(strlen(buffer)));
   if (iErr <= 0)
   {
     return false;
@@ -165,7 +167,7 @@ std::string Xcddb::Recv(bool wait4point)
     int lenRead;
 
     prevChar=tmpbuffer[0];
-    lenRead = recv((SOCKET)m_cddb_socket, (char*) & tmpbuffer, 1, 0);
+    lenRead = static_cast<int>(recv((SOCKET)m_cddb_socket, (char*)&tmpbuffer, 1, 0));
 
     //Check if there was any error reading the buffer
     if(lenRead == 0 || lenRead == SOCKET_ERROR  || WSAGetLastError() == WSAECONNRESET)
@@ -564,7 +566,7 @@ void Xcddb::parseData(const char *buffer)
           StringUtils::TrimLeft(strGenre);
           if (StringUtils::IsNaturalNumber(strGenre))
           {
-            int iGenre = strtol(strGenre.c_str(), NULL, 10);
+            int iGenre = std::atoi(strGenre.c_str());
             m_strGenre = TagLib::ID3v1::genre(iGenre).to8Bit(true);
           }
         }
