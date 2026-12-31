@@ -294,7 +294,7 @@ CVideoBuffer* CVideoBufferPoolSysMem::Get()
   }
   else
   {
-    int id = m_all.size();
+    int id = static_cast<int>(m_all.size());
     buf = new CVideoBufferSysMem(*this, id, m_pixFormat, m_size);
     buf->Alloc();
     m_all.push_back(buf);

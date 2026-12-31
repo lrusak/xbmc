@@ -547,7 +547,7 @@ bool CDVDAudioCodecAndroidMediaCodec::ConfigureMediaCodec(void)
       // Allocate a byte buffer via allocateDirect in java instead of NewDirectByteBuffer,
       // since the latter doesn't allocate storage of its own, and we don't know how long
       // the codec uses the buffer.
-      CJNIByteBuffer bytebuffer = CJNIByteBuffer::allocateDirect(size);
+      CJNIByteBuffer bytebuffer = CJNIByteBuffer::allocateDirect(static_cast<int>(size));
       void *dts_ptr = xbmc_jnienv()->GetDirectBufferAddress(bytebuffer.get_raw());
       memcpy(dts_ptr, src_ptr, size);
       // codec will automatically handle buffers as extradata

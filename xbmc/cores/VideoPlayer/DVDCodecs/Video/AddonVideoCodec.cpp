@@ -292,7 +292,7 @@ bool CAddonVideoCodec::CopyToInitData(VIDEOCODEC_INITDATA &initData, CDVDStreamI
   }
 
   initData.extraData = hints.extradata.GetData();
-  initData.extraDataSize = hints.extradata.GetSize();
+  initData.extraDataSize = static_cast<unsigned int>(hints.extradata.GetSize());
   initData.width = hints.width;
   initData.height = hints.height;
   initData.videoFormats = m_formats;
@@ -526,8 +526,9 @@ void CAddonVideoCodec::Reset()
 
 bool CAddonVideoCodec::GetFrameBuffer(VIDEOCODEC_PICTURE &picture)
 {
-  CVideoBuffer* const videoBuffer = m_processInfo.GetVideoBufferManager().Get(
-      ConvertToPixelFormat(picture.videoFormat), picture.decodedDataSize, nullptr);
+  CVideoBuffer* const videoBuffer =
+      m_processInfo.GetVideoBufferManager().Get(ConvertToPixelFormat(picture.videoFormat),
+                                                static_cast<int>(picture.decodedDataSize), nullptr);
   if (!videoBuffer)
   {
     CLog::Log(LOGERROR,"CAddonVideoCodec::GetFrameBuffer Failed to allocate buffer");

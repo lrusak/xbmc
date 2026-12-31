@@ -242,7 +242,7 @@ int CAEPackIEC61937::PackPause(uint8_t *dest, unsigned int millis, unsigned int 
 {
   int periodInBytes = rep_period * framesize;
   double periodInTime = (double)rep_period / samplerate * 1000;
-  int periodsNeeded = millis / periodInTime;
+  int periodsNeeded = static_cast<int>(millis / periodInTime);
   int maxPeriods = MAX_IEC61937_PACKET / periodInBytes;
   if (periodsNeeded > maxPeriods)
     periodsNeeded = maxPeriods;

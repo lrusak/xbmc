@@ -43,7 +43,7 @@ CVideoBufferDMA* CVideoBufferPoolDMA::Get()
   }
   else
   {
-    int id = m_all.size();
+    int id = static_cast<int>(m_all.size());
     buf = new CVideoBufferDMA(id, m_fourcc, m_planes, m_size);
 
     if (!buf->Alloc())

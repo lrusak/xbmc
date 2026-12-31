@@ -145,17 +145,17 @@ int __wrap_close(int fd)
 
 ssize_t __wrap_write(int fd, const void *buf, size_t count)
 {
-  return dll_write(fd, buf, count);
+  return dll_write(fd, buf, (unsigned int)count);
 }
 
 ssize_t __wrap_read(int fd, void *buf, size_t count)
 {
-  return dll_read(fd, buf, count);
+  return dll_read(fd, buf, (unsigned int)count);
 }
 
 __off_t __wrap_lseek(int filedes, __off_t offset, int whence)
 {
-  return dll_lseek(filedes, offset, whence);
+  return (__off_t)dll_lseek(filedes, offset, whence);
 }
 
 __off64_t __wrap_lseek64(int filedes, __off64_t offset, int whence)
@@ -508,7 +508,7 @@ char *__wrap___fgets_chk(char *s, size_t size, int n, FILE *stream)
 
 size_t __wrap___read_chk(int fd, void *buf, size_t nbytes, size_t buflen)
 {
-  return dll_read(fd, buf, nbytes);
+  return dll_read(fd, buf, (unsigned int)nbytes);
 }
 
 #endif

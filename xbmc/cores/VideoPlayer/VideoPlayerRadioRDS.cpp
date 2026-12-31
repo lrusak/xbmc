@@ -354,11 +354,11 @@ static char *rds_entitychar(char *text)
   {
     if ((temp = strstr(text, entitystr[i])) != NULL)
     {
-      l = strlen(entitystr[i]);
-      lof = (temp-text);
+      l = static_cast<int>(strlen(entitystr[i]));
+      lof = static_cast<int>(temp - text);
       if (strlen(text) < RT_MEL)
       {
-        lre = strlen(text) - lof - l;
+        lre = static_cast<int>(strlen(text) - lof - l);
         space = 1;
       }
       else
@@ -939,7 +939,7 @@ unsigned int CDVDRadioRDSData::DecodePTYN(uint8_t *msgElement)
 
 inline void rtrim_str(std::string &text)
 {
-  for (int i = text.length()-1; i >= 0; --i)
+  for (int i = static_cast<int>(text.length() - 1); i >= 0; --i)
   {
     if (text[i] == ' ' || text[i] == '\t' || text[i] == '\n' || text[i] == '\r')
       text[i] = 0;

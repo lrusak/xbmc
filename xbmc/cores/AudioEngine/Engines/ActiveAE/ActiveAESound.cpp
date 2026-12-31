@@ -120,7 +120,7 @@ bool CActiveAESound::Prepare()
     return false;
   }
   m_isSeekPossible = m_pFile->IoControl(IOControl::SEEK_POSSIBLE, NULL) != 0;
-  m_fileSize = m_pFile->GetLength();
+  m_fileSize = static_cast<int>(m_pFile->GetLength());
   return true;
 }
 
@@ -138,7 +138,7 @@ int CActiveAESound::GetChunkSize()
 int CActiveAESound::Read(void *h, uint8_t* buf, int size)
 {
   CFile *pFile = static_cast<CActiveAESound*>(h)->m_pFile;
-  int len = pFile->Read(buf, size);
+  int len = static_cast<int>(pFile->Read(buf, size));
   if (len == 0)
     return AVERROR_EOF;
   else

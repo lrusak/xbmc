@@ -105,7 +105,7 @@ CVideoBufferDRMPRIMEFFmpeg* CVideoBufferPoolDRMPRIMEFFmpeg::Get()
   }
   else
   {
-    int id = m_all.size();
+    int id = static_cast<int>(m_all.size());
     buf = new CVideoBufferDRMPRIMEFFmpeg(*this, id);
     m_all.push_back(buf);
     m_used.push_back(id);

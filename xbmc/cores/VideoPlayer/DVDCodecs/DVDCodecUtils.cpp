@@ -56,7 +56,7 @@ double CDVDCodecUtils::NormalizeFrameduration(double frameduration, bool *match)
     double diff = fabs(frameduration - durations[i]);
     if (diff < DVD_MSEC_TO_TIME(0.02) && diff < lowestdiff)
     {
-      selected = i;
+      selected = static_cast<int>(i);
       lowestdiff = diff;
     }
   }

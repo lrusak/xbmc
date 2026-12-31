@@ -179,10 +179,10 @@ bool CRendererVTB::UploadTexture(int index)
     return false;
   }
 
-  GLsizei widthY = IOSurfaceGetWidthOfPlane(surface, 0);
-  GLsizei widthUV = IOSurfaceGetWidthOfPlane(surface, 1);
-  GLsizei heightY = IOSurfaceGetHeightOfPlane(surface, 0);
-  GLsizei heightUV = IOSurfaceGetHeightOfPlane(surface, 1);
+  GLsizei widthY = static_cast<GLsizei>(IOSurfaceGetWidthOfPlane(surface, 0));
+  GLsizei widthUV = static_cast<GLsizei>(IOSurfaceGetWidthOfPlane(surface, 1));
+  GLsizei heightY = static_cast<GLsizei>(IOSurfaceGetHeightOfPlane(surface, 0));
+  GLsizei heightUV = static_cast<GLsizei>(IOSurfaceGetHeightOfPlane(surface, 1));
 
   glBindTexture(m_textureTarget, planes[0].id);
 

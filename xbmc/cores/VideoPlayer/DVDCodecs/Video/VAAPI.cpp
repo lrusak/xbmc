@@ -450,7 +450,7 @@ void CVideoSurfaces::Reset()
 int CVideoSurfaces::Size()
 {
   std::unique_lock lock(m_section);
-  return m_state.size();
+  return static_cast<int>(m_state.size());
 }
 
 bool CVideoSurfaces::HasFree()
@@ -462,7 +462,7 @@ bool CVideoSurfaces::HasFree()
 int CVideoSurfaces::NumFree()
 {
   std::unique_lock lock(m_section);
-  return m_freeSurfaces.size();
+  return static_cast<int>(m_freeSurfaces.size());
 }
 
 bool CVideoSurfaces::HasRefs()

@@ -214,7 +214,7 @@ int CPlayerCoreFactory::GetPlayerIndex(const std::string& strCoreName) const
     for(size_t i = 0; i < m_vecPlayerConfigs.size(); i++)
     {
       if (StringUtils::EqualsNoCase(m_vecPlayerConfigs[i]->GetName(), strRealCoreName))
-        return i;
+        return static_cast<int>(i);
     }
     CLog::Log(LOGWARNING, "CPlayerCoreFactory::GetPlayer({}): no such player: {}", strCoreName,
               strRealCoreName);

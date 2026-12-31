@@ -124,7 +124,7 @@ void ff_avutil_log(void* ptr, int level, const char* format, va_list va)
 
   buffer += message;
   int pos, start = 0;
-  while ((pos = buffer.find_first_of('\n', start)) >= 0)
+  while ((pos = static_cast<int>(buffer.find_first_of('\n', start))) >= 0)
   {
     if (pos > start)
       CLog::Log(type, "{}{}", prefix, buffer.substr(start, pos - start));

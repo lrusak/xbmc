@@ -39,7 +39,7 @@ bool CDVDOverlayCodecSSA::Open(CDVDStreamInfo& hints, CDVDCodecOptions& options)
   m_pOverlay.reset();
 
   return m_libass->DecodeHeader(reinterpret_cast<char*>(hints.extradata.GetData()),
-                                hints.extradata.GetSize());
+                                static_cast<int>(hints.extradata.GetSize()));
 }
 
 OverlayMessage CDVDOverlayCodecSSA::Decode(DemuxPacket* pPacket)

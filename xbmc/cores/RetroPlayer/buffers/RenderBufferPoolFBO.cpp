@@ -320,11 +320,11 @@ IRenderBuffer* CRenderBufferPoolFBO::CaptureClientFrame(IRenderBuffer* clientBuf
   glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &prevDraw);
   const GLboolean scissorEnabled = glIsEnabled(GL_SCISSOR_TEST);
   glDisable(GL_SCISSOR_TEST);
-  glBindFramebuffer(GL_READ_FRAMEBUFFER, client->GetCurrentFramebuffer());
+  glBindFramebuffer(GL_READ_FRAMEBUFFER, static_cast<GLuint>(client->GetCurrentFramebuffer()));
   GLint prevReadBuffer = 0;
   glGetIntegerv(GL_READ_BUFFER, &prevReadBuffer);
   glReadBuffer(GL_COLOR_ATTACHMENT0);
-  glBindFramebuffer(GL_DRAW_FRAMEBUFFER, target->GetCurrentFramebuffer());
+  glBindFramebuffer(GL_DRAW_FRAMEBUFFER, static_cast<GLuint>(target->GetCurrentFramebuffer()));
 
   // Normalize the drawn rectangle before directional shader filters see it.
   const GLint sourceY0 = client->BottomLeftOrigin() ? height : 0;
@@ -366,7 +366,7 @@ bool CRenderBufferPoolFBO::ReadCapture(IRenderBuffer* buffer,
 
   GLint prevRead = 0;
   glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING, &prevRead);
-  glBindFramebuffer(GL_READ_FRAMEBUFFER, capture->GetCurrentFramebuffer());
+  glBindFramebuffer(GL_READ_FRAMEBUFFER, static_cast<GLuint>(capture->GetCurrentFramebuffer()));
   GLint prevReadBuffer = 0;
   glGetIntegerv(GL_READ_BUFFER, &prevReadBuffer);
   glReadBuffer(GL_COLOR_ATTACHMENT0);

@@ -143,7 +143,7 @@ public:
     float val = 0.0f;
     // we need to make sure that our lowest db returns plain zero
     if (dB > -60.0f)
-      val = pow(10.0f, dB/20);
+      val = static_cast<float>(pow(10.0f, dB / 20));
 
     // in order to not introduce computing overhead for nearly zero
     // values of dB e.g. -0.01 or -0.001 we clamp to top
@@ -161,7 +161,7 @@ public:
    */
   static inline float ScaleToGain(const float scale)
   {
-    return 20*log10(scale);
+    return static_cast<float>(20 * log10(scale));
   }
 
   #if defined(HAVE_SSE) && defined(__SSE__)

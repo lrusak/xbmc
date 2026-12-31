@@ -130,7 +130,7 @@ public:
   double iPTSStopTime;
   bool bForced; // display, no matter what
   bool replace; // replace by next nomatter what stoptime it has
-  unsigned long m_textureid;
+  unsigned int m_textureid;
   DVDOverlayStereoView m_stereoView;
 
 protected:
