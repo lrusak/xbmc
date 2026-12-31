@@ -322,7 +322,7 @@ public:
 
         auto ms_passed = timeOutMs - end_time.GetTimeLeft();
 
-        int percentage = (ms_passed.count() * 100) / timeOutMs.count();
+        int percentage = static_cast<int>((ms_passed.count() * 100) / timeOutMs.count());
         m_dialog->SetPercentage(std::max(percentage, 1)); // avoid flickering , keep minimum 1%
       }
 

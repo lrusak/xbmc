@@ -207,7 +207,7 @@ namespace EVENTPACKET
     unsigned int Size() const { return m_iTotalPackets; }
     unsigned int Sequence() const { return m_iSeq; }
     const uint8_t* Payload() const { return m_pPayload.data(); }
-    unsigned int PayloadSize() const { return m_pPayload.size(); }
+    unsigned int PayloadSize() const { return static_cast<unsigned int>(m_pPayload.size()); }
     unsigned int ClientToken() const { return m_iClientToken; }
     void SetPayload(std::vector<uint8_t> payload);
 

@@ -280,7 +280,7 @@ void CAirPlayServer::AnnounceToClients(int state)
     std::string reverseHeader;
     std::string reverseBody;
     std::string response;
-    int reverseSocket = INVALID_SOCKET;
+    int reverseSocket = static_cast<int>(INVALID_SOCKET);
     it.ComposeReverseEvent(reverseHeader, reverseBody, state);
 
     // Send event status per reverse http socket (play, loading, paused)
@@ -303,7 +303,8 @@ void CAirPlayServer::AnnounceToClients(int state)
     // the reverse socket itself belongs to
     if (reverseSocket != INVALID_SOCKET && reverseSocket != it.m_socket)
     {
-      send(reverseSocket, response.c_str(), response.size(), 0);//send the event status on the eventSocket
+      send(reverseSocket, response.c_str(), static_cast<int>(response.size()),
+           0); //send the event status on the eventSocket
     }
   }
 }
@@ -350,7 +351,7 @@ void CAirPlayServer::Process()
     {
       FD_SET(socket, &rfds);
       if ((intptr_t)socket > (intptr_t)max_fd)
-        max_fd = socket;
+        max_fd = static_cast<int>(socket);
     }
 
     for (unsigned int i = 0; i < m_connections.size(); i++)
@@ -369,14 +370,14 @@ void CAirPlayServer::Process()
     }
     else if (res > 0)
     {
-      for (int i = m_connections.size() - 1; i >= 0; i--)
+      for (int i = static_cast<int>(m_connections.size() - 1); i >= 0; i--)
       {
         int socket = m_connections[i].m_socket;
         if (FD_ISSET(socket, &rfds))
         {
           char buffer[RECEIVEBUFFER] = {};
           int  nread = 0;
-          nread = recv(socket, (char*)&buffer, RECEIVEBUFFER, 0);
+          nread = static_cast<int>(recv(socket, (char*)&buffer, RECEIVEBUFFER, 0));
           if (nread > 0)
           {
             std::string sessionId;
@@ -398,7 +399,8 @@ void CAirPlayServer::Process()
         {
           CLog::Log(LOGDEBUG, "AIRPLAY Server: New connection detected");
           CTCPClient newconnection;
-          newconnection.m_socket = accept(socket, (struct sockaddr*) &newconnection.m_cliaddr, &newconnection.m_addrlen);
+          newconnection.m_socket = static_cast<int>(
+              accept(socket, (struct sockaddr*)&newconnection.m_cliaddr, &newconnection.m_addrlen));
           sessionCounter++;
           newconnection.m_sessionCounter = sessionCounter;
 
@@ -463,7 +465,7 @@ void CAirPlayServer::Deinitialize()
 
 CAirPlayServer::CTCPClient::CTCPClient()
 {
-  m_socket = INVALID_SOCKET;
+  m_socket = static_cast<int>(INVALID_SOCKET);
   m_httpParser = new HttpParser();
 
   m_addrlen = sizeof(struct sockaddr_storage);
@@ -551,7 +553,7 @@ void CAirPlayServer::CTCPClient::PushBuffer(CAirPlayServer *host, const char *bu
     //don't send response on AIRPLAY_STATUS_NO_RESPONSE_NEEDED
     if (status != AIRPLAY_STATUS_NO_RESPONSE_NEEDED)
     {
-      send(m_socket, response.c_str(), response.size(), 0);
+      send(m_socket, response.c_str(), static_cast<int>(response.size()), 0);
     }
     // We need a new parser...
     delete m_httpParser;
@@ -566,7 +568,7 @@ void CAirPlayServer::CTCPClient::Disconnect()
     std::unique_lock lock(m_critSection);
     shutdown(m_socket, SHUT_RDWR);
     close(m_socket);
-    m_socket = INVALID_SOCKET;
+    m_socket = static_cast<int>(INVALID_SOCKET);
     delete m_httpParser;
     m_httpParser = NULL;
   }
@@ -955,7 +957,7 @@ int CAirPlayServer::CTCPClient::ProcessRequest( std::string& responseHeader,
       if (start == std::string::npos)
         return AIRPLAY_STATUS_NOT_IMPLEMENTED;
       start += contentLocation.size();
-      int end = body.find('\n', start);
+      int end = static_cast<int>(body.find('\n', start));
       location = body.substr(start, end - start);
 
       std::string startPosition = "Start-Position: ";
@@ -963,7 +965,7 @@ int CAirPlayServer::CTCPClient::ProcessRequest( std::string& responseHeader,
       if (start != std::string::npos)
       {
         start += startPosition.size();
-        int end = body.find('\n', start);
+        int end = static_cast<int>(body.find('\n', start));
         std::string positionStr = body.substr(start, end - start);
         position = (float)atof(positionStr.c_str());
       }
@@ -1099,7 +1101,8 @@ int CAirPlayServer::CTCPClient::ProcessRequest( std::string& responseHeader,
       {
         if (tmpFile.OpenForWrite(tmpFileName, true))
         {
-          writtenBytes = tmpFile.Write(m_httpParser->getBody(), m_httpParser->getContentLength());
+          writtenBytes = static_cast<int>(
+              tmpFile.Write(m_httpParser->getBody(), m_httpParser->getContentLength()));
           tmpFile.Close();
         }
         if (!photoCacheId.empty())

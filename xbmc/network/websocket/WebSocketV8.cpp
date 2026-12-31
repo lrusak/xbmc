@@ -42,7 +42,7 @@ bool CWebSocketV8::Handshake(const char* data, size_t length, std::string &respo
   std::string strHeader(data, length);
   const char *value;
   HttpParser header;
-  if (header.addBytes(data, length) != HttpParser::Done)
+  if (header.addBytes(data, static_cast<unsigned int>(length)) != HttpParser::Done)
   {
     CLog::Log(LOGINFO, "WebSocket [hybi-10]: incomplete handshake received");
     return false;
@@ -171,7 +171,8 @@ const CWebSocketFrame* CWebSocketV8::close(WebSocketCloseReason reason /* = WebS
   else
     m_state = WebSocketStateClosed;
 
-  CWebSocketFrame* frame = new CWebSocketFrame(WebSocketConnectionClose, data, length);
+  CWebSocketFrame* frame =
+      new CWebSocketFrame(WebSocketConnectionClose, data, static_cast<uint32_t>(length));
   delete[] data;
 
   return frame;

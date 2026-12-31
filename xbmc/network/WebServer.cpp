@@ -1050,7 +1050,7 @@ ssize_t CWebServer::ContentReaderCallback(void* cls, uint64_t pos, char* buf, si
       size_t newlineLength = strlen(HEADER_NEWLINE);
       memcpy(buf, HEADER_NEWLINE, newlineLength);
       buf += newlineLength;
-      written += newlineLength;
+      written += static_cast<int>(newlineLength);
       maximum -= newlineLength;
     }
 
@@ -1063,7 +1063,7 @@ ssize_t CWebServer::ContentReaderCallback(void* cls, uint64_t pos, char* buf, si
     // advance the buffer position
     buf += boundary.size();
     // update the number of written byte
-    written += boundary.size();
+    written += static_cast<int>(boundary.size());
     // update the maximum number of bytes
     maximum -= boundary.size();
     context->boundaryWritten = true;
@@ -1087,7 +1087,7 @@ ssize_t CWebServer::ContentReaderCallback(void* cls, uint64_t pos, char* buf, si
     return -1;
 
   // add the number of read bytes to the number of written bytes
-  written += res;
+  written = static_cast<int>(written + res);
 
   if (CServiceBroker::GetLogging().CanLogComponent(LOGWEBSERVER))
     GetLogger()->debug("[OUT] wrote {} bytes from {} in range ({} - {})", written,
@@ -1270,7 +1270,7 @@ bool CWebServer::Start(uint16_t port, const std::string& username, const std::st
     m_logger = CServiceBroker::GetLogging().GetLogger(StringUtils::Format("CWebserver[{}]", port));
 
     int v6testSock;
-    if ((v6testSock = socket(AF_INET6, SOCK_STREAM, 0)) >= 0)
+    if ((v6testSock = static_cast<int>(socket(AF_INET6, SOCK_STREAM, 0))) >= 0)
     {
       closesocket(v6testSock);
       m_daemon_ip6 = StartMHD(MHD_USE_IPv6, port);
