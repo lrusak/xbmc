@@ -155,7 +155,7 @@ inline void copy_plane(uint8_t *const src, const int srcStride, int height, int 
     memcpy_aligned(dst, src, static_cast<size_t>(srcStride) * height, bpp);
   else
   {
-    for (size_t line = 0; line < height; ++line)
+    for (int line = 0; line < height; ++line)
     {
       uint8_t * s = src + srcStride * line;
       uint8_t * d = dst + dstStride * line;
