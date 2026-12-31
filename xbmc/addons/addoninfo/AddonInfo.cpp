@@ -225,7 +225,7 @@ bool CAddonInfo::ProvidesSeveralSubContents() const
 {
   int contents = 0;
   for (const auto& addonType : m_types)
-    contents += addonType.ProvidedSubContents();
+    contents += static_cast<int>(addonType.ProvidedSubContents());
   return contents > 0 ? true : false;
 }
 

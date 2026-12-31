@@ -69,12 +69,12 @@ std::wstring CInputCodingTableKorean::InputToKorean(const std::wstring& input)
   for (unsigned int i = 0; i < input.size(); i++)
   {
     wchar_t ch = input.at(i);
-    int key = dicKorean.find(ch);
+    int key = static_cast<int>(dicKorean.find(ch));
 
     // H/W Keyboard input with English will be changed to Korean
     // because H/W input in Korean is not supported.
     if (key == -1)
-      key = dicEnglish.find(ch);
+      key = static_cast<int>(dicEnglish.find(ch));
 
     if (key == -1) // If not Korean and English
     {
@@ -116,11 +116,11 @@ std::wstring CInputCodingTableKorean::InputToKorean(const std::wstring& input)
           // Chongseong can have two consonant. So this is first consonant of chongseong.
           if (jongseong == -1)
           {
-            jongseong = dicJongseong.find(dicKorean.at(key));
+            jongseong = static_cast<int>(dicJongseong.find(dicKorean.at(key)));
             if (jongseong == -1) // This consonant cannot be jongseong. ex) "ㄸ", "ㅃ", "ㅉ"
             {
               korean += MergeCode(choseong, jungseong, jongseong);
-              choseong = dicChoseong.find(dicKorean.at(key));
+              choseong = static_cast<int>(dicChoseong.find(dicKorean.at(key)));
               jungseong = -1;
             }
           }
@@ -149,7 +149,7 @@ std::wstring CInputCodingTableKorean::InputToKorean(const std::wstring& input)
           else // Jongseong is completed. So new consonant is choseong.
           {
             korean += MergeCode(choseong, jungseong, jongseong);
-            choseong = dicChoseong.find(dicKorean.at(key));
+            choseong = static_cast<int>(dicChoseong.find(dicKorean.at(key)));
             jungseong = -1;
             jongseong = -1;
           }
@@ -168,7 +168,7 @@ std::wstring CInputCodingTableKorean::InputToKorean(const std::wstring& input)
             korean += dicJongseong.at(jongseong);
             jongseong = -1;
           }
-          choseong = dicChoseong.find(dicKorean.at(key));
+          choseong = static_cast<int>(dicChoseong.find(dicKorean.at(key)));
         }
         // Find double consonant of chongseong
         else if (choseong == 0 && key == 9) // "ㄳ"
@@ -229,7 +229,7 @@ std::wstring CInputCodingTableKorean::InputToKorean(const std::wstring& input)
         else // In this case, previous character has only choseong. And new consonant is choseong.
         {
           korean += dicChoseong.at(choseong);
-          choseong = dicChoseong.find(dicKorean.at(key));
+          choseong = static_cast<int>(dicChoseong.find(dicKorean.at(key)));
         }
       }
     }
@@ -302,7 +302,7 @@ std::wstring CInputCodingTableKorean::InputToKorean(const std::wstring& input)
         {
           // If jongseong is single consonant, previous character has no chongseong.
           // It's choseong of current character.
-          newCho = dicChoseong.find(dicJongseong.at(jongseong));
+          newCho = static_cast<int>(dicChoseong.find(dicJongseong.at(jongseong)));
           jongseong = -1;
         }
         if (choseong != -1) // If previous character has choseong and jungseong.
@@ -316,7 +316,7 @@ std::wstring CInputCodingTableKorean::InputToKorean(const std::wstring& input)
       }
       if (jungseong == -1) // If this key is first vowel, it's first part of jungseong.
       {
-        jungseong = dicJungseong.find(dicKorean.at(key));
+        jungseong = static_cast<int>(dicJungseong.find(dicKorean.at(key)));
       }
       // If there is jungseong already, jungseong is double vowel.
       else if (jungseong == 8 && key == 19) // "ㅘ"

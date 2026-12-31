@@ -70,7 +70,7 @@ public:
 
   double timeInSeconds;
   double totalTimeInSeconds;
-  long partNumber;
+  int partNumber;
   std::string thumbNailImage;
   std::string playerState;
   std::string player;

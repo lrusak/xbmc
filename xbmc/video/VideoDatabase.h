@@ -689,7 +689,11 @@ public:
   void SetStackTimes(const std::string& filePath,
                      const std::vector<std::chrono::milliseconds>& times);
 
-  void GetBookMarksForFile(const std::string& strFilenameAndPath, VECBOOKMARKS& bookmarks, CBookmark::EType type = CBookmark::STANDARD, bool bAppend=false, long partNumber=0);
+  void GetBookMarksForFile(const std::string& strFilenameAndPath,
+                           VECBOOKMARKS& bookmarks,
+                           CBookmark::EType type = CBookmark::STANDARD,
+                           bool bAppend = false,
+                           int partNumber = 0);
 
   //! \brief Writing a resume point announces it as Files.OnResumePointChanged.
   bool AddBookMarkToFile(const std::string& strFilenameAndPath,

@@ -410,7 +410,7 @@ void CGUIWindowSlideShow::Add(const CFileItem *picture)
       // then it is a picture and force tag generation
       item->GetPictureInfoTag();
   }
-  AnnouncePlaylistAdd(item, m_slides.size());
+  AnnouncePlaylistAdd(item, static_cast<int>(m_slides.size()));
 
   m_slides.emplace_back(std::move(item));
 }
@@ -453,12 +453,12 @@ void CGUIWindowSlideShow::Select(const std::string& strPicture)
           (!m_pBackgroundLoader || !m_pBackgroundLoader->IsLoading()))
       {
         // will trigger loading current slide when next Process call.
-        m_iCurrentSlide = i;
+        m_iCurrentSlide = static_cast<int>(i);
         m_iNextSlide = GetNextSlide();
       }
       else
       {
-        m_iNextSlide = i;
+        m_iNextSlide = static_cast<int>(i);
         m_bLoadNextPic = true;
       }
       return ;
@@ -523,7 +523,7 @@ void CGUIWindowSlideShow::Process(unsigned int currentTime, CDirtyRegionList &re
     m_sRGBReloadSlide[0] = m_sRGBReloadSlide[1] = -1;
   }
   ReplacePicturesIfPending();
-  int iSlides = m_slides.size();
+  int iSlides = static_cast<int>(m_slides.size());
   if (!iSlides)
     return;
 
@@ -940,7 +940,8 @@ void CGUIWindowSlideShow::Render()
 
   if (IsShowingVideo())
   {
-    gfxCtx.SetViewWindow(0, 0, m_coordsRes.iWidth, m_coordsRes.iHeight);
+    gfxCtx.SetViewWindow(0, 0, static_cast<float>(m_coordsRes.iWidth),
+                         static_cast<float>(m_coordsRes.iHeight));
     gfxCtx.SetRenderingResolution(gfxCtx.GetVideoResolution(), false);
 
     auto& components = CServiceBroker::GetAppComponents();
@@ -1008,12 +1009,12 @@ int CGUIWindowSlideShow::GetNextSlide()
   if (m_slides.size() <= 1)
     return m_iCurrentSlide;
   int step = m_iDirection >= 0 ? 1 : -1;
-  int nextSlide = (m_iCurrentSlide + step + m_slides.size()) % m_slides.size();
+  int nextSlide = static_cast<int>((m_iCurrentSlide + step + m_slides.size()) % m_slides.size());
   while (nextSlide != m_iCurrentSlide)
   {
     if (!m_slides.at(nextSlide)->HasProperty("unplayable"))
       return nextSlide;
-    nextSlide = (nextSlide + step + m_slides.size()) % m_slides.size();
+    nextSlide = static_cast<int>((nextSlide + step + m_slides.size()) % m_slides.size());
   }
   return m_iCurrentSlide;
 }
@@ -1801,7 +1802,7 @@ void CGUIWindowSlideShow::Shuffle()
 
 int CGUIWindowSlideShow::NumSlides() const
 {
-  return m_slides.size();
+  return static_cast<int>(m_slides.size());
 }
 
 int CGUIWindowSlideShow::CurrentSlide() const

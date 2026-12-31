@@ -661,7 +661,7 @@ int CGUIDialogMediaFilter::GetItems(const Filter &filter, std::vector<std::strin
   for (int index = 0; index < size; ++index)
     items.push_back(selectItems.Get(index)->GetLabel());
 
-  return items.size();
+  return static_cast<int>(items.size());
 }
 
 MEDIA::CLibraryQueryRule* CGUIDialogMediaFilter::AddRule(

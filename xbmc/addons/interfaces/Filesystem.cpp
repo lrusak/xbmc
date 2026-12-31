@@ -334,7 +334,7 @@ bool Interface_Filesystem::stat_file(void* kodiBase,
   if (CFile::Stat(filename, &statBuffer) != 0)
     return false;
 
-  buffer->deviceId = statBuffer.st_dev;
+  buffer->deviceId = static_cast<uint32_t>(statBuffer.st_dev);
   buffer->fileSerialNumber = statBuffer.st_ino;
   buffer->size = statBuffer.st_size;
   buffer->accessTime = statBuffer.st_atime;

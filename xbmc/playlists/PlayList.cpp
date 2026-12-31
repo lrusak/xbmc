@@ -365,7 +365,7 @@ int CPlayList::RemoveDVDItems()
   }
 
   // Delete them from playlist
-  int nFileCount = vecFilenames.size();
+  int nFileCount = static_cast<int>(vecFilenames.size());
   if ( nFileCount )
   {
     std::vector <std::string>::iterator it;

@@ -29,7 +29,7 @@ namespace
 int vfs_file_read(void* h, uint8_t* buf, int size)
 {
   CFile* pFile = static_cast<CFile*>(h);
-  const int len = pFile->Read(buf, size);
+  const int len = static_cast<int>(pFile->Read(buf, size));
   if (len == 0)
     return AVERROR_EOF;
   return len;
@@ -119,12 +119,12 @@ bool CVideoTagLoaderFFmpeg::HasInfo() const
         av_dict_get(m_fctx->streams[i]->metadata, "filename", nullptr, AV_DICT_IGNORE_SUFFIX);
     if (avtag && strcmp(avtag->value, "kodi-metadata") == 0)
     {
-      m_metadata_stream = i;
+      m_metadata_stream = static_cast<int>(i);
       return true;
     }
     else if (avtag && strcmp(avtag->value, "kodi-override-metadata") == 0)
     {
-      m_metadata_stream = i;
+      m_metadata_stream = static_cast<int>(i);
       m_override_data = true;
       return true;
     }

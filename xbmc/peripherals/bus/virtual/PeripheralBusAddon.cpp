@@ -365,7 +365,7 @@ bool CPeripheralBusAddon::SplitLocation(const std::string& strLocation,
     {
       const char* strJoystickIndex = parts[1].c_str();
       char* p = NULL;
-      peripheralIndex = strtol(strJoystickIndex, &p, 10);
+      peripheralIndex = static_cast<unsigned int>(strtol(strJoystickIndex, &p, 10));
       if (strJoystickIndex != p)
         return true;
     }

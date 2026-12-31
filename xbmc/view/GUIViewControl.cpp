@@ -286,7 +286,8 @@ int CGUIViewControl::GetNextViewMode(int direction) const
     return 0; // no view modes :(
 
   int viewNumber = (m_currentView + direction) % (int)m_visibleViews.size();
-  if (viewNumber < 0) viewNumber += m_visibleViews.size();
+  if (viewNumber < 0)
+    viewNumber += static_cast<int>(m_visibleViews.size());
   IGUIContainer *nextView = static_cast<IGUIContainer*>(m_visibleViews[viewNumber]);
   return (nextView->GetType() << 16) | nextView->GetID();
 }

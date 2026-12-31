@@ -48,8 +48,9 @@ public:
       auto end = std::chrono::steady_clock::now();
       auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(end - start);
 
-      unsigned int remaining =
-          (duration.count() >= displaytime) ? 0 : displaytime - duration.count();
+      unsigned int remaining = (duration.count() >= displaytime)
+                                   ? 0
+                                   : static_cast<unsigned int>(displaytime - duration.count());
       CGUIDialogBusy::WaitOnEvent(*e_done, remaining, false);
       return false;
     }

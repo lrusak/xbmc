@@ -725,7 +725,7 @@ int CGUIDialogContextMenu::ShowAndGetChoice(const CContextButtons &choices)
 
     int idx = pMenu->m_clickedButton;
     if (idx != -1)
-      return choices[idx].first;
+      return static_cast<int>(choices[idx].first);
   }
   return -1;
 }

@@ -189,7 +189,7 @@ void MysqlDatabase::configure_connection()
   // MariaDB reads some views slower with derived tables merged
   if (std::string_view(mysql_get_server_info(conn)).find("MariaDB") != std::string_view::npos)
     sqlcmd += ", SESSION optimizer_switch = 'derived_merge=off'";
-  const int ret = mysql_real_query(conn, sqlcmd.c_str(), sqlcmd.size());
+  const int ret = mysql_real_query(conn, sqlcmd.c_str(), static_cast<unsigned long>(sqlcmd.size()));
   if (ret != MYSQL_OK)
     throw DbErrors("Can't configure the session: '%s' (%d)", db.c_str(), ret);
 }
@@ -624,7 +624,8 @@ int MysqlDatabase::query_with_reconnect(std::string_view query)
   int result;
 
   // try to reconnect if server is gone
-  while (((result = mysql_real_query(conn, query.data(), query.size())) != MYSQL_OK) &&
+  while (((result = mysql_real_query(conn, query.data(),
+                                     static_cast<unsigned long>(query.size()))) != MYSQL_OK) &&
          ((result = mysql_errno(conn)) == CR_SERVER_GONE_ERROR || result == CR_SERVER_LOST) &&
          (attempts-- > 0))
   {

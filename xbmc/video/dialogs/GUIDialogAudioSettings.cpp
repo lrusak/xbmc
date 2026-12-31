@@ -360,7 +360,7 @@ void CGUIDialogAudioSettings::AudioStreamsOptionFiller(const SettingConstPtr& se
     using namespace KODI::VIDEO;
     const std::vector<AudioStreamInfoExt> streams =
         CVideoStreamSelect::GetAudioStreams(appPlayer.get());
-    const int streamCount = streams.size();
+    const int streamCount = static_cast<int>(streams.size());
 
     // cycle through each audio stream and add it to our list control
     for (int i = 0; i < streamCount; ++i)

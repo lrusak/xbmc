@@ -150,13 +150,13 @@ void CPVRGUITimesInfo::UpdateTimeshiftData()
   }
 
   m_iStartTime = iStartTime;
-  m_iTimeshiftStartTime = iStartTime + iMinTime / 1000;
-  m_iTimeshiftEndTime = iStartTime + iMaxTime / 1000;
+  m_iTimeshiftStartTime = static_cast<time_t>(iStartTime + iMinTime / 1000);
+  m_iTimeshiftEndTime = static_cast<time_t>(iStartTime + iMaxTime / 1000);
 
   if (m_iTimeshiftEndTime > m_iTimeshiftStartTime)
   {
     // timeshifting supported
-    m_iTimeshiftPlayTime = iStartTime + iPlayTime / 1000;
+    m_iTimeshiftPlayTime = static_cast<time_t>(iStartTime + iPlayTime / 1000);
     if (iMaxTime > iPlayTime)
       m_iTimeshiftOffset = (iMaxTime - iPlayTime) / 1000;
     else
@@ -166,7 +166,7 @@ void CPVRGUITimesInfo::UpdateTimeshiftData()
   {
     // timeshifting not supported
     if (bPlaying)
-      m_iTimeshiftPlayTime = now - m_iTimeshiftOffset;
+      m_iTimeshiftPlayTime = static_cast<time_t>(now - m_iTimeshiftOffset);
 
     m_iTimeshiftOffset = now - m_iTimeshiftPlayTime;
   }
@@ -278,7 +278,7 @@ std::string CPVRGUITimesInfo::GetTimeshiftPlayTime(TIME_FORMAT format) const
 std::string CPVRGUITimesInfo::GetTimeshiftOffset(TIME_FORMAT format) const
 {
   std::unique_lock lock(m_critSection);
-  return StringUtils::SecondsToTimeString(m_iTimeshiftOffset, format);
+  return StringUtils::SecondsToTimeString(static_cast<long>(m_iTimeshiftOffset), format);
 }
 
 std::string CPVRGUITimesInfo::GetTimeshiftProgressDuration(TIME_FORMAT format) const

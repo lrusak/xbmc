@@ -208,7 +208,7 @@ void CPVRTimers::Process()
     if (!m_bStop)
     {
       // update all timers not owned by a client (e.g. reminders)
-      UpdateEntries(MAX_NOTIFICATION_DELAY.count());
+      UpdateEntries(static_cast<int>(MAX_NOTIFICATION_DELAY.count()));
     }
 
     if (!m_bStop)
@@ -837,14 +837,15 @@ int CPVRTimers::AmountActiveTimers(const TimerKind& eKind) const
 
   for (const auto& [_, tags] : m_tags)
   {
-    iReturn += std::ranges::count_if(tags,
-                                     [this, &eKind](const auto& timersEntry)
-                                     {
-                                       return KindMatchesTag(eKind, timersEntry) &&
-                                              timersEntry->IsActive() && !timersEntry->IsBroken() &&
-                                              !timersEntry->IsReminder() &&
-                                              !timersEntry->IsTimerRule();
-                                     });
+    iReturn += static_cast<int>(std::ranges::count_if(tags,
+                                                      [this, &eKind](const auto& timersEntry)
+                                                      {
+                                                        return KindMatchesTag(eKind, timersEntry) &&
+                                                               timersEntry->IsActive() &&
+                                                               !timersEntry->IsBroken() &&
+                                                               !timersEntry->IsReminder() &&
+                                                               !timersEntry->IsTimerRule();
+                                                      }));
   }
 
   return iReturn;
@@ -907,14 +908,14 @@ int CPVRTimers::AmountActiveRecordings(const TimerKind& eKind) const
 
   for (const auto& [_, tags] : m_tags)
   {
-    iReturn +=
+    iReturn += static_cast<int>(
         std::ranges::count_if(tags,
                               [this, &eKind](const auto& timersEntry)
                               {
                                 return KindMatchesTag(eKind, timersEntry) &&
                                        timersEntry->IsRecording() && !timersEntry->IsTimerRule() &&
                                        !timersEntry->IsBroken() && !timersEntry->IsReminder();
-                              });
+                              }));
   }
 
   return iReturn;

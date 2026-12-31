@@ -82,7 +82,8 @@ int CPVRCachedImages::Cleanup(const std::vector<PVRImagePattern>& urlPatterns,
     if (!urlsToKeep.contains(textureURL))
     {
       CLog::LogFC(LOGDEBUG, LOGPVR, "Removing stale cached image: '{}'", textureURL);
-      CServiceBroker::GetTextureCache()->ClearCachedImage(items[i]["textureid"].asInteger());
+      CServiceBroker::GetTextureCache()->ClearCachedImage(
+          static_cast<int>(items[i]["textureid"].asInteger()));
 
       if (clearTextureForPath)
         db.ClearTextureForPath(textureURL, KODI::ART::TYPE::THUMB);

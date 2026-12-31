@@ -71,7 +71,7 @@ void CGUIGameControllerList::UpdateInfo(const CGUIListItem* item)
 
   // Update port count
   const std::vector<std::string> inputPorts = agentInput.GetGameInputPorts();
-  m_portCount = inputPorts.size();
+  m_portCount = static_cast<unsigned int>(inputPorts.size());
 
   // Update port index
   UpdatePort(item->GetCurrentItem(), inputPorts);
@@ -181,7 +181,7 @@ void CGUIGameControllerList::UpdatePortIndex(const PERIPHERALS::PeripheralPtr& a
     if (inputPorts.at(i) == portAddress)
     {
       // Found port address, record index
-      m_portIndex = i;
+      m_portIndex = static_cast<int>(i);
       break;
     }
   }

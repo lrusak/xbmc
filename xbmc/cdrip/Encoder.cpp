@@ -42,7 +42,7 @@ bool CEncoder::EncoderInit(const std::string& strFile, int iInChannels, int iInR
 
 ssize_t CEncoder::EncoderEncode(uint8_t* pbtStream, size_t nNumBytesRead)
 {
-  const int iBytes = Encode(pbtStream, nNumBytesRead);
+  const int iBytes = static_cast<int>(Encode(pbtStream, nNumBytesRead));
   if (iBytes < 0)
   {
     CLog::LogF(LOGERROR, "Internal encoder error: {}", iBytes);
@@ -98,7 +98,7 @@ ssize_t CEncoder::Seek(ssize_t iFilePosition, int iWhence)
   if (!m_file)
     return -1;
   FlushStream();
-  return m_file->Seek(iFilePosition, iWhence);
+  return static_cast<ssize_t>(m_file->Seek(iFilePosition, iWhence));
 }
 
 // write the stream to our writebuffer, and write the buffer to disk if it's full

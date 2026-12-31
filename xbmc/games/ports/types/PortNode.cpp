@@ -98,7 +98,7 @@ bool CPortNode::SetActiveController(const std::string& controllerId)
     const ControllerPtr& controller = m_controllers.at(i).GetController();
     if (controller && controller->ID() == controllerId)
     {
-      m_active = i;
+      m_active = static_cast<unsigned int>(i);
       return true;
     }
   }

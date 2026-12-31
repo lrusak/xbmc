@@ -208,7 +208,7 @@ bool CLibraryQuery::Load(const CVariant& obj)
   {
     if (const CVariant v = obj[TAG_WATCHEDMODE]; v.isInteger())
     {
-      m_watchedMode = CMediaSettings::ToWatchedMode(v.asInteger());
+      m_watchedMode = CMediaSettings::ToWatchedMode(static_cast<int>(v.asInteger()));
     }
   }
 

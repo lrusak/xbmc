@@ -304,7 +304,8 @@ void CDialogGameAchievements::RefreshList()
   const int previousItem = m_viewControl->GetSelectedItem();
   unsigned int selectedId = 0;
   if (previousItem >= 0 && previousItem < m_items->Size())
-    selectedId = (*m_items)[previousItem]->GetProperty(ACHIEVEMENT_ID).asUnsignedInteger();
+    selectedId = static_cast<unsigned int>(
+        (*m_items)[previousItem]->GetProperty(ACHIEVEMENT_ID).asUnsignedInteger());
 
   m_viewControl->Clear();
   m_items->Clear();

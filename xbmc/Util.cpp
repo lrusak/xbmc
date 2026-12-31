@@ -134,7 +134,7 @@ using KODI::UTILITY::CDigest;
 using namespace KODI;
 
 #if !defined(TARGET_WINDOWS)
-unsigned int CUtil::s_randomSeed = time(NULL);
+unsigned int CUtil::s_randomSeed = static_cast<unsigned int>(time(NULL));
 #endif
 
 namespace
@@ -251,7 +251,7 @@ std::string GetHomePath(const std::string& strTarget, std::string strPath)
     if (result == 0)
     {
       // Move backwards to last /.
-      for (int n = strlen(given_path) - 1; given_path[n] != '/'; n--)
+      for (int n = static_cast<int>(strlen(given_path)) - 1; given_path[n] != '/'; n--)
         given_path[n] = '\0';
 
 #if defined(TARGET_DARWIN_EMBEDDED)
@@ -321,7 +321,7 @@ std::string GetHomePath(const std::string& strTarget, std::string strPath)
 
   if (strTarget.empty() && installPath.compare(binInstallPath))
   {
-    int pos = strPath.length() - binInstallPath.length();
+    int pos = static_cast<int>(strPath.length() - binInstallPath.length());
     std::string tmp = strPath;
     tmp.erase(0, pos);
     if (!tmp.compare(binInstallPath))
@@ -841,13 +841,13 @@ std::string CUtil::GetNextPathname(const std::string &path_template, int max)
 
 void CUtil::StatToStatI64(struct _stati64 *result, struct stat *stat)
 {
-  result->st_dev = stat->st_dev;
-  result->st_ino = stat->st_ino;
+  result->st_dev = static_cast<decltype(result->st_dev)>(stat->st_dev);
+  result->st_ino = static_cast<decltype(result->st_ino)>(stat->st_ino);
   result->st_mode = stat->st_mode;
   result->st_nlink = stat->st_nlink;
   result->st_uid = stat->st_uid;
   result->st_gid = stat->st_gid;
-  result->st_rdev = stat->st_rdev;
+  result->st_rdev = static_cast<decltype(result->st_rdev)>(stat->st_rdev);
   result->st_size = (int64_t)stat->st_size;
 
 #ifndef TARGET_POSIX
@@ -863,13 +863,13 @@ void CUtil::StatToStatI64(struct _stati64 *result, struct stat *stat)
 
 void CUtil::Stat64ToStatI64(struct _stati64 *result, struct __stat64 *stat)
 {
-  result->st_dev = stat->st_dev;
-  result->st_ino = stat->st_ino;
+  result->st_dev = static_cast<decltype(result->st_dev)>(stat->st_dev);
+  result->st_ino = static_cast<decltype(result->st_ino)>(stat->st_ino);
   result->st_mode = stat->st_mode;
   result->st_nlink = stat->st_nlink;
   result->st_uid = stat->st_uid;
   result->st_gid = stat->st_gid;
-  result->st_rdev = stat->st_rdev;
+  result->st_rdev = static_cast<decltype(result->st_rdev)>(stat->st_rdev);
   result->st_size = stat->st_size;
 #ifndef TARGET_POSIX
   result->st_atime = (long)(stat->st_atime & 0xFFFFFFFF);
@@ -1952,7 +1952,7 @@ std::string CUtil::ResolveExecutablePath()
   char buf[PATH_MAX + 1];
   buf[0] = 0;
 
-  int ret = readlink(linkname, buf, sizeof(buf) - 1);
+  int ret = static_cast<int>(readlink(linkname, buf, sizeof(buf) - 1));
   if (ret != -1)
     buf[ret] = 0;
 

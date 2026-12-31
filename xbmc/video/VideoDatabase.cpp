@@ -4500,7 +4500,11 @@ void CVideoDatabase::GetFilePathById(int idMovie, std::string& filePath, VideoDb
 }
 
 //********************************************************************************************************************************
-void CVideoDatabase::GetBookMarksForFile(const std::string& strFilenameAndPath, VECBOOKMARKS& bookmarks, CBookmark::EType type /*= CBookmark::STANDARD*/, bool bAppend, long partNumber)
+void CVideoDatabase::GetBookMarksForFile(const std::string& strFilenameAndPath,
+                                         VECBOOKMARKS& bookmarks,
+                                         CBookmark::EType type /*= CBookmark::STANDARD*/,
+                                         bool bAppend,
+                                         int partNumber)
 {
   try
   {
@@ -7875,7 +7879,7 @@ void CVideoDatabase::UpdateFanart(const CFileItem& item, VideoDbContentType type
       if (!videoUrl.GetOption("mediaid", movieIdVariant))
         return;
 
-      mediaId = movieIdVariant.asInteger(-1);
+      mediaId = static_cast<int>(movieIdVariant.asInteger(-1));
       if (mediaId < 0)
         return;
     }

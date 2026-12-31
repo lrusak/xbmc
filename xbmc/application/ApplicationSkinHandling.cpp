@@ -356,7 +356,7 @@ bool CApplicationSkinHandling::LoadCustomWindows()
           {
             const tinyxml2::XMLNode* pType = pRootElement->FirstChildElement("id");
             if (pType && pType->FirstChild())
-              id = atol(pType->FirstChild()->Value());
+              id = std::atoi(pType->FirstChild()->Value());
           }
 
           int windowId = id + WINDOW_HOME;

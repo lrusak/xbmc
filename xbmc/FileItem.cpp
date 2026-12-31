@@ -2612,7 +2612,7 @@ bool CFileItem::GetCurrentResumeTimeAndPartNumber(int64_t& startOffset, int& par
   if (resumePoint.IsSet())
   {
     startOffset = std::llrint(resumePoint.timeInSeconds);
-    partNumber = static_cast<int>(resumePoint.partNumber);
+    partNumber = resumePoint.partNumber;
     return true;
   }
   return false;

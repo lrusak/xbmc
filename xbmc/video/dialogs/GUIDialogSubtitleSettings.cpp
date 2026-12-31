@@ -394,7 +394,7 @@ void CGUIDialogSubtitleSettings::SubtitleStreamsOptionFiller(
     using namespace KODI::VIDEO;
     const std::vector<SubtitleStreamInfoExt> streams =
         CVideoStreamSelect::GetSubtitleStreams(appPlayer.get());
-    const int streamCount = streams.size();
+    const int streamCount = static_cast<int>(streams.size());
 
     for (int i = 0; i < streamCount; ++i)
     {

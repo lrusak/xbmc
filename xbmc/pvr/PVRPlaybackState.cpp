@@ -730,7 +730,8 @@ CDateTime CPVRPlaybackState::GetChannelPlaybackTime(int iClientID, int iUniqueCh
     // start time valid?
     time_t startTime = CServiceBroker::GetDataCacheCore().GetStartTime();
     if (startTime > 0)
-      return CDateTime(startTime + CServiceBroker::GetDataCacheCore().GetPlayTime() / 1000);
+      return CDateTime(
+          static_cast<time_t>(startTime + CServiceBroker::GetDataCacheCore().GetPlayTime() / 1000));
   }
 
   // not playing / playing live

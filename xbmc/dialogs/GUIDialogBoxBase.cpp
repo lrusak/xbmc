@@ -136,10 +136,10 @@ void CGUIDialogBoxBase::Process(unsigned int currentTime, CDirtyRegionList &dirt
       std::vector<std::string> lines = StringUtils::Split(text, "\n", DIALOG_MAX_LINES);
       lines.resize(DIALOG_MAX_LINES);
       for (size_t i = 0 ; i < lines.size(); ++i)
-        SET_CONTROL_LABEL(CONTROL_LINES_START + i, lines[i]);
+        SET_CONTROL_LABEL(static_cast<int>(CONTROL_LINES_START + i), lines[i]);
     }
     for (size_t i = 0 ; i < choices.size() ; ++i)
-      SET_CONTROL_LABEL(CONTROL_CHOICES_START + i, choices[i]);
+      SET_CONTROL_LABEL(static_cast<int>(CONTROL_CHOICES_START + i), choices[i]);
   }
   CGUIDialog::Process(currentTime, dirtyregions);
 }
