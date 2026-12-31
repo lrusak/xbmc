@@ -211,7 +211,8 @@ bool CTexture::LoadFromFileInternal(const std::string& texturePath,
   else
     pImage = ImageFactory::CreateLoaderFromMimeType(strMimeType);
 
-  if (!LoadIImage(pImage, buf.data(), buf.size(), idealWidth, idealHeight, aspectRatio, colorMode))
+  if (!LoadIImage(pImage, buf.data(), static_cast<unsigned int>(buf.size()), idealWidth,
+                  idealHeight, aspectRatio, colorMode))
   {
     CLog::Log(LOGDEBUG, "{} - Load of {} failed.", __FUNCTION__, CURL::GetRedacted(texturePath));
     delete pImage;
@@ -234,7 +235,8 @@ bool CTexture::LoadFromFileInMem(unsigned char* buffer,
     return false;
 
   IImage* pImage = ImageFactory::CreateLoaderFromMimeType(mimeType);
-  if (!LoadIImage(pImage, buffer, size, idealWidth, idealHeight, aspectRatio, colorMode))
+  if (!LoadIImage(pImage, buffer, static_cast<unsigned int>(size), idealWidth, idealHeight,
+                  aspectRatio, colorMode))
   {
     delete pImage;
     return false;

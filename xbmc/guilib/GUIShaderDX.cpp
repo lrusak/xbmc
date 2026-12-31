@@ -253,7 +253,9 @@ bool CGUIShaderDX::CreateBuffers()
 
   // Create the constant buffer for WVP
   size_t buffSize = (sizeof(cbWorld) + 15) & ~15;
-  CD3D11_BUFFER_DESC cbbd(buffSize, D3D11_BIND_CONSTANT_BUFFER, D3D11_USAGE_DYNAMIC, D3D11_CPU_ACCESS_WRITE); // it can change very frequently
+  CD3D11_BUFFER_DESC cbbd(static_cast<UINT>(buffSize), D3D11_BIND_CONSTANT_BUFFER,
+                          D3D11_USAGE_DYNAMIC,
+                          D3D11_CPU_ACCESS_WRITE); // it can change very frequently
   if (FAILED(pDevice->CreateBuffer(&cbbd, NULL, m_pWVPBuffer.ReleaseAndGetAddressOf())))
   {
     CLog::LogF(LOGERROR, "Failed to create the world constant buffer.");

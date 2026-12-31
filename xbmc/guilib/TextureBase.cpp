@@ -445,7 +445,7 @@ bool CTextureBase::ConvertToLegacy(uint32_t width, uint32_t height, uint8_t* src
 
   if (m_textureSwizzle == KD_TEX_SWIZ_111R)
   {
-    for (int32_t i = size - 1; i >= 0; i--)
+    for (int32_t i = static_cast<int32_t>(size - 1); i >= 0; i--)
     {
       m_pixels[i * 4 + 3] = src[i];
       m_pixels[i * 4 + 2] = 0xff;
@@ -455,7 +455,7 @@ bool CTextureBase::ConvertToLegacy(uint32_t width, uint32_t height, uint8_t* src
   }
   else if (m_textureSwizzle == KD_TEX_SWIZ_RRR1)
   {
-    for (int32_t i = size - 1; i >= 0; i--)
+    for (int32_t i = static_cast<int32_t>(size - 1); i >= 0; i--)
     {
       m_pixels[i * 4 + 3] = 0xff;
       m_pixels[i * 4 + 2] = src[i];
@@ -465,7 +465,7 @@ bool CTextureBase::ConvertToLegacy(uint32_t width, uint32_t height, uint8_t* src
   }
   else if (m_textureSwizzle == KD_TEX_SWIZ_RRRR)
   {
-    for (int32_t i = size - 1; i >= 0; i--)
+    for (int32_t i = static_cast<int32_t>(size - 1); i >= 0; i--)
     {
       m_pixels[i * 4 + 3] = src[i];
       m_pixels[i * 4 + 2] = src[i];
@@ -475,7 +475,7 @@ bool CTextureBase::ConvertToLegacy(uint32_t width, uint32_t height, uint8_t* src
   }
   else if (m_textureSwizzle == KD_TEX_SWIZ_RRRG)
   {
-    for (int32_t i = size / 2 - 1; i >= 0; i--)
+    for (int32_t i = static_cast<int32_t>(size / 2 - 1); i >= 0; i--)
     {
       m_pixels[i * 4 + 3] = src[i * 2 + 1];
       m_pixels[i * 4 + 2] = src[i * 2];

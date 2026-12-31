@@ -91,7 +91,7 @@ void CGUITextLayout::Render(float x,
   // center our text vertically
   if (alignment & XBFONT_CENTER_Y)
   {
-    y -= m_font->GetTextHeight(m_lines.size()) * 0.5f;
+    y -= m_font->GetTextHeight(static_cast<int>(m_lines.size())) * 0.5f;
     alignment &= ~XBFONT_CENTER_Y;
   }
   m_font->Begin();
@@ -146,7 +146,7 @@ void CGUITextLayout::RenderScrolling(float x,
   // center our text vertically
   if (alignment & XBFONT_CENTER_Y)
   {
-    y -= m_font->GetTextHeight(m_lines.size()) * 0.5f;
+    y -= m_font->GetTextHeight(static_cast<int>(m_lines.size())) * 0.5f;
     alignment &= ~XBFONT_CENTER_Y;
   }
   m_font->Begin();
@@ -179,7 +179,7 @@ void CGUITextLayout::RenderOutline(float x,
   // center our text vertically
   if (alignment & XBFONT_CENTER_Y)
   {
-    y -= m_font->GetTextHeight(m_lines.size()) * 0.5f;
+    y -= m_font->GetTextHeight(static_cast<int>(m_lines.size())) * 0.5f;
     alignment &= ~XBFONT_CENTER_Y;
   }
   if (m_borderFont)
@@ -297,7 +297,7 @@ void CGUITextLayout::BidiTransform(std::vector<CGUIString>& lines, bool forceLTR
   for (unsigned int i = 0; i < lines.size(); i++)
   {
     CGUIString& line = lines[i];
-    unsigned int lineLength = line.m_text.size();
+    unsigned int lineLength = static_cast<unsigned int>(line.m_text.size());
     std::u32string logicalText;
     vecText style;
 
@@ -526,7 +526,7 @@ void CGUITextLayout::ParseText(const std::wstring& text,
         { // create new color
           if (colors.size() <= 0xFF)
           {
-            newColor = colors.size();
+            newColor = static_cast<KODI::UTILS::COLOR::Color>(colors.size());
             colors.push_back(color);
           }
           else // we have only 8 bits for color index, fallback to first color if reach max.
@@ -534,7 +534,7 @@ void CGUITextLayout::ParseText(const std::wstring& text,
         }
         else
           // reuse existing color
-          newColor = it - colors.begin();
+          newColor = static_cast<KODI::UTILS::COLOR::Color>(it - colors.begin());
         colorStack.push(newColor);
         colorTagChange = true;
       }
@@ -567,7 +567,7 @@ void CGUITextLayout::ParseText(const std::wstring& text,
         parsedText.push_back(L'\t');
 
       // switch to the new style, deriving it from the current depths
-      startPos = pos;
+      startPos = static_cast<int>(pos);
       currentColor = newColor;
       currentStyle = defaultStyle;
       if (boldDepth > 0)
@@ -795,14 +795,14 @@ void CGUITextLayout::CalcTextExtent()
     if (w > m_textWidth)
       m_textWidth = w;
   }
-  m_textHeight = m_font->GetTextHeight(m_lines.size());
+  m_textHeight = m_font->GetTextHeight(static_cast<int>(m_lines.size()));
 }
 
 unsigned int CGUITextLayout::GetTextLength() const
 {
   unsigned int length = 0;
   for (const auto& string : m_lines)
-    length += string.m_text.size();
+    length += static_cast<unsigned int>(string.m_text.size());
   return length;
 }
 

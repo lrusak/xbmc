@@ -243,7 +243,7 @@ public:
         return nullptr;
 
       if (FT_New_Memory_Face(m_library, reinterpret_cast<const FT_Byte*>(memoryBuf.data()),
-                             memoryBuf.size(), 0, &face) != 0)
+                             static_cast<FT_Long>(memoryBuf.size()), 0, &face) != 0)
         return nullptr;
     }
 #ifndef TARGET_WINDOWS
@@ -316,7 +316,7 @@ private:
 
     FT_Face face;
     if (FT_New_Memory_Face(m_library, reinterpret_cast<const FT_Byte*>(font.data.data()),
-                           font.data.size(), 0, &face) != 0)
+                           static_cast<FT_Long>(font.data.size()), 0, &face) != 0)
       return nullptr;
 
     return SetFontSize(face, size, aspect);
@@ -497,8 +497,8 @@ bool CGUIFontTTF::Load(
      m_cellHeight  _ _ _ _ _ p _ _ _ _ _ _/_ _ _ _ _  bbox.yMin, descender
 
    */
-  int cellDescender = std::min<int>(m_face->bbox.yMin, m_face->descender);
-  int cellAscender = std::max<int>(m_face->bbox.yMax, m_face->ascender);
+  int cellDescender = std::min<int>(static_cast<int>(m_face->bbox.yMin), m_face->descender);
+  int cellAscender = std::max<int>(static_cast<int>(m_face->bbox.yMax), m_face->ascender);
 
   if (border)
   {
@@ -1060,7 +1060,7 @@ std::vector<CGUIFontTTF::Glyph> CGUIFontTTF::GetHarfBuzzShapedGlyphs(
       if (lastScriptIndex != -1)
       {
         scripts[i] = lastScript;
-        lastSetIndex = i;
+        lastSetIndex = static_cast<int>(i);
       }
     }
     else
@@ -1068,8 +1068,8 @@ std::vector<CGUIFontTTF::Glyph> CGUIFontTTF::GetHarfBuzzShapedGlyphs(
       for (size_t j = lastSetIndex + 1; j < i; ++j)
         scripts[j] = scripts[i];
       lastScript = scripts[i];
-      lastScriptIndex = i;
-      lastSetIndex = i;
+      lastScriptIndex = static_cast<int>(i);
+      lastSetIndex = static_cast<int>(i);
     }
   }
 
@@ -1217,7 +1217,7 @@ CGUIFontTTF::Character* CGUIFontTTF::GetCharacter(character_t chr,
   // perform binary search on sorted array by m_glyphAndStyle and
   // if not found obtains position to insert the new m_char to keep sorted
   int low = 0;
-  int high = m_char.size() - 1;
+  int high = static_cast<int>(m_char.size() - 1);
   while (low <= high)
   {
     int mid = (low + high) >> 1;

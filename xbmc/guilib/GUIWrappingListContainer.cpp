@@ -143,7 +143,8 @@ int CGUIWrappingListContainer::CorrectOffset(int offset, int cursor) const
   if (!m_items.empty())
   {
     int correctOffset = (offset + cursor) % (int)m_items.size();
-    if (correctOffset < 0) correctOffset += m_items.size();
+    if (correctOffset < 0)
+      correctOffset += static_cast<int>(m_items.size());
     return correctOffset;
   }
   return 0;

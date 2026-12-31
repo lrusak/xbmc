@@ -124,7 +124,7 @@ struct CGUIFontCacheHash
     /* Not much effort has gone into choosing this hash function */
     size_t hash = 0, i;
     for (i = 0; i < 3 && i < key.m_text.size(); ++i)
-      hash += key.m_text[i];
+      hash += static_cast<size_t>(key.m_text[i]);
     if (key.m_colors.size())
       hash += key.m_colors[0];
     hash += static_cast<size_t>(MatrixHashContribution(key)); // horrible
