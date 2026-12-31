@@ -28,7 +28,6 @@ static constexpr uint32_t ZIP64_END_CENTRAL_HEADER = 0x06064b50;
 static constexpr uint32_t ZIP64_END_CENTRAL_LOCATOR = 0x07064b50;
 
 static constexpr int LHDR_SIZE = 30;
-static constexpr int DREC_SIZE = 16;
 static constexpr int CHDR_SIZE = 46;
 static constexpr int ECDREC_SIZE = 22;
 
