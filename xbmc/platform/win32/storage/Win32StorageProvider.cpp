@@ -185,7 +185,7 @@ std::vector<std::string > CWin32StorageProvider::GetDiskUsage()
                 CServiceBroker::GetResourcesComponent().GetLocalizeStrings().Get(160))));
         result.push_back(strRet);
       }
-      iPos += (wcslen( pcBuffer.get() + iPos) + 1 );
+      iPos += static_cast<int>(wcslen(pcBuffer.get() + iPos) + 1);
     }while( wcslen( pcBuffer.get() + iPos ) > 0 );
   }
   return result;
@@ -234,7 +234,7 @@ void CWin32StorageProvider::GetDrivesByType(std::vector<CMediaSource>& localDriv
           DWORD len = sizeof(cRemoteName) / sizeof(wchar_t);
           if (NO_ERROR != WNetGetConnectionW(letter.c_str(), cRemoteName, &len))
           {
-            iPos += (wcslen(pcBuffer.get() + iPos) + 1);
+            iPos += static_cast<int>(wcslen(pcBuffer.get() + iPos) + 1);
             continue;
           }
           remoteName = cRemoteName;
@@ -253,7 +253,7 @@ void CWin32StorageProvider::GetDrivesByType(std::vector<CMediaSource>& localDriv
         }
         if (nResult == 0 && bonlywithmedia)
         {
-          iPos += (wcslen(pcBuffer.get() + iPos) + 1);
+          iPos += static_cast<int>(wcslen(pcBuffer.get() + iPos) + 1);
           continue;
         }
 
@@ -312,7 +312,7 @@ void CWin32StorageProvider::GetDrivesByType(std::vector<CMediaSource>& localDriv
 
         AddOrReplace(localDrives, share);
       }
-      iPos += (wcslen( pcBuffer.get() + iPos) + 1 );
+      iPos += static_cast<int>(wcslen(pcBuffer.get() + iPos) + 1);
     } while( wcslen( pcBuffer.get() + iPos ) > 0 );
   }
 }

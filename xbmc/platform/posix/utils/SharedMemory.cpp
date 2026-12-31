@@ -63,7 +63,7 @@ CFileHandle CSharedMemory::OpenMemfd()
 #if defined(SYS_memfd_create) && defined(HAVE_LINUX_MEMFD)
   // This is specific to Linux >= 3.17, but preferred over shm_create if available
   // because it is race-free
-  int fd = syscall(SYS_memfd_create, "kodi", MFD_CLOEXEC);
+  int fd = static_cast<int>(syscall(SYS_memfd_create, "kodi", MFD_CLOEXEC));
   if (fd < 0)
   {
     throw std::system_error(errno, std::generic_category(), "memfd_create");

@@ -233,7 +233,8 @@ int CPosixFile::IoControl(IOControl request, void* param)
   {
     if(!param)
       return -1;
-    return ioctl(m_fd, ((SNativeIoControl*)param)->request, ((SNativeIoControl*)param)->param);
+    return ioctl(m_fd, static_cast<unsigned int>(((SNativeIoControl*)param)->request),
+                 ((SNativeIoControl*)param)->param);
   }
   else if (request == IOControl::SEEK_POSSIBLE)
   {
@@ -352,15 +353,16 @@ int CPosixFile::Stat(const CURL& url, struct __stat64* buffer)
   if (ret == 0)
   {
     *buffer = {};
-    buffer->st_mtime = stxbuf.stx_mtime.tv_sec; // modification time
+    buffer->st_mtime = static_cast<time_t>(stxbuf.stx_mtime.tv_sec); // modification time
     if (stxbuf.stx_btime.tv_sec != 0)
-      buffer->st_ctime = stxbuf.stx_btime.tv_sec; // birth (creation) time
+      buffer->st_ctime = static_cast<time_t>(stxbuf.stx_btime.tv_sec); // birth (creation) time
     else
-      buffer->st_ctime = stxbuf.stx_ctime.tv_sec; // change time (of metadata or file)
+      buffer->st_ctime =
+          static_cast<time_t>(stxbuf.stx_ctime.tv_sec); // change time (of metadata or file)
     // fill everything else we might need (statx buffer is slightly different to stat buffer so
     // can't just return the statx buffer) Note we might not need all this but lets fill it for
     // completeness
-    buffer->st_atime = stxbuf.stx_atime.tv_sec;
+    buffer->st_atime = static_cast<time_t>(stxbuf.stx_atime.tv_sec);
     buffer->st_size = stxbuf.stx_size;
     buffer->st_blksize = stxbuf.stx_blksize;
     buffer->st_blocks = stxbuf.stx_blocks;
@@ -372,7 +374,7 @@ int CPosixFile::Stat(const CURL& url, struct __stat64* buffer)
     buffer->st_rdev = makedev(stxbuf.stx_rdev_major, stxbuf.stx_rdev_minor);
     buffer->st_dev = makedev(stxbuf.stx_dev_major, stxbuf.stx_dev_minor);
   }
-  return ret;
+  return static_cast<int>(ret);
 #else
   return stat64(filename.c_str(), buffer);
 #endif

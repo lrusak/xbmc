@@ -405,7 +405,7 @@ bool CMediaDrmCryptoSession::ProvisionRequest()
   tmp_str += "\"}";
 
   std::string encoded;
-  Base64::Encode(tmp_str.data(), tmp_str.size(), encoded);
+  Base64::Encode(tmp_str.data(), static_cast<unsigned int>(tmp_str.size()), encoded);
 
   XFILE::CFile file;
   if (!file.CURLCreate(url))

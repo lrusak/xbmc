@@ -73,7 +73,7 @@ KODI::TIME::FileTime GetDirEntryTime(const struct stat& st)
 
   KODI::TIME::FileTime fileTime{};
   KODI::TIME::FileTime localTime{};
-  KODI::TIME::TimeTToFileTime(timeDate, &fileTime);
+  KODI::TIME::TimeTToFileTime(static_cast<time_t>(timeDate), &fileTime);
   KODI::TIME::FileTimeToLocalFileTime(&fileTime, &localTime);
 
   return localTime;
@@ -377,7 +377,7 @@ SMBCFILE* CSMBDirectory::OpenDir(CSmbContext& context, const CURL& url, std::str
   // remove the / or \ at the end. the samba library does not strip them off
   // don't do this for smb:// !!
   std::string s = strAuth;
-  int len = s.length();
+  int len = static_cast<int>(s.length());
   if (len > 1 && s.at(len - 2) != '/' && (s.at(len - 1) == '/' || s.at(len - 1) == '\\'))
   {
     s.erase(len - 1, 1);
