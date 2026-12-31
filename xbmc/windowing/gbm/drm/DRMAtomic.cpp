@@ -286,7 +286,7 @@ bool CDRMAtomic::SupportsAtomicModesetting()
     return false;
 
   std::vector<drmDevicePtr> devices(numDevices);
-  if (drmGetDevices2(0, devices.data(), devices.size()) < 0)
+  if (drmGetDevices2(0, devices.data(), static_cast<int>(devices.size())) < 0)
     return false;
 
   bool atomic = false;
@@ -310,7 +310,7 @@ bool CDRMAtomic::SupportsAtomicModesetting()
       break;
   }
 
-  drmFreeDevices(devices.data(), devices.size());
+  drmFreeDevices(devices.data(), static_cast<int>(devices.size()));
   return atomic;
 }
 

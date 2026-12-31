@@ -151,7 +151,7 @@ void CWinSystemWin10DX::OnResize(int width, int height)
   if (!m_IsAlteringWindow)
     ReleaseBackBuffer();
 
-  m_deviceResources->SetLogicalSize(width, height);
+  m_deviceResources->SetLogicalSize(static_cast<float>(width), static_cast<float>(height));
 
   if (!m_IsAlteringWindow)
     CreateBackBuffer();
