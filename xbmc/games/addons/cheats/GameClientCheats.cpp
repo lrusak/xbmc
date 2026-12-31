@@ -339,8 +339,7 @@ void CGameClientCheats::ProcessReload(const std::shared_ptr<Session>& session)
       sourceAddons = session->sourceAddons;
     }
 
-    // Add-on manager queries belong outside callbacks: publishing and unsubscribing
-    // can otherwise wait on each other while holding the manager and stream locks.
+    // Queried here rather than in the callback, which Unsubscribe() waits for
     const bool relevant = std::any_of(
         changedAddons.begin(), changedAddons.end(), [this, &sourceAddons](const std::string& id)
         { return id == CHEATS_ADDON || sourceAddons.contains(id) || IsResourceAddon(id); });

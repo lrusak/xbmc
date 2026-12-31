@@ -10,6 +10,7 @@
 
 #include "threads/CriticalSection.h"
 
+#include <atomic>
 #include <functional>
 #include <mutex>
 
@@ -37,7 +38,8 @@ public:
   bool IsOwnedBy(void *obj) override;
 
 private:
-  Owner* m_owner;
+  //! Atomic so IsOwnedBy() needs no lock, which a running handler holds
+  std::atomic<Owner*> m_owner;
   EventHandler m_eventHandler;
   CCriticalSection m_criticalSection;
 };
@@ -50,7 +52,6 @@ CSubscription<Event, Owner>::CSubscription(Owner* owner, const EventHandler& eve
 template<typename Event, typename Owner>
 bool CSubscription<Event, Owner>::IsOwnedBy(void* obj)
 {
-  std::unique_lock lock(m_criticalSection);
   return obj != nullptr && obj == m_owner;
 }
 

@@ -15,6 +15,7 @@ set(SOURCES TestActorProtocol.cpp
             TestDatabaseUtils.cpp
             TestDigest.cpp
             TestEndianSwap.cpp
+            TestEventStream.cpp
             TestExecString.cpp
             TestFileExtensionProvider.cpp
             TestFileOperationJob.cpp
