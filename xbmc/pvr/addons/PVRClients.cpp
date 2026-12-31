@@ -1041,8 +1041,7 @@ PVR_ERROR CPVRClients::ForClients(const char* strFunctionName,
     for (const auto& [clientId, client] : m_clientMap)
     {
       if (client->ReadyToUse() && !client->IgnoreClient() &&
-          std::ranges::any_of(clients,
-                              [clientId](const auto& c) { return c->GetID() == clientId; }))
+          std::ranges::any_of(clients, [id = clientId](const auto& c) { return c->GetID() == id; }))
       {
         // Allow ready to use clients that shall be called
         continue;
