@@ -62,6 +62,7 @@ endif()
 # Allow to use UTF-8 strings in the source code, disable MSVC charset conversion
 add_options(C ALL_BUILDS "/utf-8")
 add_options(CXX ALL_BUILDS "/utf-8")
+add_options(CXX ALL_BUILDS "/W3")
 add_options(CXX ALL_BUILDS "/wd\"4996\"")
 set(ARCH_DEFINES -D_WINDOWS -DTARGET_WINDOWS -DTARGET_WINDOWS_DESKTOP)
 
