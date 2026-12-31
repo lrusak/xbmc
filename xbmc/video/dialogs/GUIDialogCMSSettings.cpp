@@ -168,7 +168,9 @@ void CGUIDialogCMSSettings::InitializeSettings()
   float currentGamma = settings->GetInt(SETTING_VIDEO_CMSGAMMA)/100.0f;
   if (currentGamma == 0.0f)
     currentGamma = 2.20f;
-  std::shared_ptr<CSettingNumber> settingCmsGamma = AddSlider(groupColorManagement, SETTING_VIDEO_CMSGAMMA, 36574, SettingLevel::Basic, currentGamma, 36597, 1.6, 0.05, 2.8, 36574, usePopup);
+  std::shared_ptr<CSettingNumber> settingCmsGamma =
+      AddSlider(groupColorManagement, SETTING_VIDEO_CMSGAMMA, 36574, SettingLevel::Basic,
+                currentGamma, 36597, 1.6f, 0.05f, 2.8f, 36574, usePopup);
   settingCmsGamma->SetDependencies(depsCmsGamma);
 
   int currentLutSize = settings->GetInt(SETTING_VIDEO_CMSLUTSIZE);

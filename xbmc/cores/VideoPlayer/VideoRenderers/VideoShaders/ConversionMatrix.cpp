@@ -33,21 +33,21 @@ struct Primaries
   float whitepoint[2];
 };
 
-constexpr ConvYCbCr BT709YCbCr = {0.2126, 0.0722};
-constexpr ConvYCbCr BT601YCbCr = {0.299, 0.114};
-constexpr ConvYCbCr BT2020YCbCr = {0.2627, 0.0593};
-constexpr ConvYCbCr ST240YCbCr = {0.212, 0.087};
+constexpr ConvYCbCr BT709YCbCr = {0.2126f, 0.0722f};
+constexpr ConvYCbCr BT601YCbCr = {0.299f, 0.114f};
+constexpr ConvYCbCr BT2020YCbCr = {0.2627f, 0.0593f};
+constexpr ConvYCbCr ST240YCbCr = {0.212f, 0.087f};
 
 constexpr std::array<std::array<float, 3>, 3> GBRToRGB = {{{0, 0, 1}, {1, 0, 0}, {0, 1, 0}}};
 
-constexpr Primaries PrimariesBT709 = {{{0.640, 0.330}, {0.300, 0.600}, {0.150, 0.060}},
-                                      {0.3127, 0.3290}};
-constexpr Primaries PrimariesBT610_525 = {{{0.640, 0.340}, {0.310, 0.595}, {0.155, 0.070}},
-                                          {0.3127, 0.3290}};
-constexpr Primaries PrimariesBT610_625 = {{{0.640, 0.330}, {0.290, 0.600}, {0.150, 0.060}},
-                                          {0.3127, 0.3290}};
-constexpr Primaries PrimariesBT2020 = {{{0.708, 0.292}, {0.170, 0.797}, {0.131, 0.046}},
-                                       {0.3127, 0.3290}};
+constexpr Primaries PrimariesBT709 = {{{0.640f, 0.330f}, {0.300f, 0.600f}, {0.150f, 0.060f}},
+                                      {0.3127f, 0.3290f}};
+constexpr Primaries PrimariesBT610_525 = {{{0.640f, 0.340f}, {0.310f, 0.595f}, {0.155f, 0.070f}},
+                                          {0.3127f, 0.3290f}};
+constexpr Primaries PrimariesBT610_625 = {{{0.640f, 0.330f}, {0.290f, 0.600f}, {0.150f, 0.060f}},
+                                          {0.3127f, 0.3290f}};
+constexpr Primaries PrimariesBT2020 = {{{0.708f, 0.292f}, {0.170f, 0.797f}, {0.131f, 0.046f}},
+                                       {0.3127f, 0.3290f}};
 
 // rotate and scale the centred chroma plane, same convention as the DXVA ProcAmp
 std::array<std::array<float, 3>, 3> HueSaturation(float hue, float saturation)
@@ -467,48 +467,48 @@ const CMatrix<3>& CConvertMatrix::GenPrimMat()
   {
     case AVCOL_PRI_BT709:
       primToXYZ = PrimariesBT709;
-      m_gammaSrc = 2.2;
+      m_gammaSrc = 2.2f;
       break;
     case AVCOL_PRI_BT470BG:
       primToXYZ = PrimariesBT610_625;
-      m_gammaSrc = 2.2;
+      m_gammaSrc = 2.2f;
       break;
     case AVCOL_PRI_SMPTE170M:
     case AVCOL_PRI_SMPTE240M:
       primToXYZ = PrimariesBT610_525;
-      m_gammaSrc = 2.2;
+      m_gammaSrc = 2.2f;
       break;
     case AVCOL_PRI_BT2020:
       primToXYZ = PrimariesBT2020;
-      m_gammaSrc = 2.4;
+      m_gammaSrc = 2.4f;
       break;
     default:
       primToXYZ = PrimariesBT709;
-      m_gammaSrc = 2.2;
+      m_gammaSrc = 2.2f;
       break;
   }
   switch (m_colPrimariesDst)
   {
     case AVCOL_PRI_BT709:
       primToRGB = PrimariesBT709;
-      m_gammaDst = 2.2;
+      m_gammaDst = 2.2f;
       break;
     case AVCOL_PRI_BT470BG:
       primToRGB = PrimariesBT610_625;
-      m_gammaDst = 2.2;
+      m_gammaDst = 2.2f;
       break;
     case AVCOL_PRI_SMPTE170M:
     case AVCOL_PRI_SMPTE240M:
       primToRGB = PrimariesBT610_525;
-      m_gammaDst = 2.2;
+      m_gammaDst = 2.2f;
       break;
     case AVCOL_PRI_BT2020:
       primToRGB = PrimariesBT2020;
-      m_gammaDst = 2.4;
+      m_gammaDst = 2.4f;
       break;
     default:
       primToRGB = PrimariesBT709;
-      m_gammaDst = 2.2;
+      m_gammaDst = 2.2f;
       break;
   }
   PrimaryToXYZ toXYZ(primToXYZ.primaries, primToXYZ.whitepoint);
