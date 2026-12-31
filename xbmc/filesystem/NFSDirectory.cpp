@@ -67,9 +67,9 @@ void SetDirentFromStat(struct nfsdirent& dirent, const nfs_stat_64& targetStat)
   dirent.inode = targetStat.nfs_ino;
   dirent.mode = static_cast<uint32_t>(targetStat.nfs_mode);
   dirent.size = targetStat.nfs_size;
-  dirent.atime.tv_sec = static_cast<long>(targetStat.nfs_atime);
-  dirent.mtime.tv_sec = static_cast<long>(targetStat.nfs_mtime);
-  dirent.ctime.tv_sec = static_cast<long>(targetStat.nfs_ctime);
+  dirent.atime.tv_sec = static_cast<decltype(dirent.atime.tv_sec)>(targetStat.nfs_atime);
+  dirent.mtime.tv_sec = static_cast<decltype(dirent.mtime.tv_sec)>(targetStat.nfs_mtime);
+  dirent.ctime.tv_sec = static_cast<decltype(dirent.ctime.tv_sec)>(targetStat.nfs_ctime);
 
   // map stat mode to nf3type
   if (S_ISBLK(targetStat.nfs_mode))
