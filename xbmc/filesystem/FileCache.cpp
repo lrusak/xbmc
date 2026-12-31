@@ -189,7 +189,7 @@ bool CFileCache::Open(const CURL& url)
       {
         // Cap cache size by filesize, but not for audio/video files as those may grow.
         // We don't need to take into account READ_MULTI_STREAM here as that's only used for audio/video
-        cacheSize = m_fileSize;
+        cacheSize = static_cast<size_t>(m_fileSize);
 
         // Cap chunk size by cache size
         if (m_chunkSize > cacheSize)
@@ -418,7 +418,7 @@ void CFileCache::Process()
 
     ssize_t iRead = 0;
     if (maxSourceRead > 0)
-      iRead = m_source->Read(buffer.get(), maxSourceRead);
+      iRead = m_source->Read(buffer.get(), static_cast<size_t>(maxSourceRead));
     if (iRead < 0)
       sourceReadFailed = true;
     else if (iRead > 0)

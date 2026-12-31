@@ -257,9 +257,9 @@ bool CUdpClient::DispatchNextCommand()
 
     do
     {
-      ret =
-          static_cast<int>(sendto(client_socket, command.message.c_str(), command.message.size(), 0,
-                                  (struct sockaddr*)&command.address, sizeof(command.address)));
+      ret = static_cast<int>(sendto(client_socket, command.message.c_str(),
+                                    static_cast<int>(command.message.size()), 0,
+                                    (struct sockaddr*)&command.address, sizeof(command.address)));
     }
     while (ret == -1 && !m_bStop);
   }

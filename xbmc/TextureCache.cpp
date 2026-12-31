@@ -606,11 +606,11 @@ std::chrono::milliseconds CTextureCache::ScanOldestCache()
   const auto minTime = 6;
   const auto maxTime = 24;
   const auto zeroItemTime = 48;
-  const unsigned int next =
+  const unsigned int next = static_cast<unsigned int>(
       result.processedCount == 0
           ? zeroItemTime
           : minTime + (maxTime - minTime) *
-                          (1 - (static_cast<float>(result.processedCount) / cleanAmount));
+                          (1 - (static_cast<float>(result.processedCount) / cleanAmount)));
   CLog::LogF(LOGDEBUG, "scheduling the next image cache cleaning in {} hours", next);
   return std::chrono::hours(next);
 }

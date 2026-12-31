@@ -1329,7 +1329,8 @@ DemuxPacket* CDVDDemuxFFmpeg::ReadInternal(bool keep)
             if (m_dtsAtDisplayTime != DVD_NOPTS_VALUE && pPacket->dts != DVD_NOPTS_VALUE)
             {
               pPacket->dispTime = m_displayTime;
-              pPacket->dispTime += DVD_TIME_TO_MSEC(pPacket->dts - m_dtsAtDisplayTime);
+              pPacket->dispTime = static_cast<int>(
+                  pPacket->dispTime + DVD_TIME_TO_MSEC(pPacket->dts - m_dtsAtDisplayTime));
             }
           }
 

@@ -671,14 +671,14 @@ HRESULT CD3DEffect::Open(D3D_INCLUDE_TYPE IncludeType, LPCSTR pFileName, LPCVOID
   m_includePaths.insert(URIUtils::GetBasePath(fileName));
 
   int64_t length = includeFile.GetLength();
-  void *pData = malloc(length);
-  if (includeFile.Read(pData, length) != length)
+  void* pData = malloc(static_cast<size_t>(length));
+  if (includeFile.Read(pData, static_cast<size_t>(length)) != length)
   {
     free(pData);
     return E_FAIL;
   }
   *ppData = pData;
-  *pBytes = length;
+  *pBytes = static_cast<UINT>(length);
 
   return S_OK;
 }

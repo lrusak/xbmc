@@ -278,7 +278,7 @@ std::string CPVRGUITimesInfo::GetTimeshiftPlayTime(TIME_FORMAT format) const
 std::string CPVRGUITimesInfo::GetTimeshiftOffset(TIME_FORMAT format) const
 {
   std::unique_lock lock(m_critSection);
-  return StringUtils::SecondsToTimeString(m_iTimeshiftOffset, format);
+  return StringUtils::SecondsToTimeString(static_cast<long>(m_iTimeshiftOffset), format);
 }
 
 std::string CPVRGUITimesInfo::GetTimeshiftProgressDuration(TIME_FORMAT format) const

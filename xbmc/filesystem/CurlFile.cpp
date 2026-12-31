@@ -239,10 +239,10 @@ size_t CCurlFile::CReadState::ReadCallback(char *buffer, size_t size, size_t nit
   }
 
   int64_t retSize = std::min(m_fileSize - m_filePos, int64_t(nitems * size));
-  memcpy(buffer, m_readBuffer + m_filePos, retSize);
+  memcpy(buffer, m_readBuffer + m_filePos, static_cast<size_t>(retSize));
   m_filePos += retSize;
 
-  return retSize;
+  return static_cast<size_t>(retSize);
 }
 
 size_t CCurlFile::CReadState::WriteCallback(char *buffer, size_t size, size_t nitems)
@@ -440,7 +440,7 @@ long CCurlFile::CReadState::Connect(unsigned int size)
 #endif
   {
     if (length < 0)
-      length = 0.0;
+      length = 0;
     m_fileSize = m_filePos + (int64_t)length;
   }
 
@@ -1754,7 +1754,7 @@ int CCurlFile::Stat(const CURL& url, struct __stat64* buffer)
       return -1;
     }
     else
-      length = 0.0;
+      length = 0;
   }
 
   SetCorrectHeaders(m_state);

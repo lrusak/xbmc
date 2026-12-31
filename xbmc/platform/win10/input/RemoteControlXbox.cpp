@@ -108,13 +108,15 @@ void CRemoteControlXbox::HandleAcceleratorKey(const CoreDispatcher& sender, cons
     else
     {
       m_repeatCount++;
-      if (m_repeatCount > CServiceBroker::GetSettingsComponent()->GetAdvancedSettings()->m_remoteDelay)
+      if (m_repeatCount >
+          static_cast<uint32_t>(
+              CServiceBroker::GetSettingsComponent()->GetAdvancedSettings()->m_remoteDelay))
       {
         auto now = std::chrono::steady_clock::now();
         auto duration =
             std::chrono::duration_cast<std::chrono::milliseconds>(now - m_firstClickTime);
 
-        newEvent.keybutton.holdtime = duration.count();
+        newEvent.keybutton.holdtime = static_cast<uint32_t>(duration.count());
         if (appPort)
           appPort->OnEvent(newEvent);
       }

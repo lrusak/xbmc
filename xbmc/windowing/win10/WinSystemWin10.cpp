@@ -148,10 +148,13 @@ void CWinSystemWin10::FinishWindowResize(int newWidth, int newHeight)
   m_nHeight = newHeight;
 
   float dpi = DX::DeviceResources::Get()->GetDpi();
-  int dipsWidth = round(DX::ConvertPixelsToDips(m_nWidth, dpi));
-  int dipsHeight = round(DX::ConvertPixelsToDips(m_nHeight, dpi));
+  int dipsWidth =
+      static_cast<int>(round(DX::ConvertPixelsToDips(static_cast<float>(m_nWidth), dpi)));
+  int dipsHeight =
+      static_cast<int>(round(DX::ConvertPixelsToDips(static_cast<float>(m_nHeight), dpi)));
 
-  ApplicationView::PreferredLaunchViewSize(winrt::Windows::Foundation::Size(dipsWidth, dipsHeight));
+  ApplicationView::PreferredLaunchViewSize(winrt::Windows::Foundation::Size(
+      static_cast<float>(dipsWidth), static_cast<float>(dipsHeight)));
   ApplicationView::PreferredLaunchWindowingMode(ApplicationViewWindowingMode::PreferredLaunchViewSize);
 }
 
@@ -182,22 +185,26 @@ void CWinSystemWin10::AdjustWindow()
       appView.ExitFullScreenMode();
     }
 
-    int viewWidth = appView.VisibleBounds().Width;
-    int viewHeight = appView.VisibleBounds().Height;
+    int viewWidth = static_cast<int>(appView.VisibleBounds().Width);
+    int viewHeight = static_cast<int>(appView.VisibleBounds().Height);
 
     float dpi = DX::DeviceResources::Get()->GetDpi();
-    int dipsWidth = round(DX::ConvertPixelsToDips(m_nWidth, dpi));
-    int dipsHeight = round(DX::ConvertPixelsToDips(m_nHeight, dpi));
+    int dipsWidth =
+        static_cast<int>(round(DX::ConvertPixelsToDips(static_cast<float>(m_nWidth), dpi)));
+    int dipsHeight =
+        static_cast<int>(round(DX::ConvertPixelsToDips(static_cast<float>(m_nHeight), dpi)));
 
     if (viewHeight != dipsHeight || viewWidth != dipsWidth)
     {
-      if (!appView.TryResizeView(winrt::Windows::Foundation::Size(dipsWidth, dipsHeight)))
+      if (!appView.TryResizeView(winrt::Windows::Foundation::Size(static_cast<float>(dipsWidth),
+                                                                  static_cast<float>(dipsHeight))))
       {
         CLog::LogF(LOGDEBUG, "Resizing ApplicationView failed.");
       }
     }
 
-    ApplicationView::PreferredLaunchViewSize(winrt::Windows::Foundation::Size(dipsWidth, dipsHeight));
+    ApplicationView::PreferredLaunchViewSize(winrt::Windows::Foundation::Size(
+        static_cast<float>(dipsWidth), static_cast<float>(dipsHeight)));
     ApplicationView::PreferredLaunchWindowingMode(ApplicationViewWindowingMode::PreferredLaunchViewSize);
   }
 }
@@ -235,8 +242,8 @@ bool CWinSystemWin10::SetFullScreen(bool fullScreen, RESOLUTION_INFO& res, bool 
   {
     if (m_coreWindow)
     {
-      m_nLeft = m_coreWindow.Bounds().X;
-      m_nTop = m_coreWindow.Bounds().Y;
+      m_nLeft = static_cast<int>(m_coreWindow.Bounds().X);
+      m_nTop = static_cast<int>(m_coreWindow.Bounds().Y);
       m_ValidWindowedPosition = true;
     }
   }
@@ -465,8 +472,8 @@ bool CWinSystemWin10::ChangeResolution(const RESOLUTION_INFO& res, bool forceCha
       m_coreWindow.Dispatcher().ProcessEvents(CoreProcessEventsOption::ProcessOneAndAllPending);
 
       float dpi = DisplayInformation::GetForCurrentView().LogicalDpi();
-      float dipsW = DX::ConvertPixelsToDips(m_nWidth, dpi);
-      float dipsH = DX::ConvertPixelsToDips(m_nHeight, dpi);
+      float dipsW = DX::ConvertPixelsToDips(static_cast<float>(m_nWidth), dpi);
+      float dipsH = DX::ConvertPixelsToDips(static_cast<float>(m_nHeight), dpi);
 
       dynamic_cast<CWinEventsWin10&>(*m_winEvents).OnResize(dipsW, dipsH);
     }
@@ -518,7 +525,7 @@ void CWinSystemWin10::UpdateResolutions()
         res.iHeight = mode.ResolutionHeightInRawPixels();
         res.bFullScreen = true;
         res.dwFlags = 0;
-        res.fRefreshRate = mode.RefreshRate();
+        res.fRefreshRate = static_cast<float>(mode.RefreshRate());
         res.fPixelRatio = 1.0f;
         res.iScreenWidth = res.iWidth;
         res.iScreenHeight = res.iHeight;
@@ -598,7 +605,7 @@ void CWinSystemWin10::GetConnectedDisplays(std::vector<MONITOR_DETAILS>& outputs
         // so ScreenHeight & ScreenWidth are updated with info provided here
         md.ScreenHeight = currentMode.ResolutionHeightInRawPixels();
         md.ScreenWidth = currentMode.ResolutionWidthInRawPixels();
-        md.RefreshRate = currentMode.RefreshRate();
+        md.RefreshRate = static_cast<float>(currentMode.RefreshRate());
         md.Bpp = currentMode.BitsPerPixel();
       }
       else

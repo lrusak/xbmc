@@ -184,8 +184,12 @@ void DX::DeviceResources::GetDisplayMode(DXGI_MODE_DESC* mode) const
   pOutput->GetDesc(&outDesc);
 
   // desktop coords depend on DPI
-  mode->Width = DX::ConvertDipsToPixels(outDesc.DesktopCoordinates.right - outDesc.DesktopCoordinates.left, m_dpi);
-  mode->Height = DX::ConvertDipsToPixels(outDesc.DesktopCoordinates.bottom - outDesc.DesktopCoordinates.top, m_dpi);
+  mode->Width = static_cast<UINT>(DX::ConvertDipsToPixels(
+      static_cast<float>(outDesc.DesktopCoordinates.right - outDesc.DesktopCoordinates.left),
+      m_dpi));
+  mode->Height = static_cast<UINT>(DX::ConvertDipsToPixels(
+      static_cast<float>(outDesc.DesktopCoordinates.bottom - outDesc.DesktopCoordinates.top),
+      m_dpi));
   mode->Format = scDesc.BufferDesc.Format;
   mode->Scaling = scDesc.BufferDesc.Scaling;
   mode->ScanlineOrdering = scDesc.BufferDesc.ScanlineOrdering;
@@ -1387,8 +1391,8 @@ void DX::DeviceResources::SetWindow(const winrt::Windows::UI::Core::CoreWindow& 
 
 void DX::DeviceResources::SetWindowPos(winrt::Rect rect)
 {
-  int centerX = rect.X + rect.Width / 2;
-  int centerY = rect.Y + rect.Height / 2;
+  int centerX = static_cast<int>(rect.X + rect.Width / 2);
+  int centerY = static_cast<int>(rect.Y + rect.Height / 2);
 
   HandleOutputChange([centerX, centerY](DXGI_OUTPUT_DESC outputDesc) {
     // DesktopCoordinates depends on the DPI of the desktop

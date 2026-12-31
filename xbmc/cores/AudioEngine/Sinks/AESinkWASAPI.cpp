@@ -881,8 +881,8 @@ initialize:
   // compatibility and we're not a pro audio app that requires the min latency possible.
 
   const auto devicePeriod = std::chrono::nanoseconds(defaultDevicePeriodHns * 100);
-  const int multiplier =
-      (targetPeriod / devicePeriod) + ((targetPeriod % devicePeriod == 0ns) ? 0 : 1);
+  const int multiplier = static_cast<int>((targetPeriod / devicePeriod) +
+                                          ((targetPeriod % devicePeriod == 0ns) ? 0 : 1));
   const auto period = multiplier * devicePeriod;
 
   if (isPassthrough)

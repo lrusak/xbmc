@@ -1438,7 +1438,8 @@ std::string StringUtils::SecondsToTimeString(long seconds, TIME_FORMAT format)
 std::string StringUtils::MillisecondsToTimeString(std::chrono::milliseconds milliSeconds)
 {
   std::string strTimeString = StringUtils::SecondsToTimeString(
-      std::chrono::duration_cast<std::chrono::seconds>(milliSeconds).count(), TIME_FORMAT_HH_MM_SS);
+      static_cast<long>(std::chrono::duration_cast<std::chrono::seconds>(milliSeconds).count()),
+      TIME_FORMAT_HH_MM_SS);
   strTimeString += StringUtils::Format(".{:03}", milliSeconds.count() % 1000);
   return strTimeString;
 }

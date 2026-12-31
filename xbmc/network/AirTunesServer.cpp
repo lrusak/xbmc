@@ -327,7 +327,7 @@ void CAirTunesServer::SetCoverArtFromBuffer(const char *buffer, unsigned int siz
   if (tmpFile.OpenForWrite(tmpFilename, true))
   {
     int writtenBytes=0;
-    writtenBytes = tmpFile.Write(buffer, size);
+    writtenBytes = static_cast<int>(tmpFile.Write(buffer, size));
     tmpFile.Close();
 
     if (writtenBytes > 0)

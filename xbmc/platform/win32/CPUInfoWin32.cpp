@@ -219,7 +219,7 @@ int CCPUInfoWin32::GetUsedPercentage()
   m_idleTime += idleTime;
   m_totalTime += totalTime;
 
-  m_lastUsedPercentage = activeTime * 100.0f / totalTime;
+  m_lastUsedPercentage = static_cast<int>(activeTime * 100.0f / totalTime);
   m_nextUsedReadTime.Set(MINIMUM_TIME_BETWEEN_READS);
 
   if (m_cpuFreqCounter && PdhCollectQueryData(m_cpuQueryLoad) == ERROR_SUCCESS)

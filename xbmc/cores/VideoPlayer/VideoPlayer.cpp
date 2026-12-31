@@ -1619,9 +1619,9 @@ void CVideoPlayer::Prepare()
                     __FUNCTION__, starttime.count());
         }
 
-        CServiceBroker::GetAnnouncementManager()->Announce(
-            ANNOUNCEMENT::PlayerEvent{ANNOUNCEMENT::EVENT::PLAYER::Commercial{
-                StringUtils::SecondsToTimeString(edit->end.count(), TIME_FORMAT_MM_SS)}});
+        CServiceBroker::GetAnnouncementManager()->Announce(ANNOUNCEMENT::PlayerEvent{
+            ANNOUNCEMENT::EVENT::PLAYER::Commercial{StringUtils::SecondsToTimeString(
+                static_cast<long>(edit->end.count()), TIME_FORMAT_MM_SS)}});
       }
     }
   }
@@ -2970,7 +2970,8 @@ void CVideoPlayer::MarkCommBreakSkipped(const EDL::Edit& edit, std::chrono::mill
 {
   CServiceBroker::GetAnnouncementManager()->Announce(ANNOUNCEMENT::PlayerEvent{
       ANNOUNCEMENT::EVENT::PLAYER::Commercial{StringUtils::SecondsToTimeString(
-          std::chrono::duration_cast<std::chrono::seconds>(edit.end - edit.start).count(),
+          static_cast<long>(
+              std::chrono::duration_cast<std::chrono::seconds>(edit.end - edit.start).count()),
           TIME_FORMAT_MM_SS)}});
 
   // use resolved seek target, not edit.start, to also suppress

@@ -353,8 +353,9 @@ void CWinRenderer::ClearBackBuffer() const
 
 void CWinRenderer::ClearBackBufferQuad() const
 {
-  CRect windowRect(0, 0, CServiceBroker::GetWinSystem()->GetGfxContext().GetWidth(),
-                   CServiceBroker::GetWinSystem()->GetGfxContext().GetHeight());
+  CRect windowRect(0, 0,
+                   static_cast<float>(CServiceBroker::GetWinSystem()->GetGfxContext().GetWidth()),
+                   static_cast<float>(CServiceBroker::GetWinSystem()->GetGfxContext().GetHeight()));
 
   DX::Windowing()->SetAlphaBlendEnable(false);
   CGUITextureD3D::DrawQuad(windowRect, DX::Windowing()->UseLimitedColor() ? 0x101010 : 0, nullptr,

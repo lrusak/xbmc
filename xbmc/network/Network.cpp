@@ -438,7 +438,7 @@ bool CNetworkBase::WakeOnLan(const char* mac)
   }
 
   // Setup the socket
-  if ((packet = socket (AF_INET, SOCK_DGRAM, IPPROTO_UDP)) < 0)
+  if ((packet = static_cast<int>(socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP))) < 0)
   {
     CLog::Log(LOGERROR, "{} - Unable to create socket ({})", __FUNCTION__, strerror(errno));
     return false;

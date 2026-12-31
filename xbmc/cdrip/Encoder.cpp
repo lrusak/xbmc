@@ -98,7 +98,7 @@ ssize_t CEncoder::Seek(ssize_t iFilePosition, int iWhence)
   if (!m_file)
     return -1;
   FlushStream();
-  return m_file->Seek(iFilePosition, iWhence);
+  return static_cast<ssize_t>(m_file->Seek(iFilePosition, iWhence));
 }
 
 // write the stream to our writebuffer, and write the buffer to disk if it's full

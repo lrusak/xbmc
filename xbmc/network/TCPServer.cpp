@@ -259,7 +259,7 @@ void CTCPServer::Process()
 
       for (int i = static_cast<int>(m_connections.size()) - 1; i >= 0; i--)
       {
-        int socket = m_connections[i]->m_socket;
+        int socket = static_cast<int>(m_connections[i]->m_socket);
         if (FD_ISSET(socket, &wfds))
           m_connections[i]->Flush();
 

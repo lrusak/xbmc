@@ -203,7 +203,7 @@ void TagLibVFSStream::insert(const ByteVector &data, TagLib::ulong start, TagLib
     writePosition += buffer.size();
 
     buffer = aboutToOverwrite;
-    bufferLength = bytesRead;
+    bufferLength = static_cast<unsigned long>(bytesRead);
   }
 }
 

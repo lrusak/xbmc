@@ -894,7 +894,7 @@ extern "C"
       intptr_t ret = _wfindnext64i32(f, &wdata); // local dir
       if (ret != -1)
         to_finddata64i32(&wdata, data);
-      return ret;
+      return static_cast<int>(ret);
     }
 
     // we have a valid data structure. get next item!

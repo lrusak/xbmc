@@ -41,7 +41,7 @@ CCPUInfoWin10::CCPUInfoWin10()
 
 #ifndef _M_ARM
   __cpuid(CPUInfo, 0);
-  const int MaxStdInfoType = CPUInfo[0];
+  const unsigned int MaxStdInfoType = CPUInfo[0];
 
   if (MaxStdInfoType >= CPUID_INFOTYPE_STANDARD)
   {
@@ -63,7 +63,7 @@ CCPUInfoWin10::CCPUInfoWin10()
   }
 
   __cpuid(CPUInfo, CPUID_INFOTYPE_EXTENDED_IMPLEMENTED);
-  const int MaxExtInfoType = CPUInfo[0];
+  const unsigned int MaxExtInfoType = CPUInfo[0];
 
   if (MaxExtInfoType >= CPUID_INFOTYPE_EXTENDED)
   {
@@ -128,7 +128,7 @@ int CCPUInfoWin10::GetUsedPercentage()
   m_idleTime += idleTime;
   m_totalTime += totalTime;
 
-  m_lastUsedPercentage = activeTime * 100.0f / totalTime;
+  m_lastUsedPercentage = static_cast<int>(activeTime * 100.0f / totalTime);
   m_nextUsedReadTime.Set(MINIMUM_TIME_BETWEEN_READS);
 
   return static_cast<int>(m_lastUsedPercentage);

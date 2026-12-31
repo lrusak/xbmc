@@ -351,7 +351,7 @@ void CAirPlayServer::Process()
     {
       FD_SET(socket, &rfds);
       if ((intptr_t)socket > (intptr_t)max_fd)
-        max_fd = socket;
+        max_fd = static_cast<int>(socket);
     }
 
     for (unsigned int i = 0; i < m_connections.size(); i++)
@@ -399,7 +399,8 @@ void CAirPlayServer::Process()
         {
           CLog::Log(LOGDEBUG, "AIRPLAY Server: New connection detected");
           CTCPClient newconnection;
-          newconnection.m_socket = accept(socket, (struct sockaddr*) &newconnection.m_cliaddr, &newconnection.m_addrlen);
+          newconnection.m_socket = static_cast<int>(
+              accept(socket, (struct sockaddr*)&newconnection.m_cliaddr, &newconnection.m_addrlen));
           sessionCounter++;
           newconnection.m_sessionCounter = sessionCounter;
 

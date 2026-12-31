@@ -155,7 +155,7 @@ ssize_t CShoutcastFile::Read(void* lpBuf, size_t uiBufSize)
     toRead = std::min<size_t>(uiBufSize,16*255);
   toRead = m_file.Read(lpBuf,toRead);
   if (toRead > 0)
-    m_currint += toRead;
+    m_currint = static_cast<int>(m_currint + toRead);
   return toRead;
 }
 

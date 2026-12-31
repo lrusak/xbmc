@@ -399,19 +399,19 @@ bool PAPlayer::QueueNextFileEx(const CFileItem &file, bool fadeIn)
       (si->m_fileItem->GetProperty(ITEM::PROPERTY::START_PERCENT).asDouble() > 0) &&
       (si->m_fileItem->GetProperty(ITEM::PROPERTY::START_PERCENT).asDouble() <= 100))
   {
-    si->m_seekFrame =
-        static_cast<int64_t>(si->m_audioFormat.m_sampleRate) *
+    si->m_seekFrame = static_cast<int64_t>(
+        si->m_audioFormat.m_sampleRate *
         CUtil::ConvertMilliSecsToSecs(static_cast<int>(+(static_cast<double>(
             streamTotalTime *
-            (si->m_fileItem->GetProperty(ITEM::PROPERTY::START_PERCENT).asDouble() / 100.0)))));
+            (si->m_fileItem->GetProperty(ITEM::PROPERTY::START_PERCENT).asDouble() / 100.0))))));
   }
   else if (starttime > 0)
-    si->m_seekFrame = static_cast<int64_t>(si->m_audioFormat.m_sampleRate) * starttime;
+    si->m_seekFrame = static_cast<int64_t>(si->m_audioFormat.m_sampleRate * starttime);
   else if (si->m_fileItem->HasProperty(ITEM::PROPERTY::AUDIOBOOK_BOOKMARK))
-    si->m_seekFrame =
-        static_cast<int64_t>(si->m_audioFormat.m_sampleRate) *
+    si->m_seekFrame = static_cast<int64_t>(
+        si->m_audioFormat.m_sampleRate *
         CUtil::ConvertMilliSecsToSecs(
-            si->m_fileItem->GetProperty(ITEM::PROPERTY::AUDIOBOOK_BOOKMARK).asInteger());
+            si->m_fileItem->GetProperty(ITEM::PROPERTY::AUDIOBOOK_BOOKMARK).asInteger()));
 
   si->m_prepareNextAtFrame = 0;
   // cd drives don't really like it to be crossfaded or prepared

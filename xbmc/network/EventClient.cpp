@@ -639,7 +639,7 @@ bool CEventClient::ParseString(unsigned char* &payload, int &psize, std::string&
     return false;
 
   parsedVal = (char*)payload;
-  psize -= ((pos - payload) + 1);
+  psize = static_cast<int>(psize - ((pos - payload) + 1));
   payload = pos+1;
   return true;
 }

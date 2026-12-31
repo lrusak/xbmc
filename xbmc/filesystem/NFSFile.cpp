@@ -213,13 +213,13 @@ void ToStat64(const nfs_stat_64& nfsStat, struct __stat64* buffer)
     return;
 
   *buffer = {};
-  buffer->st_dev = nfsStat.nfs_dev;
-  buffer->st_ino = nfsStat.nfs_ino;
+  buffer->st_dev = static_cast<decltype(buffer->st_dev)>(nfsStat.nfs_dev);
+  buffer->st_ino = static_cast<decltype(buffer->st_ino)>(nfsStat.nfs_ino);
   buffer->st_mode = static_cast<decltype(buffer->st_mode)>(nfsStat.nfs_mode);
-  buffer->st_nlink = nfsStat.nfs_nlink;
+  buffer->st_nlink = static_cast<decltype(buffer->st_nlink)>(nfsStat.nfs_nlink);
   buffer->st_uid = static_cast<decltype(buffer->st_uid)>(nfsStat.nfs_uid);
   buffer->st_gid = static_cast<decltype(buffer->st_gid)>(nfsStat.nfs_gid);
-  buffer->st_rdev = nfsStat.nfs_rdev;
+  buffer->st_rdev = static_cast<decltype(buffer->st_rdev)>(nfsStat.nfs_rdev);
   buffer->st_size = nfsStat.nfs_size;
   buffer->st_atime = nfsStat.nfs_atime;
   buffer->st_mtime = nfsStat.nfs_mtime;
