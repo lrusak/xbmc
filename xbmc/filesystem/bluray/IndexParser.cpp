@@ -88,7 +88,7 @@ bool ParseIndex(const std::span<const std::byte> buffer, IndexInformation& index
     return false;
   }
 
-  indexInformation.version = GetString(buffer, INDX_HEADER.size(), 4);
+  indexInformation.version = GetString(buffer, static_cast<unsigned int>(INDX_HEADER.size()), 4);
 
   // The first playback and top menu entries are followed by the title count and the titles
   unsigned int offset{GetDWord(buffer, INDEXES_START_OFFSET)};

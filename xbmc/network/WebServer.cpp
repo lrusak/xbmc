@@ -1050,7 +1050,7 @@ ssize_t CWebServer::ContentReaderCallback(void* cls, uint64_t pos, char* buf, si
       size_t newlineLength = strlen(HEADER_NEWLINE);
       memcpy(buf, HEADER_NEWLINE, newlineLength);
       buf += newlineLength;
-      written += newlineLength;
+      written += static_cast<int>(newlineLength);
       maximum -= newlineLength;
     }
 
@@ -1063,7 +1063,7 @@ ssize_t CWebServer::ContentReaderCallback(void* cls, uint64_t pos, char* buf, si
     // advance the buffer position
     buf += boundary.size();
     // update the number of written byte
-    written += boundary.size();
+    written += static_cast<int>(boundary.size());
     // update the maximum number of bytes
     maximum -= boundary.size();
     context->boundaryWritten = true;

@@ -39,7 +39,7 @@ TEST_P(TestBitstreamConverter, NalLengthValidation)
   std::array<uint8_t, 7> avcc{1,    100, 0, 31, static_cast<uint8_t>(0xfc | (param.lengthSize - 1)),
                               0xe0, 0};
   CBitstreamConverter converter;
-  ASSERT_TRUE(converter.Open(AV_CODEC_ID_H264, avcc.data(), avcc.size()));
+  ASSERT_TRUE(converter.Open(AV_CODEC_ID_H264, avcc.data(), static_cast<int>(avcc.size())));
   ASSERT_TRUE(converter.NeedConvert());
 
   // No padding: sanitizers should catch any read beyond the supplied packet.

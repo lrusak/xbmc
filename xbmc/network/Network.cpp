@@ -622,7 +622,7 @@ std::vector<SOCKET> CreateTCPServerSocket(const int port, const bool bindLocal, 
     KODI::NETWORK::SetReusePort(sock);
     KODI::NETWORK::SetIPv6Only(sock, 1);
 
-    if (bind(sock, result->ai_addr, result->ai_addrlen) != 0)
+    if (bind(sock, result->ai_addr, static_cast<int>(result->ai_addrlen)) != 0)
     {
       closesocket(sock);
       CLog::Log(LOGDEBUG, "{} Server: Failed to bind {} serversocket", callerName,

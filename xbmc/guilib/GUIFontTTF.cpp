@@ -243,7 +243,7 @@ public:
         return nullptr;
 
       if (FT_New_Memory_Face(m_library, reinterpret_cast<const FT_Byte*>(memoryBuf.data()),
-                             memoryBuf.size(), 0, &face) != 0)
+                             static_cast<FT_Long>(memoryBuf.size()), 0, &face) != 0)
         return nullptr;
     }
 #ifndef TARGET_WINDOWS
@@ -316,7 +316,7 @@ private:
 
     FT_Face face;
     if (FT_New_Memory_Face(m_library, reinterpret_cast<const FT_Byte*>(font.data.data()),
-                           font.data.size(), 0, &face) != 0)
+                           static_cast<FT_Long>(font.data.size()), 0, &face) != 0)
       return nullptr;
 
     return SetFontSize(face, size, aspect);

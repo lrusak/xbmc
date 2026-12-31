@@ -309,7 +309,7 @@ bool CGUIEditControl::OnAction(const CAction &action)
       std::wstring str;
       g_charsetConverter.utf8ToW(action.GetText(), str, false);
       m_text2.insert(m_cursorPos, str);
-      m_cursorPos += str.size();
+      m_cursorPos += static_cast<unsigned int>(str.size());
       UpdateText();
       return true;
     }
@@ -761,7 +761,7 @@ void CGUIEditControl::OnPasteClipboard()
     m_text2 = left_end;
     m_text2.append(unicode_text);
     m_text2.append(right_end);
-    m_cursorPos += unicode_text.length();
+    m_cursorPos += static_cast<unsigned int>(unicode_text.length());
     UpdateText();
   }
 }

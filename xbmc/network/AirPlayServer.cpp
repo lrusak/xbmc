@@ -280,7 +280,7 @@ void CAirPlayServer::AnnounceToClients(int state)
     std::string reverseHeader;
     std::string reverseBody;
     std::string response;
-    int reverseSocket = INVALID_SOCKET;
+    int reverseSocket = static_cast<int>(INVALID_SOCKET);
     it.ComposeReverseEvent(reverseHeader, reverseBody, state);
 
     // Send event status per reverse http socket (play, loading, paused)
@@ -303,7 +303,8 @@ void CAirPlayServer::AnnounceToClients(int state)
     // the reverse socket itself belongs to
     if (reverseSocket != INVALID_SOCKET && reverseSocket != it.m_socket)
     {
-      send(reverseSocket, response.c_str(), response.size(), 0);//send the event status on the eventSocket
+      send(reverseSocket, response.c_str(), static_cast<int>(response.size()),
+           0); //send the event status on the eventSocket
     }
   }
 }
@@ -463,7 +464,7 @@ void CAirPlayServer::Deinitialize()
 
 CAirPlayServer::CTCPClient::CTCPClient()
 {
-  m_socket = INVALID_SOCKET;
+  m_socket = static_cast<int>(INVALID_SOCKET);
   m_httpParser = new HttpParser();
 
   m_addrlen = sizeof(struct sockaddr_storage);
@@ -551,7 +552,7 @@ void CAirPlayServer::CTCPClient::PushBuffer(CAirPlayServer *host, const char *bu
     //don't send response on AIRPLAY_STATUS_NO_RESPONSE_NEEDED
     if (status != AIRPLAY_STATUS_NO_RESPONSE_NEEDED)
     {
-      send(m_socket, response.c_str(), response.size(), 0);
+      send(m_socket, response.c_str(), static_cast<int>(response.size()), 0);
     }
     // We need a new parser...
     delete m_httpParser;
@@ -566,7 +567,7 @@ void CAirPlayServer::CTCPClient::Disconnect()
     std::unique_lock lock(m_critSection);
     shutdown(m_socket, SHUT_RDWR);
     close(m_socket);
-    m_socket = INVALID_SOCKET;
+    m_socket = static_cast<int>(INVALID_SOCKET);
     delete m_httpParser;
     m_httpParser = NULL;
   }

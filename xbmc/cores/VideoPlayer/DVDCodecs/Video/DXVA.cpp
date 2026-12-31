@@ -348,8 +348,9 @@ bool CContext::CreateContext()
     featureLevels.push_back(D3D_FEATURE_LEVEL_9_1);
 
     hr = D3D11CreateDevice(DX::DeviceResources::Get()->GetAdapter(), D3D_DRIVER_TYPE_UNKNOWN,
-                           nullptr, creationFlags, featureLevels.data(), featureLevels.size(),
-                           D3D11_SDK_VERSION, &pD3DDevice, &d3dFeatureLevel, &pD3DDeviceContext);
+                           nullptr, creationFlags, featureLevels.data(),
+                           static_cast<UINT>(featureLevels.size()), D3D11_SDK_VERSION, &pD3DDevice,
+                           &d3dFeatureLevel, &pD3DDeviceContext);
     if (SUCCEEDED(hr))
     {
       CLog::LogF(
@@ -442,7 +443,7 @@ void CContext::QueryCaps()
   m_input_list.assign(m_pD3D11Device->GetVideoDecoderProfileCount(), GUID{});
   for (size_t i = 0; i < m_input_list.size(); i++)
   {
-    if (FAILED(m_pD3D11Device->GetVideoDecoderProfile(i, &m_input_list[i])))
+    if (FAILED(m_pD3D11Device->GetVideoDecoderProfile(static_cast<UINT>(i), &m_input_list[i])))
     {
       CLog::Log(LOGINFO, "DXVA: failed getting video decoder profile");
       return;
@@ -645,7 +646,8 @@ bool CContext::CreateSurfaces(const D3D11_VIDEO_DECODER_DESC& format, uint32_t c
   size_t i;
   for (i = 0; i < count; ++i)
   {
-    vdovDesc.Texture2D.ArraySlice = D3D11CalcSubresource(0, i, texDesc.MipLevels);
+    vdovDesc.Texture2D.ArraySlice =
+        D3D11CalcSubresource(0, static_cast<UINT>(i), texDesc.MipLevels);
     hr = m_pD3D11Device->CreateVideoDecoderOutputView(texture.Get(), &vdovDesc, &surfaces[i]);
     if (FAILED(hr))
     {
@@ -1080,7 +1082,7 @@ CSurfaceReadback* CVideoBufferPool::GetReadback()
   else
   {
     const size_t idx = m_out.size();
-    retPic = CreateBuffer(idx);
+    retPic = CreateBuffer(static_cast<int>(idx));
     m_out.push_back(retPic);
   }
 

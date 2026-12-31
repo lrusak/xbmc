@@ -23,7 +23,7 @@ namespace XBMCAddon
 #ifndef SWIG
     WsgiInputStreamIterator::WsgiInputStreamIterator(const String& data, bool end /* = false */)
       : m_data(data),
-        m_remaining(end ? 0 : data.size()),
+        m_remaining(end ? 0 : static_cast<unsigned long>(data.size())),
         m_line()
     { }
 #endif
@@ -63,7 +63,7 @@ namespace XBMCAddon
         pos += 1;
 
       if (pos - offset < size)
-        size = pos - offset;
+        size = static_cast<unsigned long>(pos - offset);
 
       // read the next line
       String line = read(size);
@@ -88,7 +88,7 @@ namespace XBMCAddon
         String line = readline();
 
         // adjust the sizehint by the number of bytes just read
-        sizehint -= line.length();
+        sizehint -= static_cast<unsigned long>(line.length());
 
         // add it to the list of read lines
         lines.push_back(line);
@@ -159,7 +159,7 @@ namespace XBMCAddon
       // set the remaining bytes to be read
       m_data = m_request->requestContent;
       m_offset = 0;
-      m_remaining = m_data.size();
+      m_remaining = static_cast<unsigned long>(m_data.size());
     }
 #endif
   }

@@ -382,17 +382,17 @@ void DX::DeviceResources::CreateDeviceResources()
 
   D3D_DRIVER_TYPE drivertType = m_adapter != nullptr ? D3D_DRIVER_TYPE_UNKNOWN : D3D_DRIVER_TYPE_HARDWARE;
   HRESULT hr = D3D11CreateDevice(
-      m_adapter.Get(),           // Create a device on specified adapter.
-      drivertType,               // Create a device using scepcified driver.
-      nullptr,                   // Should be 0 unless the driver is D3D_DRIVER_TYPE_SOFTWARE.
-      creationFlags,             // Set debug and Direct2D compatibility flags.
-      featureLevels.data(),      // List of feature levels this app can support.
-      featureLevels.size(),      // Size of the list above.
-      D3D11_SDK_VERSION,         // Always set this to D3D11_SDK_VERSION for Windows Store apps.
-      &device,                   // Returns the Direct3D device created.
-      &m_d3dFeatureLevel,        // Returns feature level of device created.
-      &context                   // Returns the device immediate context.
-    );
+      m_adapter.Get(), // Create a device on specified adapter.
+      drivertType, // Create a device using specified driver.
+      nullptr, // Should be 0 unless the driver is D3D_DRIVER_TYPE_SOFTWARE.
+      creationFlags, // Set debug and Direct2D compatibility flags.
+      featureLevels.data(), // List of feature levels this app can support.
+      static_cast<UINT>(featureLevels.size()), // Size of the list above.
+      D3D11_SDK_VERSION, // Always set this to D3D11_SDK_VERSION for Windows Store apps.
+      &device, // Returns the Direct3D device created.
+      &m_d3dFeatureLevel, // Returns feature level of device created.
+      &context // Returns the device immediate context.
+  );
 
   if (FAILED(hr))
   {
@@ -403,8 +403,8 @@ void DX::DeviceResources::CreateDeviceResources()
     creationFlags &= ~D3D11_CREATE_DEVICE_VIDEO_SUPPORT;
 
     hr = D3D11CreateDevice(m_adapter.Get(), drivertType, nullptr, creationFlags,
-                           featureLevels.data(), featureLevels.size(), D3D11_SDK_VERSION, &device,
-                           &m_d3dFeatureLevel, &context);
+                           featureLevels.data(), static_cast<UINT>(featureLevels.size()),
+                           D3D11_SDK_VERSION, &device, &m_d3dFeatureLevel, &context);
 
     if (FAILED(hr))
     {
@@ -413,8 +413,8 @@ void DX::DeviceResources::CreateDeviceResources()
       CLog::LogF(LOGERROR, "trying to create WARP device.");
 
       hr = D3D11CreateDevice(nullptr, D3D_DRIVER_TYPE_WARP, nullptr, creationFlags,
-                             featureLevels.data(), featureLevels.size(), D3D11_SDK_VERSION, &device,
-                             &m_d3dFeatureLevel, &context);
+                             featureLevels.data(), static_cast<UINT>(featureLevels.size()),
+                             D3D11_SDK_VERSION, &device, &m_d3dFeatureLevel, &context);
 
       if (FAILED(hr))
       {

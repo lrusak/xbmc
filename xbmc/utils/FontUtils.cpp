@@ -191,8 +191,8 @@ std::string GetFontFamily(std::vector<uint8_t>& buffer)
   // Load the font face
   FT_Face face{nullptr};
   std::string familyName;
-  if (FT_New_Memory_Face(m_library, reinterpret_cast<const FT_Byte*>(buffer.data()), buffer.size(),
-                         0, &face) == 0)
+  if (FT_New_Memory_Face(m_library, reinterpret_cast<const FT_Byte*>(buffer.data()),
+                         static_cast<FT_Long>(buffer.size()), 0, &face) == 0)
   {
     familyName = GetFamilyNameFromSfnt(face);
     if (familyName.empty())

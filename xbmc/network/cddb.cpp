@@ -82,7 +82,8 @@ bool Xcddb::openSocket()
 
   for(addr = result; addr; addr = addr->ai_next)
   {
-    if(getnameinfo(addr->ai_addr, addr->ai_addrlen, namebuf, sizeof(namebuf), portbuf, sizeof(portbuf),NI_NUMERICHOST))
+    if (getnameinfo(addr->ai_addr, static_cast<socklen_t>(addr->ai_addrlen), namebuf,
+                    sizeof(namebuf), portbuf, sizeof(portbuf), NI_NUMERICHOST))
     {
       strcpy(namebuf, "[unknown]");
       strcpy(portbuf, "[unknown]");
@@ -93,7 +94,7 @@ bool Xcddb::openSocket()
         if (fd == INVALID_SOCKET)
           continue;
 
-        if (connect(fd, addr->ai_addr, addr->ai_addrlen) != SOCKET_ERROR)
+        if (connect(fd, addr->ai_addr, static_cast<int>(addr->ai_addrlen)) != SOCKET_ERROR)
           break;
 
         closesocket(fd);

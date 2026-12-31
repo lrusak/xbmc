@@ -843,7 +843,8 @@ std::shared_ptr<CGUIListItem> CGUIBaseContainer::GetListItem(int offset, unsigne
   if (flag & INFOFLAG_LISTITEM_WRAP)
   {
     item %= ((int)m_items.size());
-    if (item < 0) item += m_items.size();
+    if (item < 0)
+      item += static_cast<int>(m_items.size());
     return m_items[item];
   }
   else

@@ -45,7 +45,7 @@ void SetHueSaturationParameters(CD3DEffect& effect,
   float range[2] = {limited ? 876.0f / 1023.0f : 1.0f, limited ? 64.0f / 1023.0f : 0.0f};
 
   effect.SetMatrix("g_hsMat", hueSatMat.ToRaw());
-  effect.SetFloatArray("g_hsCoefs", coefs.data(), coefs.size());
+  effect.SetFloatArray("g_hsCoefs", coefs.data(), static_cast<unsigned int>(coefs.size()));
   effect.SetScalar("g_hsPeak", peak);
   effect.SetFloatArray("g_hsRange", range, 2);
 }
@@ -97,9 +97,10 @@ bool CWinShader::CreateInputLayoutResources(std::span<const D3D11_INPUT_ELEMENT_
   }
 
   ComPtr<ID3D11Device> pDevice = DX::DeviceResources::Get()->GetD3DDevice();
-  return pDevice && SUCCEEDED(pDevice->CreateInputLayout(
-                        elementDesc.data(), elementDesc.size(), desc.pIAInputSignature,
-                        desc.IAInputSignatureSize, m_inputLayout.ReleaseAndGetAddressOf()));
+  return pDevice &&
+         SUCCEEDED(pDevice->CreateInputLayout(
+             elementDesc.data(), static_cast<UINT>(elementDesc.size()), desc.pIAInputSignature,
+             desc.IAInputSignatureSize, m_inputLayout.ReleaseAndGetAddressOf()));
 }
 
 bool CWinShader::CreateInputLayout(std::span<const D3D11_INPUT_ELEMENT_DESC> elementDesc)
@@ -272,7 +273,7 @@ void COutputShader::ApplyEffectParameters(CD3DEffect &effect, unsigned sourceWid
     Matrix3x1 coefs = CConvertMatrix::GetRGBYuvCoefs(AVCOL_SPC_BT709);
 
     effect.SetScalar("g_toneP1", param);
-    effect.SetFloatArray("g_coefsDst", coefs.data(), coefs.size());
+    effect.SetFloatArray("g_coefsDst", coefs.data(), static_cast<unsigned int>(coefs.size()));
     m_toneMappingDebug = param;
   }
   else if (m_toneMapping && m_toneMappingMethod == VS_TONEMAPMETHOD_ACES)
@@ -818,7 +819,8 @@ void CYUV2RGBShader::SetShaderParameters(CRenderBuffer* videoBuffer)
   for (unsigned i = 0, max_i = videoBuffer->GetViewCount(); i < max_i; i++)
     ppSRView[i] = reinterpret_cast<ID3D11ShaderResourceView*>(videoBuffer->GetView(i));
   m_effect.SetResources("g_Texture", ppSRView, videoBuffer->GetViewCount());
-  m_effect.SetFloatArray("g_StepXY", m_texSteps.data(), m_texSteps.size());
+  m_effect.SetFloatArray("g_StepXY", m_texSteps.data(),
+                         static_cast<unsigned int>(m_texSteps.size()));
 
   Matrix4 yuvMat = m_convMatrix.GetYuvMat();
   m_effect.SetMatrix("g_ColorMatrix", yuvMat.ToRaw());
@@ -972,7 +974,8 @@ void CConvolutionShader1Pass::Render(CD3DTexture& sourceTexture, CD3DTexture& ta
   PrepareParameters(sourceWidth, sourceHeight, sourceRect, destRect);
   std::array<float, 2> texSteps = {1.0f / static_cast<float>(sourceWidth),
                                    1.0f / static_cast<float>(sourceHeight)};
-  SetShaderParameters(sourceTexture, texSteps.data(), texSteps.size(), useLimitRange);
+  SetShaderParameters(sourceTexture, texSteps.data(), static_cast<int>(texSteps.size()),
+                      useLimitRange);
   Execute(std::array<CD3DTexture*, 1>{&target}, 4);
 }
 

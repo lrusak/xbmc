@@ -802,7 +802,7 @@ unsigned int CGUITextLayout::GetTextLength() const
 {
   unsigned int length = 0;
   for (const auto& string : m_lines)
-    length += string.m_text.size();
+    length += static_cast<unsigned int>(string.m_text.size());
   return length;
 }
 
