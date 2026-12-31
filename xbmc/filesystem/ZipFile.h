@@ -33,9 +33,6 @@ namespace XFILE
     int64_t Seek(int64_t iFilePosition, int iWhence = SEEK_SET) override;
     void Close() override;
 
-    //NOTE: gzip doesn't work. use DecompressGzip() instead
-    int UnpackFromMemory(std::string& strDest, const std::string& strInput, bool isGZ=false);
-
     /*! Decompress gzip encoded buffer in-memory */
     static bool DecompressGzip(const std::string& in, std::string& out);
 
