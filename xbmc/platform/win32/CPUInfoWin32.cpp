@@ -128,7 +128,7 @@ CCPUInfoWin32::CCPUInfoWin32()
   int CPUInfo[4] = {}; // receives EAX, EBX, ECD and EDX in that order
 
   __cpuid(CPUInfo, 0);
-  int MaxStdInfoType = CPUInfo[0];
+  const unsigned int MaxStdInfoType = CPUInfo[0];
 
   if (MaxStdInfoType >= CPUID_INFOTYPE_STANDARD)
   {
@@ -150,7 +150,7 @@ CCPUInfoWin32::CCPUInfoWin32()
   }
 
   __cpuid(CPUInfo, CPUID_INFOTYPE_EXTENDED_IMPLEMENTED);
-  if (CPUInfo[0] >= CPUID_INFOTYPE_EXTENDED)
+  if (static_cast<unsigned int>(CPUInfo[0]) >= CPUID_INFOTYPE_EXTENDED)
   {
     __cpuid(CPUInfo, CPUID_INFOTYPE_EXTENDED);
 

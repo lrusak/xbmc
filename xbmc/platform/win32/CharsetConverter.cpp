@@ -23,7 +23,7 @@ std::string FromW(const wchar_t* str, size_t length)
 {
   std::string newStr;
 
-  if (length == 0 || length > std::numeric_limits<int>::max())
+  if (length == 0 || length > static_cast<size_t>(std::numeric_limits<int>::max()))
     return newStr;
 
   const int result1 =
@@ -56,7 +56,7 @@ std::wstring ToW(const char* str, size_t length)
 {
   std::wstring newStr;
 
-  if (length == 0 || length > std::numeric_limits<int>::max())
+  if (length == 0 || length > static_cast<size_t>(std::numeric_limits<int>::max()))
     return newStr;
 
   const int result1 = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, str, length, nullptr, 0);
