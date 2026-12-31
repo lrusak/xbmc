@@ -363,8 +363,8 @@ bool ReadCLPI(const CURL& url, unsigned int clip, ClipInformation& clipInformati
 
   const int64_t size{file.GetLength()};
   std::vector<std::byte> buffer;
-  buffer.resize(size);
-  ssize_t read = file.Read(buffer.data(), size);
+  buffer.resize(static_cast<size_t>(size));
+  ssize_t read = file.Read(buffer.data(), static_cast<size_t>(size));
   file.Close();
 
   if (read == size)
@@ -1097,8 +1097,8 @@ bool CMPLSParser::ReadMPLS(const CURL& url,
 
     const int64_t size{file.GetLength()};
     std::vector<std::byte> buffer;
-    buffer.resize(size);
-    ssize_t read{file.Read(buffer.data(), size)};
+    buffer.resize(static_cast<size_t>(size));
+    ssize_t read{file.Read(buffer.data(), static_cast<size_t>(size))};
     file.Close();
 
     if (read == size)

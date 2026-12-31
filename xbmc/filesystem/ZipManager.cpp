@@ -395,8 +395,8 @@ bool CZipManager::IsZip64(CFile& file)
   if (file.Seek(-size, SEEK_END) == -1)
     return false;
 
-  std::vector<char> buffer(size);
-  if (file.Read(buffer.data(), size) != size)
+  std::vector<char> buffer(static_cast<size_t>(size));
+  if (file.Read(buffer.data(), static_cast<size_t>(size)) != size)
     return false;
 
   constexpr std::array<char, 4> centralHeaderSignature{

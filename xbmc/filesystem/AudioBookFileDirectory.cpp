@@ -285,8 +285,8 @@ bool CAudioBookFileDirectory::GetDirectory(const CURL& url, CFileItemList& items
     // An unset end offset plays to the end of the file, which is what a chapter nothing could
     // close does. It has no length of its own to state, so the album's duration stands.
     if (item->GetEndOffset() > item->GetStartOffset())
-      item->GetMusicInfoTag()->SetDuration(
-          CUtil::ConvertMilliSecsToSecsInt(item->GetEndOffset() - item->GetStartOffset()));
+      item->GetMusicInfoTag()->SetDuration(static_cast<int>(
+          CUtil::ConvertMilliSecsToSecsInt(item->GetEndOffset() - item->GetStartOffset())));
 
     // Position in the album, for a track whose own tags did not number it.
     if (item->GetMusicInfoTag()->GetTrackNumber() <= 0)

@@ -107,7 +107,7 @@ int CCircularCache::WriteToCache(const char *buf, size_t len)
   std::unique_lock lock(m_sync);
 
   // where are we in the buffer
-  size_t pos   = m_end % m_size;
+  size_t pos = static_cast<size_t>(m_end % m_size);
   size_t back  = (size_t)(m_cur - m_beg);
   size_t front = (size_t)(m_end - m_cur);
 
@@ -138,7 +138,7 @@ int CCircularCache::WriteToCache(const char *buf, size_t len)
 
   m_written.Set();
 
-  return len;
+  return static_cast<int>(len);
 }
 
 /**
@@ -153,7 +153,7 @@ int CCircularCache::ReadFromCache(char *buf, size_t len)
   if (!m_curValid)
     return CACHE_RC_ERROR;
 
-  size_t pos   = m_cur % m_size;
+  size_t pos = static_cast<size_t>(m_cur % m_size);
   size_t front = (size_t)(m_end - m_cur);
   size_t avail = std::min(m_size - pos, front);
 
@@ -179,7 +179,7 @@ int CCircularCache::ReadFromCache(char *buf, size_t len)
 
   m_space.Set();
 
-  return len;
+  return static_cast<int>(len);
 }
 
 /* Wait "millis" milliseconds for "minimum" amount of data to come in.
@@ -195,7 +195,7 @@ int64_t CCircularCache::WaitForData(uint32_t minimum, std::chrono::milliseconds 
     return avail;
 
   if(minimum > m_size - m_size_back)
-    minimum = m_size - m_size_back;
+    minimum = static_cast<uint32_t>(m_size - m_size_back);
 
   XbmcThreads::EndTime<> endtime{timeout};
   while (!IsEndOfInput() && avail < minimum && !endtime.IsTimePast() )
@@ -231,7 +231,7 @@ int64_t CCircularCache::Seek(int64_t pos)
     m_cur = m_end;
 
     lock.unlock();
-    WaitForData((size_t)(pos - m_cur), 5s);
+    WaitForData(static_cast<uint32_t>(pos - m_cur), 5s);
     lock.lock();
 
     if (pos < m_beg || pos > m_end)

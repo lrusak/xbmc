@@ -73,7 +73,7 @@ int CISO9660File::Stat(const CURL& url, struct __stat64* buffer)
 
 ssize_t CISO9660File::Read(void* buffer, size_t size)
 {
-  const int maxSize = std::min(size, static_cast<size_t>(GetLength()));
+  const int maxSize = static_cast<int>(std::min(size, static_cast<size_t>(GetLength())));
   const int blocks = std::ceil(maxSize / ISO_BLOCKSIZE);
 
   if (m_current > std::ceil(GetLength() / ISO_BLOCKSIZE))
