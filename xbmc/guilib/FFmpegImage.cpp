@@ -556,7 +556,8 @@ struct ThumbDataManagement
 // and bufferSize -1 last data point
 static inline size_t Clamp(int64_t newPosition, size_t bufferSize)
 {
-  return std::min(std::max((int64_t) 0, newPosition), (int64_t) (bufferSize -1));
+  return static_cast<size_t>(
+      std::min(std::max((int64_t)0, newPosition), (int64_t)(bufferSize - 1)));
 }
 
 static int mem_file_read(void *h, uint8_t* buf, int size)

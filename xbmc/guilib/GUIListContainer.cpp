@@ -48,7 +48,7 @@ bool CGUIListContainer::OnAction(const CAction &action)
     {
       if (GetOffset() == (int)m_items.size() - m_itemsPerPage || (int)m_items.size() < m_itemsPerPage)
       { // already at the last page, so move to the last item.
-        SetCursor(m_items.size() - GetOffset() - 1);
+        SetCursor(static_cast<int>(m_items.size() - GetOffset() - 1));
       }
       else
       { // scroll down to the next page
@@ -130,9 +130,9 @@ bool CGUIListContainer::MoveUp(bool wrapAround)
   {
     if (!m_items.empty())
     { // move 2 last item in list, and set our container moving up
-      int offset = m_items.size() - m_itemsPerPage;
+      int offset = static_cast<int>(m_items.size() - m_itemsPerPage);
       if (offset < 0) offset = 0;
-      SetCursor(m_items.size() - offset - 1);
+      SetCursor(static_cast<int>(m_items.size() - offset - 1));
       ScrollToOffset(offset);
       SetContainerMoving(-1);
     }
@@ -173,7 +173,7 @@ void CGUIListContainer::Scroll(int amount)
   int offset = GetOffset() + amount;
   if (offset > (int)m_items.size() - m_itemsPerPage)
   {
-    offset = m_items.size() - m_itemsPerPage;
+    offset = static_cast<int>(m_items.size() - m_itemsPerPage);
   }
   if (offset < 0) offset = 0;
   ScrollToOffset(offset);

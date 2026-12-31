@@ -252,14 +252,17 @@ bool CD3DTexture::CreateInternal(const void* pixels /* nullptr */, unsigned int 
   CD3D11_TEXTURE2D_DESC textureDesc(m_format, m_width, m_height, 1, m_mipLevels, m_bindFlags, m_usage, m_cpuFlags, 1, 0, miscFlags);
   D3D11_SUBRESOURCE_DATA initData = {};
   initData.pSysMem = pixels;
-  initData.SysMemPitch = srcPitch ? srcPitch : CD3DHelper::BitsPerPixel(m_format) * m_width / 8;
+  initData.SysMemPitch =
+      srcPitch ? srcPitch : static_cast<UINT>(CD3DHelper::BitsPerPixel(m_format) * m_width / 8);
   initData.SysMemSlicePitch = 0;
 
   HRESULT hr = pD3DDevice->CreateTexture2D(&textureDesc, (!autogenmm && pixels) ? &initData : nullptr, m_texture.ReleaseAndGetAddressOf());
   if (SUCCEEDED(hr) && autogenmm)
   {
-    pD3D11Context->UpdateSubresource(m_texture.Get(), 0, nullptr, pixels,
-      (srcPitch ? srcPitch : CD3DHelper::BitsPerPixel(m_format) * m_width / 8), 0);
+    pD3D11Context->UpdateSubresource(
+        m_texture.Get(), 0, nullptr, pixels,
+        (srcPitch ? srcPitch : static_cast<UINT>(CD3DHelper::BitsPerPixel(m_format) * m_width / 8)),
+        0);
   }
 
   if (autogenmm)
@@ -668,14 +671,14 @@ HRESULT CD3DEffect::Open(D3D_INCLUDE_TYPE IncludeType, LPCSTR pFileName, LPCVOID
   m_includePaths.insert(URIUtils::GetBasePath(fileName));
 
   int64_t length = includeFile.GetLength();
-  void *pData = malloc(length);
-  if (includeFile.Read(pData, length) != length)
+  void* pData = malloc(static_cast<size_t>(length));
+  if (includeFile.Read(pData, static_cast<size_t>(length)) != length)
   {
     free(pData);
     return E_FAIL;
   }
   *ppData = pData;
-  *pBytes = length;
+  *pBytes = static_cast<UINT>(length);
 
   return S_OK;
 }
@@ -774,7 +777,7 @@ bool CD3DEffect::SetResources(LPCSTR handle, ID3D11ShaderResourceView** ppSRView
   {
     ID3DX11EffectShaderResourceVariable* var = FindVariable(handle)->AsShaderResource();
     if (var->IsValid())
-      return SUCCEEDED(var->SetResourceArray(ppSRViews, 0, count));
+      return SUCCEEDED(var->SetResourceArray(ppSRViews, 0, static_cast<uint32_t>(count)));
   }
   return false;
 }
@@ -920,7 +923,7 @@ CD3DBuffer::~CD3DBuffer()
 bool CD3DBuffer::Create(D3D11_BIND_FLAG type, UINT count, UINT stride, DXGI_FORMAT format, D3D11_USAGE usage, const void* data)
 {
   m_type = type;
-  m_stride = stride ? stride : CD3DHelper::BitsPerPixel(format);
+  m_stride = stride ? stride : static_cast<UINT>(CD3DHelper::BitsPerPixel(format));
   m_format = format;
   m_length = count * m_stride;
   m_usage = usage;

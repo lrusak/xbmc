@@ -131,8 +131,8 @@ int CVideoGUIInfo::GetPercentPlayed(const CVideoInfoTag* tag) const
 {
   CBookmark bookmark = tag->GetResumePoint();
   if (bookmark.IsPartWay())
-    return std::lrintf(static_cast<float>(bookmark.timeInSeconds) /
-                       static_cast<float>(bookmark.totalTimeInSeconds) * 100.0f);
+    return static_cast<int>(std::lrintf(static_cast<float>(bookmark.timeInSeconds) /
+                                        static_cast<float>(bookmark.totalTimeInSeconds) * 100.0f));
   else
     return 0;
 }
@@ -498,8 +498,8 @@ bool CVideoGUIInfo::GetLabel(std::string& value,
         break;
       case LISTITEM_ENDTIME_RESUME:
       {
-        const CDateTimeSpan duration(0, 0, 0,
-                                     tag->GetDuration() - tag->GetResumePoint().timeInSeconds);
+        const CDateTimeSpan duration(
+            0, 0, 0, static_cast<int>(tag->GetDuration() - tag->GetResumePoint().timeInSeconds));
         value = (CDateTime::GetCurrentDateTime() + duration).GetAsLocalizedTime("", false);
         return true;
       }

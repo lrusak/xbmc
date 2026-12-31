@@ -477,7 +477,7 @@ void CGUIPanelContainer::CalculateLayout()
 unsigned int CGUIPanelContainer::GetRows() const
 {
   assert(m_itemsPerRow > 0);
-  return (m_items.size() + m_itemsPerRow - 1) / m_itemsPerRow;
+  return static_cast<unsigned int>((m_items.size() + m_itemsPerRow - 1) / m_itemsPerRow);
 }
 
 float CGUIPanelContainer::AnalogScrollSpeed() const

@@ -673,7 +673,7 @@ bool CSystemGUIInfo::GetBool(bool& value,
     }
     case SYSTEM_ALARM_LESS_OR_EQUAL:
     {
-      int time = std::lrint(g_alarmClock.GetRemaining(info.GetData3()));
+      int time = static_cast<int>(std::lrint(g_alarmClock.GetRemaining(info.GetData3())));
       int timeCompare = info.GetData2();
       if (time > 0)
         value = timeCompare >= time;

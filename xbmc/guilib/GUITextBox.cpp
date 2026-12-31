@@ -103,7 +103,8 @@ void CGUITextBox::UpdateInfo(const CGUIListItem *item)
   ResetAutoScrolling();
 
   m_itemHeight = m_font ? m_font->GetLineHeight() : 10;
-  float textHeight = m_font ? m_font->GetTextHeight(m_lines.size()) : m_itemHeight * m_lines.size();
+  float textHeight = m_font ? m_font->GetTextHeight(static_cast<int>(m_lines.size()))
+                            : m_itemHeight * m_lines.size();
   float maxHeight = m_height ? m_height : textHeight;
   m_renderHeight = m_minHeight ? CLAMP(textHeight, m_minHeight, maxHeight) : m_height;
   m_itemsPerPage = (unsigned int)(m_renderHeight / m_itemHeight);
@@ -352,7 +353,7 @@ void CGUITextBox::Scroll(unsigned int offset)
   if (m_lines.size() <= m_itemsPerPage)
     return; // no need to scroll
   if (offset > m_lines.size() - m_itemsPerPage)
-    offset = m_lines.size() - m_itemsPerPage; // on last page
+    offset = static_cast<unsigned int>(m_lines.size() - m_itemsPerPage); // on last page
   ScrollToOffset(offset);
 }
 
@@ -405,7 +406,7 @@ void CGUITextBox::AssignDepth()
 
 unsigned int CGUITextBox::GetRows() const
 {
-  return m_lines.size();
+  return static_cast<unsigned int>(m_lines.size());
 }
 
 int CGUITextBox::GetNumPages() const

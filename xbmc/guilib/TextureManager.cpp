@@ -68,7 +68,7 @@ CTextureArray::~CTextureArray() = default;
 
 unsigned int CTextureArray::size() const
 {
-  return m_textures.size();
+  return static_cast<unsigned int>(m_textures.size());
 }
 
 

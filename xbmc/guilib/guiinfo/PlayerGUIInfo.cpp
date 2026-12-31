@@ -53,17 +53,17 @@ CPlayerGUIInfo::~CPlayerGUIInfo() = default;
 
 int CPlayerGUIInfo::GetTotalPlayTime() const
 {
-  return std::lrint(g_application.GetTotalTime());
+  return static_cast<int>(std::lrint(g_application.GetTotalTime()));
 }
 
 int CPlayerGUIInfo::GetPlayTime() const
 {
-  return std::lrint(g_application.GetTime());
+  return static_cast<int>(std::lrint(g_application.GetTime()));
 }
 
 int CPlayerGUIInfo::GetPlayTimeRemaining() const
 {
-  int iReverse = GetTotalPlayTime() - std::lrint(g_application.GetTime());
+  int iReverse = static_cast<int>(GetTotalPlayTime() - std::lrint(g_application.GetTime()));
   return iReverse > 0 ? iReverse : 0;
 }
 
@@ -119,7 +119,8 @@ std::string CPlayerGUIInfo::GetCurrentSeekTime(TIME_FORMAT format) const
     format = TIME_FORMAT_HH_MM_SS;
 
   return StringUtils::SecondsToTimeString(
-      g_application.GetTime() + m_appPlayer->GetSeekHandler().GetSeekSize(), format);
+      static_cast<long>(g_application.GetTime() + m_appPlayer->GetSeekHandler().GetSeekSize()),
+      format);
 }
 
 std::string CPlayerGUIInfo::GetSeekTime(TIME_FORMAT format) const
@@ -176,7 +177,7 @@ bool CPlayerGUIInfo::GetLabel(std::string& value,
     ///////////////////////////////////////////////////////////////////////////////////////////////
     case PLAYER_SEEKOFFSET:
     {
-      int lastSeekOffset = CServiceBroker::GetDataCacheCore().GetSeekOffSet();
+      int lastSeekOffset = static_cast<int>(CServiceBroker::GetDataCacheCore().GetSeekOffSet());
       std::string seekOffset = StringUtils::SecondsToTimeString(
           std::abs(lastSeekOffset / 1000), static_cast<TIME_FORMAT>(info.GetData1()));
       if (lastSeekOffset < 0)
@@ -254,7 +255,7 @@ bool CPlayerGUIInfo::GetLabel(std::string& value,
       float speed = m_appPlayer->GetPlaySpeed();
       float tempo = m_appPlayer->GetPlayTempo();
       if (speed == 1.0f)
-        playTimeRemaining /= tempo;
+        playTimeRemaining = static_cast<int>(playTimeRemaining / tempo);
       time += CDateTimeSpan(0, 0, 0, playTimeRemaining);
       value = time.GetAsLocalizedTime(static_cast<TIME_FORMAT>(info.GetData1()));
       return true;
@@ -422,13 +423,13 @@ bool CPlayerGUIInfo::GetInt(int& value,
       value = static_cast<int>(m_appVolume->GetVolumePercent());
       return true;
     case PLAYER_PROGRESS:
-      value = std::lrintf(g_application.GetPercentage());
+      value = static_cast<int>(std::lrintf(g_application.GetPercentage()));
       return true;
     case PLAYER_PROGRESS_CACHE:
-      value = std::lrintf(g_application.GetCachePercentage());
+      value = static_cast<int>(std::lrintf(g_application.GetCachePercentage()));
       return true;
     case PLAYER_SEEKBAR:
-      value = std::lrintf(GetSeekPercent());
+      value = static_cast<int>(std::lrintf(GetSeekPercent()));
       return true;
     case PLAYER_CACHELEVEL:
       value = m_appPlayer->GetCacheLevel();
@@ -724,7 +725,7 @@ std::string CPlayerGUIInfo::GetContentRanges(int iInfo) const
   int64_t max;
   data.GetPlayTimes(start, current, min, max);
 
-  const std::time_t duration = max - start * 1000;
+  const std::time_t duration = static_cast<std::time_t>(max - start * 1000);
   if (duration <= 0)
     return {};
 

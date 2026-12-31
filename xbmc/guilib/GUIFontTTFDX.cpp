@@ -240,7 +240,8 @@ void CGUIFontTTFDX::LastEnd()
         CLog::LogF(LOGERROR, "Character index too large: {}", character);
         break;
       }
-      pGUIShader->DrawIndexed(count * 6, 0, character * 4);
+      pGUIShader->DrawIndexed(static_cast<unsigned int>(count * 6), 0,
+                              static_cast<unsigned int>(character * 4));
     }
     pGUIShader->SetWorld(world);
   }
@@ -259,8 +260,8 @@ CVertexBuffer CGUIFontTTFDX::CreateVertexBuffer(const std::vector<SVertex>& vert
   if (!vertices.empty())
   {
     buffer = new CD3DBuffer();
-    if (!buffer->Create(D3D11_BIND_VERTEX_BUFFER, vertices.size(), sizeof(SVertex),
-                        DXGI_FORMAT_UNKNOWN, D3D11_USAGE_IMMUTABLE, &vertices[0]))
+    if (!buffer->Create(D3D11_BIND_VERTEX_BUFFER, static_cast<UINT>(vertices.size()),
+                        sizeof(SVertex), DXGI_FORMAT_UNKNOWN, D3D11_USAGE_IMMUTABLE, &vertices[0]))
     {
       CLog::LogF(LOGERROR, "Failed to create vertex buffer.");
       delete buffer;
@@ -369,12 +370,12 @@ void CGUIFontTTFDX::CreateStaticIndexBuffer(void)
   uint16_t index[ELEMENT_ARRAY_MAX_CHAR_INDEX][6];
   for (size_t i = 0; i < ELEMENT_ARRAY_MAX_CHAR_INDEX; i++)
   {
-    index[i][0] = 4 * i;
-    index[i][1] = 4 * i + 1;
-    index[i][2] = 4 * i + 2;
-    index[i][3] = 4 * i + 2;
-    index[i][4] = 4 * i + 3;
-    index[i][5] = 4 * i + 0;
+    index[i][0] = static_cast<uint16_t>(4 * i);
+    index[i][1] = static_cast<uint16_t>(4 * i + 1);
+    index[i][2] = static_cast<uint16_t>(4 * i + 2);
+    index[i][3] = static_cast<uint16_t>(4 * i + 2);
+    index[i][4] = static_cast<uint16_t>(4 * i + 3);
+    index[i][5] = static_cast<uint16_t>(4 * i + 0);
   }
 
   CD3D11_BUFFER_DESC desc(sizeof(index), D3D11_BIND_INDEX_BUFFER, D3D11_USAGE_IMMUTABLE);

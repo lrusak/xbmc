@@ -84,7 +84,7 @@ void CGUIListGroup::Process(unsigned int currentTime, CDirtyRegionList &dirtyreg
   {
     CGUIControl *control = *it;
     control->UpdateVisibility(m_item);
-    unsigned int oldDirty = dirtyregions.size();
+    unsigned int oldDirty = static_cast<unsigned int>(dirtyregions.size());
     control->DoProcess(currentTime, dirtyregions);
     if (control->IsVisible() || (oldDirty != dirtyregions.size())) // visible or dirty (was visible?)
       rect.Union(control->GetRenderRegion());

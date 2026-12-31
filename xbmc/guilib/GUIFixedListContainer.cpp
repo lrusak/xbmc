@@ -154,7 +154,7 @@ void CGUIFixedListContainer::Scroll(int amount)
   }
   if (offset > (int)m_items.size() - 1 - maxCursor)
   {
-    offset = m_items.size() - 1 - maxCursor;
+    offset = static_cast<int>(m_items.size() - 1 - maxCursor);
     SetCursor(nextCursor > maxCursor ? maxCursor : nextCursor);
   }
   ScrollToOffset(offset);
@@ -164,7 +164,7 @@ bool CGUIFixedListContainer::GetOffsetRange(int &minOffset, int &maxOffset) cons
 {
   GetCursorRange(minOffset, maxOffset);
   minOffset = -minOffset;
-  maxOffset = m_items.size() - maxOffset - 1;
+  maxOffset = static_cast<int>(m_items.size() - maxOffset - 1);
   return true;
 }
 
