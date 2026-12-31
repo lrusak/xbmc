@@ -1314,7 +1314,7 @@ ssize_t CCurlFile::Write(const void* lpBuf, size_t uiBufSize)
   }
 
   m_writeOffset += m_state->m_filePos;
-  return m_state->m_filePos;
+  return static_cast<ssize_t>(m_state->m_filePos);
 }
 
 CCurlFile::ReadLineResult CCurlFile::CReadState::ReadLine(char* buffer, std::size_t bufferSize)
