@@ -263,7 +263,8 @@ void CWSDiscoveryListenerUDP::Process()
       bufferoutput = "";
       char msgbuf[UDPBUFFSIZE];
       socklen_t addrlen = sizeof(addr);
-      int nbytes = recvfrom(fd, msgbuf, UDPBUFFSIZE - 1, 0, (struct sockaddr*)&addr, &addrlen);
+      int nbytes = static_cast<int>(
+          recvfrom(fd, msgbuf, UDPBUFFSIZE - 1, 0, (struct sockaddr*)&addr, &addrlen));
       if (nbytes <= 0)
         continue;
       msgbuf[nbytes] = '\0';
@@ -330,8 +331,9 @@ bool CWSDiscoveryListenerUDP::DispatchCommand()
   {
     do
     {
-      ret = sendto(fd, sendCommand.commandMsg.c_str(), sendCommand.commandMsg.size(), 0,
-                   (struct sockaddr*)&sendCommand.address, sizeof(sendCommand.address));
+      ret = static_cast<int>(
+          sendto(fd, sendCommand.commandMsg.c_str(), sendCommand.commandMsg.size(), 0,
+                 (struct sockaddr*)&sendCommand.address, sizeof(sendCommand.address)));
       // Persistent failure, e.g. no local network access yet
       if (ret == -1 && errno != EINTR)
         CThread::Sleep(std::chrono::seconds(1));

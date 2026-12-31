@@ -26,14 +26,15 @@ std::string FromW(const wchar_t* str, size_t length)
   if (length == 0 || length > static_cast<size_t>(std::numeric_limits<int>::max()))
     return newStr;
 
-  const int result1 =
-      WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, str, length, nullptr, 0, nullptr, nullptr);
+  const int result1 = WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, str,
+                                          static_cast<int>(length), nullptr, 0, nullptr, nullptr);
   if (result1 == 0)
     return newStr;
 
   newStr.resize(result1, '\0');
-  const int result2 = WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, str, length, newStr.data(),
-                                          result1, nullptr, nullptr);
+  const int result2 =
+      WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, str, static_cast<int>(length),
+                          newStr.data(), result1, nullptr, nullptr);
   assert(result1 == result2);
 
   if (result1 != result2)
@@ -59,13 +60,14 @@ std::wstring ToW(const char* str, size_t length)
   if (length == 0 || length > static_cast<size_t>(std::numeric_limits<int>::max()))
     return newStr;
 
-  const int result1 = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, str, length, nullptr, 0);
+  const int result1 =
+      MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, str, static_cast<int>(length), nullptr, 0);
   if (result1 == 0)
     return newStr;
 
   newStr.resize(result1, L'\0');
-  const int result2 =
-      MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, str, length, newStr.data(), result1);
+  const int result2 = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, str,
+                                          static_cast<int>(length), newStr.data(), result1);
   assert(result1 == result2);
 
   if (result1 != result2)

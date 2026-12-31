@@ -248,7 +248,8 @@ int CZipFile::Stat(struct __stat64 *buffer)
   buffer->st_atime = buffer->st_ctime = buffer->st_mtime = mktime(&tm);
 
   buffer->st_size = static_cast<int64_t>(mZipItem.usize);
-  buffer->st_dev = (buffer->st_dev << 16) ^ (buffer->st_ino << 16);
+  buffer->st_dev =
+      static_cast<decltype(buffer->st_dev)>((buffer->st_dev << 16) ^ (buffer->st_ino << 16));
   buffer->st_ino ^= mZipItem.crc32;
   return ret;
 }

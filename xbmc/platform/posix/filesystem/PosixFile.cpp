@@ -372,7 +372,7 @@ int CPosixFile::Stat(const CURL& url, struct __stat64* buffer)
     buffer->st_rdev = makedev(stxbuf.stx_rdev_major, stxbuf.stx_rdev_minor);
     buffer->st_dev = makedev(stxbuf.stx_dev_major, stxbuf.stx_dev_minor);
   }
-  return ret;
+  return static_cast<int>(ret);
 #else
   return stat64(filename.c_str(), buffer);
 #endif

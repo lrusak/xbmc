@@ -50,7 +50,7 @@ bool PingWithCommand(unsigned long remoteIp, unsigned int timeoutMs)
 
   const auto deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(timeoutMs);
   in_addr address{};
-  address.s_addr = remoteIp;
+  address.s_addr = static_cast<in_addr_t>(remoteIp);
   char host[INET_ADDRSTRLEN];
   if (!inet_ntop(AF_INET, &address, host, sizeof(host)))
     return false;
@@ -208,12 +208,13 @@ bool CNetworkLinux::IcmpPing(unsigned long remote_ip, const std::chrono::millise
   packet.header.checksum = packet.Checksum();
 
   sockaddr_in addr = {};
-  addr.sin_addr.s_addr = remote_ip;
+  addr.sin_addr.s_addr = static_cast<in_addr_t>(remote_ip);
   addr.sin_family = AF_INET;
 
   const auto start = std::chrono::steady_clock::now();
 
-  ret = sendto(fd, &packet, sizeof(packet), 0, reinterpret_cast<sockaddr*>(&addr), sizeof(addr));
+  ret = static_cast<int>(
+      sendto(fd, &packet, sizeof(packet), 0, reinterpret_cast<sockaddr*>(&addr), sizeof(addr)));
   if (ret < 1)
   {
     CLog::Log(LOGERROR, "sendto failed: {} ({})", strerror(errno), errno);
@@ -239,7 +240,8 @@ bool CNetworkLinux::IcmpPing(unsigned long remote_ip, const std::chrono::millise
   if (event.events & EPOLLIN)
   {
     socklen_t length = sizeof(addr);
-    ret = recvfrom(fd, &packet, sizeof(packet), 0, reinterpret_cast<sockaddr*>(&addr), &length);
+    ret = static_cast<int>(
+        recvfrom(fd, &packet, sizeof(packet), 0, reinterpret_cast<sockaddr*>(&addr), &length));
     if (ret < 1)
     {
       CLog::Log(LOGERROR, "recvfrom failed: {} ({})", strerror(errno), errno);

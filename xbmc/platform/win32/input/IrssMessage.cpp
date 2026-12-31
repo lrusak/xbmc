@@ -66,7 +66,7 @@ void CIrssMessage::SetDataAsString(const std::string& data)
   else
   {
     m_data = strdup(data.c_str());
-    m_dataSize = strlen(data.c_str());
+    m_dataSize = static_cast<int>(strlen(data.c_str()));
   }
 }
 

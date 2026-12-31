@@ -508,7 +508,7 @@ char *__wrap___fgets_chk(char *s, size_t size, int n, FILE *stream)
 
 size_t __wrap___read_chk(int fd, void *buf, size_t nbytes, size_t buflen)
 {
-  return dll_read(fd, buf, nbytes);
+  return dll_read(fd, buf, (unsigned int)nbytes);
 }
 
 #endif

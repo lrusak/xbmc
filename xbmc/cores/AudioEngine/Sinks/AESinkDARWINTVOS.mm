@@ -265,7 +265,7 @@ bool CAAudioUnitSink::open(AudioStreamBasicDescription outputFormat, size_t buff
   m_sampleRate = static_cast<unsigned int>(outputFormat.mSampleRate);
   m_frameSize = outputFormat.mChannelsPerFrame * outputFormat.mBitsPerChannel / 8;
 
-  m_buffer = new AERingBuffer(buffer_size);
+  m_buffer = new AERingBuffer(static_cast<unsigned int>(buffer_size));
 
   return setupAudio();
 }
