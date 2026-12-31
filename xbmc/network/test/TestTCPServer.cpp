@@ -352,7 +352,7 @@ protected:
                       static_cast<decltype(timeval::tv_usec)>(remaining.count() % 1000000)};
       if (select(static_cast<int>(client) + 1, &readable, nullptr, nullptr, &wait) != 1)
         return false;
-      const int read = static_cast<int>(recv(client, out + done, size - done, 0));
+      const int read = static_cast<int>(recv(client, out + done, static_cast<int>(size - done), 0));
       if (read <= 0)
         return false;
       done += read;
@@ -417,8 +417,8 @@ protected:
     if (length > (16u << 20))
       return testing::AssertionFailure() << "absurd frame length " << length;
 
-    payload.assign(length, '\0');
-    if (length > 0 && !RecvBytes(client, payload.data(), length, timeout))
+    payload.assign(static_cast<size_t>(length), '\0');
+    if (length > 0 && !RecvBytes(client, payload.data(), static_cast<size_t>(length), timeout))
       return testing::AssertionFailure() << "truncated frame payload";
     return testing::AssertionSuccess();
   }

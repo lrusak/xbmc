@@ -260,7 +260,7 @@ int CEncoderFFmpeg::avio_write_callback(void* opaque, const uint8_t* buf, int bu
 int64_t CEncoderFFmpeg::avio_seek_callback(void* opaque, int64_t offset, int whence)
 {
   CEncoderFFmpeg* enc = static_cast<CEncoderFFmpeg*>(opaque);
-  return static_cast<ssize_t>(enc->Seek(offset, whence));
+  return enc->Seek(static_cast<ssize_t>(offset), whence);
 }
 
 ssize_t CEncoderFFmpeg::Encode(uint8_t* pbtStream, size_t nNumBytesRead)
