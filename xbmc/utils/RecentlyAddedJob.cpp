@@ -309,7 +309,7 @@ bool CRecentlyAddedJob::UpdateMusic()
       home->SetProperty("LatestAlbum." + value + ".Thumb"   , strThumb);
       home->SetProperty("LatestAlbum." + value + ".Fanart"  , strFanart);
     }
-    i = j;
+    i = static_cast<int>(j);
   }
   for (; i < NUM_ITEMS; ++i)
   {

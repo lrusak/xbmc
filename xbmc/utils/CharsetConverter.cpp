@@ -568,7 +568,8 @@ bool CCharsetConverter::CInnerConverter::logicalToVisualBiDi(
     int* lineVisualToLogicalMap =
         visualToLogicalMap ? visualToLogicalMap + lineStart : ownVisualToLogicalMap.data();
     if (fribidi_log2vis(reinterpret_cast<const FriBidiChar*>(stringSrc.c_str() + lineStart),
-                        lineLen, &baseCopy, visual, nullptr, lineVisualToLogicalMap, nullptr))
+                        static_cast<FriBidiStrIndex>(lineLen), &baseCopy, visual, nullptr,
+                        lineVisualToLogicalMap, nullptr))
     {
       RestoreEmojiSequences(stringSrc.c_str() + lineStart, visual, lineVisualToLogicalMap, lineLen);
 

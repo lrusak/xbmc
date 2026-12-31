@@ -488,10 +488,10 @@ void CLabelFormatter::FillMusicMaskContent(const char mask, const std::string &v
   switch (mask)
   {
   case 'N':
-    tag->SetTrackNumber(atol(value.c_str()));
+    tag->SetTrackNumber(std::atoi(value.c_str()));
     break;
   case 'S':
-    tag->SetDiscNumber(atol(value.c_str()));
+    tag->SetDiscNumber(std::atoi(value.c_str()));
     break;
   case 'A':
     tag->SetArtist(value);
@@ -506,7 +506,7 @@ void CLabelFormatter::FillMusicMaskContent(const char mask, const std::string &v
     tag->SetGenre(value);
     break;
   case 'Y':
-    tag->SetYear(atol(value.c_str()));
+    tag->SetYear(std::atoi(value.c_str()));
     break;
   case 'D':
     tag->SetDuration(StringUtils::TimeStringToSeconds(value));
@@ -518,7 +518,7 @@ void CLabelFormatter::FillMusicMaskContent(const char mask, const std::string &v
     tag->SetUserrating(atoi(value.c_str()));
     break;
   case 'b': // total discs
-    tag->SetTotalDiscs(atol(value.c_str()));
+    tag->SetTotalDiscs(std::atoi(value.c_str()));
     break;
   }
 }
