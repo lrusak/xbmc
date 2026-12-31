@@ -252,7 +252,7 @@ const uint8_t* CBitstreamConverter::GetExtraData() const
 }
 int CBitstreamConverter::GetExtraSize() const
 {
-  return m_extraData.GetSize();
+  return static_cast<int>(m_extraData.GetSize());
 }
 
 void CBitstreamConverter::ResetStartDecode()

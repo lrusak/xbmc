@@ -690,8 +690,9 @@ void CEGLContextUtils::SetDamagedRegions(const CDirtyRegionList& dirtyRegions)
                        static_cast<EGLint>(std::round(region.Width())),
                        static_cast<EGLint>(std::round(region.Height()))});
     }
-    damageRegionsResult = m_eglSetDamageRegionKHR(
-        m_eglDisplay, m_eglSurface, reinterpret_cast<EGLint*>(rects.data()), rects.size());
+    damageRegionsResult =
+        m_eglSetDamageRegionKHR(m_eglDisplay, m_eglSurface, reinterpret_cast<EGLint*>(rects.data()),
+                                static_cast<EGLint>(rects.size()));
   }
 
   if (damageRegionsResult != EGL_TRUE && !m_damageRegionError)

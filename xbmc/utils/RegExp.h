@@ -102,7 +102,7 @@ public:
     if (!m_re || !m_bMatched)
       return 0;
 
-    return (m_iOvector[1] - m_iOvector[0]);
+    return static_cast<int>(m_iOvector[1] - m_iOvector[0]);
   };
   int GetSubCount() const { return m_iMatchCount - 1; } // PCRE returns the number of sub-patterns + 1
   int GetSubStart(int iSub) const;

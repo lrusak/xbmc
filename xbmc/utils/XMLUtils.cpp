@@ -16,7 +16,7 @@ bool XMLUtils::GetUInt(const TiXmlNode* pRootNode, const char* strTag, uint32_t&
 {
   const TiXmlNode* pNode = pRootNode->FirstChild(strTag );
   if (!pNode || !pNode->FirstChild()) return false;
-  uintValue = atol(pNode->FirstChild()->Value());
+  uintValue = static_cast<uint32_t>(atol(pNode->FirstChild()->Value()));
   return true;
 }
 
@@ -26,7 +26,7 @@ bool XMLUtils::GetUInt(const tinyxml2::XMLNode* rootNode, const char* tag, uint3
   if (!node || !node->FirstChild())
     return false;
 
-  value = atol(node->FirstChild()->Value());
+  value = static_cast<uint32_t>(atol(node->FirstChild()->Value()));
   return true;
 }
 

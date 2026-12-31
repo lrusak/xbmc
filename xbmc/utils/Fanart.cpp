@@ -143,7 +143,7 @@ bool CFanart::SetPrimaryFanart(unsigned int index)
 
 unsigned int CFanart::GetNumFanarts() const
 {
-  return m_fanart.size();
+  return static_cast<unsigned int>(m_fanart.size());
 }
 
 bool CFanart::ParseColors(const std::string &colorsIn, std::string &colorsOut)

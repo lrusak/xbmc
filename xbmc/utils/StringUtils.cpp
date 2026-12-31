@@ -532,12 +532,12 @@ std::string& StringUtils::TrimRight(std::string& str, std::string_view chars) no
 
 int StringUtils::ReturnDigits(std::string_view str) noexcept
 {
-  return std::accumulate(str.begin(), str.end(), int64_t{},
-                         [](int64_t i, char c)
-                         {
-                           int tmp = c - '0';
-                           return (tmp >= 0 && tmp <= 9) ? (i * 10) + tmp : i;
-                         });
+  return static_cast<int>(std::accumulate(str.begin(), str.end(), int64_t{},
+                                          [](int64_t i, char c)
+                                          {
+                                            int tmp = c - '0';
+                                            return (tmp >= 0 && tmp <= 9) ? (i * 10) + tmp : i;
+                                          }));
 }
 
 std::string& StringUtils::RemoveDuplicatedSpacesAndTabs(std::string& str) noexcept
@@ -699,7 +699,8 @@ template<typename StringLikeA, typename StringLikeB>
     {
       if (iNew > 0)
       {
-        std::vector<std::string> substrings = StringUtils::Split(results[i], delimiters[di], iNew + 1);
+        std::vector<std::string> substrings =
+            StringUtils::Split(results[i], delimiters[di], static_cast<unsigned int>(iNew + 1));
         iNew = iNew - substrings.size() + 1;
         for (size_t j = 0; j < substrings.size(); j++)
           strings1.push_back(substrings[j]);
@@ -1437,7 +1438,8 @@ std::string StringUtils::SecondsToTimeString(long seconds, TIME_FORMAT format)
 std::string StringUtils::MillisecondsToTimeString(std::chrono::milliseconds milliSeconds)
 {
   std::string strTimeString = StringUtils::SecondsToTimeString(
-      std::chrono::duration_cast<std::chrono::seconds>(milliSeconds).count(), TIME_FORMAT_HH_MM_SS);
+      static_cast<long>(std::chrono::duration_cast<std::chrono::seconds>(milliSeconds).count()),
+      TIME_FORMAT_HH_MM_SS);
   strTimeString += StringUtils::Format(".{:03}", milliSeconds.count() % 1000);
   return strTimeString;
 }
@@ -1546,7 +1548,7 @@ std::string StringUtils::BinaryStringToString(std::string_view in)
         unsigned long num{};
         std::from_chars_result res = std::from_chars(start, end, num);
         cur += res.ptr - start - 1;
-        out.push_back(num);
+        out.push_back(static_cast<char>(num));
         continue;
       }
     }
@@ -1647,7 +1649,7 @@ int StringUtils::FindEndBracket(std::string_view str,
     {
       blocks--;
       if (!blocks)
-        return std::distance(str.begin(), iter);
+        return static_cast<int>(std::distance(str.begin(), iter));
     }
   }
 
@@ -1708,7 +1710,7 @@ template<typename StringLike>
   int i = 0;
   for (auto it = strings.begin(); it != strings.end(); ++it, i++)
   {
-    int maxlength = std::max(str.length(), it->length());
+    int maxlength = static_cast<int>(std::max(str.length(), it->length()));
     double score = StringUtils::CompareFuzzy(str, *it) / maxlength;
     if (score > matchscore)
     {

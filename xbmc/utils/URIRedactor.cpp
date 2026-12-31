@@ -213,9 +213,9 @@ std::string CURIRedactor::GetWithoutUserDetails(const CURL& url,
     return strURL;
   }
 
-  unsigned int sizeneed = url.GetProtocol().length() + url.GetHostName().length() +
-                          url.GetFileName().length() + url.GetOptions().length() +
-                          url.GetProtocolOptions().length() + 10;
+  unsigned int sizeneed = static_cast<unsigned int>(
+      url.GetProtocol().length() + url.GetHostName().length() + url.GetFileName().length() +
+      url.GetOptions().length() + url.GetProtocolOptions().length() + 10);
 
   if (redact && !url.GetUserName().empty())
   {

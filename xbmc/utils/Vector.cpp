@@ -28,5 +28,5 @@ CVector& CVector::operator-=(const CVector &other)
 
 float CVector::length() const
 {
-  return sqrt(pow(x, 2) + pow(y, 2));
+  return static_cast<float>(sqrt(pow(x, 2) + pow(y, 2)));
 }
