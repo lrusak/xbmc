@@ -412,7 +412,7 @@ namespace XBMCAddon
           const String value(alt.which() == first ? alt.former() : emptyString);
 
           if (key == "count")
-            setCountRaw(strtol(value.c_str(), nullptr, 10));
+            setCountRaw(std::atoi(value.c_str()));
           else if (key == "size")
             setSizeRaw(static_cast<int64_t>(strtoll(value.c_str(), nullptr, 10)));
           else if (key == "overlay")
@@ -428,36 +428,36 @@ namespace XBMCAddon
             hasDeprecatedInfoLabel = true;
 
             if (key == "dbid")
-              InfoTagVideo::setDbIdRaw(videotag, strtol(value.c_str(), nullptr, 10));
+              InfoTagVideo::setDbIdRaw(videotag, std::atoi(value.c_str()));
             else if (key == "year")
-              InfoTagVideo::setYearRaw(videotag, strtol(value.c_str(), nullptr, 10));
+              InfoTagVideo::setYearRaw(videotag, std::atoi(value.c_str()));
             else if (key == "episode")
-              InfoTagVideo::setEpisodeRaw(videotag, strtol(value.c_str(), nullptr, 10));
+              InfoTagVideo::setEpisodeRaw(videotag, std::atoi(value.c_str()));
             else if (key == "season")
-              InfoTagVideo::setSeasonRaw(videotag, strtol(value.c_str(), nullptr, 10));
+              InfoTagVideo::setSeasonRaw(videotag, std::atoi(value.c_str()));
             else if (key == "sortepisode")
-              InfoTagVideo::setSortEpisodeRaw(videotag, strtol(value.c_str(), nullptr, 10));
+              InfoTagVideo::setSortEpisodeRaw(videotag, std::atoi(value.c_str()));
             else if (key == "sortseason")
-              InfoTagVideo::setSortSeasonRaw(videotag, strtol(value.c_str(), nullptr, 10));
+              InfoTagVideo::setSortSeasonRaw(videotag, std::atoi(value.c_str()));
             else if (key == "episodeguide")
               InfoTagVideo::setEpisodeGuideRaw(videotag, value);
             else if (key == "showlink")
               InfoTagVideo::setShowLinksRaw(videotag, getVideoStringArray(alt, key, value));
             else if (key == "top250")
-              InfoTagVideo::setTop250Raw(videotag, strtol(value.c_str(), nullptr, 10));
+              InfoTagVideo::setTop250Raw(videotag, std::atoi(value.c_str()));
             else if (key == "setid")
-              InfoTagVideo::setSetIdRaw(videotag, strtol(value.c_str(), nullptr, 10));
+              InfoTagVideo::setSetIdRaw(videotag, std::atoi(value.c_str()));
             else if (key == "tracknumber")
-              InfoTagVideo::setTrackNumberRaw(videotag, strtol(value.c_str(), nullptr, 10));
+              InfoTagVideo::setTrackNumberRaw(videotag, std::atoi(value.c_str()));
             else if (key == "rating")
               InfoTagVideo::setRatingRaw(videotag,
                                          static_cast<float>(strtod(value.c_str(), nullptr)));
             else if (key == "userrating")
-              InfoTagVideo::setUserRatingRaw(videotag, strtol(value.c_str(), nullptr, 10));
+              InfoTagVideo::setUserRatingRaw(videotag, std::atoi(value.c_str()));
             else if (key == "watched") // backward compat - do we need it?
-              InfoTagVideo::setPlaycountRaw(videotag, strtol(value.c_str(), nullptr, 10));
+              InfoTagVideo::setPlaycountRaw(videotag, std::atoi(value.c_str()));
             else if (key == "playcount")
-              InfoTagVideo::setPlaycountRaw(videotag, strtol(value.c_str(), nullptr, 10));
+              InfoTagVideo::setPlaycountRaw(videotag, std::atoi(value.c_str()));
             else if (key == "cast" || key == "castandrole")
             {
               if (alt.which() != second)
@@ -515,7 +515,7 @@ namespace XBMCAddon
             else if (key == "sorttitle")
               InfoTagVideo::setSortTitleRaw(videotag, value);
             else if (key == "duration")
-              InfoTagVideo::setDurationRaw(videotag, strtol(value.c_str(), nullptr, 10));
+              InfoTagVideo::setDurationRaw(videotag, std::atoi(value.c_str()));
             else if (key == "studio")
               InfoTagVideo::setStudiosRaw(videotag, getVideoStringArray(alt, key, value));
             else if (key == "tagline")
@@ -586,7 +586,7 @@ namespace XBMCAddon
 
           //! @todo add the rest of the infolabels
           if (key == "count")
-            setCountRaw(strtol(value.c_str(), nullptr, 10));
+            setCountRaw(std::atoi(value.c_str()));
           else if (key == "size")
             setSizeRaw(static_cast<int64_t>(strtoll(value.c_str(), nullptr, 10)));
           else if (key == "date")
@@ -596,21 +596,21 @@ namespace XBMCAddon
             hasDeprecatedInfoLabel = true;
 
             if (key == "dbid")
-              dbId = static_cast<int>(strtol(value.c_str(), NULL, 10));
+              dbId = std::atoi(value.c_str());
             else if (key == "mediatype")
               mediaType = value;
             else if (key == "tracknumber")
-              InfoTagMusic::setTrackRaw(musictag, strtol(value.c_str(), NULL, 10));
+              InfoTagMusic::setTrackRaw(musictag, std::atoi(value.c_str()));
             else if (key == "discnumber")
-              InfoTagMusic::setDiscRaw(musictag, strtol(value.c_str(), nullptr, 10));
+              InfoTagMusic::setDiscRaw(musictag, std::atoi(value.c_str()));
             else if (key == "duration")
-              InfoTagMusic::setDurationRaw(musictag, strtol(value.c_str(), nullptr, 10));
+              InfoTagMusic::setDurationRaw(musictag, std::atoi(value.c_str()));
             else if (key == "year")
-              InfoTagMusic::setYearRaw(musictag, strtol(value.c_str(), nullptr, 10));
+              InfoTagMusic::setYearRaw(musictag, std::atoi(value.c_str()));
             else if (key == "listeners")
-              InfoTagMusic::setListenersRaw(musictag, strtol(value.c_str(), nullptr, 10));
+              InfoTagMusic::setListenersRaw(musictag, std::atoi(value.c_str()));
             else if (key == "playcount")
-              InfoTagMusic::setPlayCountRaw(musictag, strtol(value.c_str(), nullptr, 10));
+              InfoTagMusic::setPlayCountRaw(musictag, std::atoi(value.c_str()));
             else if (key == "genre")
               InfoTagMusic::setGenresRaw(musictag, getMusicStringArray(alt, key, value));
             else if (key == "album")
@@ -623,7 +623,7 @@ namespace XBMCAddon
               InfoTagMusic::setRatingRaw(musictag,
                                          static_cast<float>(strtod(value.c_str(), nullptr)));
             else if (key == "userrating")
-              InfoTagMusic::setUserRatingRaw(musictag, strtol(value.c_str(), nullptr, 10));
+              InfoTagMusic::setUserRatingRaw(musictag, std::atoi(value.c_str()));
             else if (key == "lyrics")
               InfoTagMusic::setLyricsRaw(musictag, value);
             else if (key == "lastplayed")
@@ -669,7 +669,7 @@ namespace XBMCAddon
           const String value(alt.which() == first ? alt.former() : emptyString);
 
           if (key == "count")
-            setCountRaw(strtol(value.c_str(), nullptr, 10));
+            setCountRaw(std::atoi(value.c_str()));
           else if (key == "size")
             setSizeRaw(static_cast<int64_t>(strtoll(value.c_str(), nullptr, 10)));
           else if (key == "title")
@@ -731,7 +731,8 @@ namespace XBMCAddon
           else if (key == "overview")
             xbmc::InfoTagGame::setOverviewRaw(gametag, value);
           else if (key == "year")
-            xbmc::InfoTagGame::setYearRaw(gametag, strtoul(value.c_str(), nullptr, 10));
+            xbmc::InfoTagGame::setYearRaw(
+                gametag, static_cast<unsigned int>(strtoul(value.c_str(), nullptr, 10)));
           else if (key == "gameclient")
             xbmc::InfoTagGame::setGameClientRaw(gametag, value);
         }
@@ -775,7 +776,7 @@ namespace XBMCAddon
               info.thumb = CScraperUrl::GetThumbUrl(info.thumbUrl.GetFirstUrlByType());
           }
           else if (key == "order")
-            info.order = strtol(value.c_str(), nullptr, 10);
+            info.order = std::atoi(value.c_str());
         }
         cast.push_back(std::move(info));
       }
@@ -850,11 +851,11 @@ namespace XBMCAddon
           else if (key == "aspect")
             video->m_fAspect = static_cast<float>(atof(value.c_str()));
           else if (key == "width")
-            video->m_iWidth = strtol(value.c_str(), nullptr, 10);
+            video->m_iWidth = std::atoi(value.c_str());
           else if (key == "height")
-            video->m_iHeight = strtol(value.c_str(), nullptr, 10);
+            video->m_iHeight = std::atoi(value.c_str());
           else if (key == "duration")
-            video->m_iDuration = strtol(value.c_str(), nullptr, 10);
+            video->m_iDuration = std::atoi(value.c_str());
           else if (key == "stereomode")
             video->m_strStereoMode = value;
           else if (key == "language")
@@ -875,7 +876,7 @@ namespace XBMCAddon
           else if (key == "language")
             audio->m_language = KODI::LANGUAGE::CLanguageTag::Parse(value);
           else if (key == "channels")
-            audio->m_iChannels = strtol(value.c_str(), nullptr, 10);
+            audio->m_iChannels = std::atoi(value.c_str());
         }
         xbmc::InfoTagVideo::addStreamRaw(infoTag, audio);
       }
@@ -1024,9 +1025,9 @@ namespace XBMCAddon
     {
       if (dateTime.length() == 10)
       {
-        int year = strtol(dateTime.substr(dateTime.size() - 4).c_str(), nullptr, 10);
-        int month = strtol(dateTime.substr(3, 4).c_str(), nullptr, 10);
-        int day = strtol(dateTime.substr(0, 2).c_str(), nullptr, 10);
+        int year = std::atoi(dateTime.substr(dateTime.size() - 4).c_str());
+        int month = std::atoi(dateTime.substr(3, 4).c_str());
+        int day = std::atoi(dateTime.substr(0, 2).c_str());
         CDateTime dt{item->GetDateTime()};
         dt.SetDate(year, month, day);
         item->SetDateTime(dt);

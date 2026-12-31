@@ -534,7 +534,7 @@ JSONRPC_STATUS CPlayerOperations::SetSpeed(const CVariant& parameterObject, CVar
           // If the player is paused we first need to unpause
           if (appPlayer->IsPausedPlayback())
             appPlayer->Pause();
-          appPlayer->SetPlaySpeed(speed);
+          appPlayer->SetPlaySpeed(static_cast<float>(speed));
         }
         else
           appPlayer->Pause();
@@ -777,7 +777,7 @@ void GetNewValueForViewModeParameter(const CVariant &parameter, float stepSize, 
 {
   if (parameter.isDouble())
   {
-    result = parameter.asDouble();
+    result = static_cast<float>(parameter.asDouble());
   }
   else if (parameter.isString())
   {

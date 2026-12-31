@@ -39,7 +39,7 @@ namespace XBMCAddon
     bool Monitor::waitForAbort(double timeout)
     {
       XBMC_TRACE;
-      int timeoutMS = ceil(timeout * 1000);
+      int timeoutMS = static_cast<int>(ceil(timeout * 1000));
       XbmcThreads::EndTime<> endTime{std::chrono::milliseconds(timeoutMS)};
 
       if (timeoutMS <= 0)
