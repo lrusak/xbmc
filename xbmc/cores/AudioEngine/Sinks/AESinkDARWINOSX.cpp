@@ -238,7 +238,8 @@ bool CAESinkDARWINOSX::Initialize(AEAudioFormat &format, std::string &device)
 
     if (devEnum.IsPlanar())
     {
-      numOutputChannels = std::min((size_t)format.m_channelLayout.Count(), (size_t)devEnum.GetNumPlanes());
+      numOutputChannels = static_cast<UInt32>(
+          std::min((size_t)format.m_channelLayout.Count(), (size_t)devEnum.GetNumPlanes()));
       m_planes = numOutputChannels;
       CLog::Log(LOGDEBUG, "{} Found planar audio with {} channels using {} of them.", __FUNCTION__,
                 (unsigned int)devEnum.GetNumPlanes(), (unsigned int)numOutputChannels);
@@ -527,7 +528,7 @@ OSStatus CAESinkDARWINOSX::renderCallback(AudioDeviceID inDevice, const AudioTim
           }
         }
       }
-      LogLevel(bytes, wanted);
+      LogLevel(static_cast<unsigned int>(bytes), static_cast<unsigned int>(wanted));
     }
     else
     {

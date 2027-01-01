@@ -186,7 +186,7 @@ enum AEDeviceType AEDeviceEnumerationOSX::getDeviceType(bool hasPassthroughForma
 CADeviceList AEDeviceEnumerationOSX::GetDeviceInfoList() const
 {
   CADeviceList list;
-  UInt32 numDevices = m_caStreamInfos.size();
+  UInt32 numDevices = static_cast<UInt32>(m_caStreamInfos.size());
   if (m_isPlanar)
     numDevices = 1;
 
@@ -232,7 +232,7 @@ CADeviceList AEDeviceEnumerationOSX::GetDeviceInfoList() const
 unsigned int AEDeviceEnumerationOSX::GetNumPlanes() const
 {
   if (m_isPlanar)
-    return m_caStreamInfos.size();
+    return static_cast<unsigned int>(m_caStreamInfos.size());
   else
     return 1;//interleaved - one plane
 }
@@ -588,7 +588,7 @@ bool AEDeviceEnumerationOSX::FindSuitableFormatForStream(UInt32 &streamIdx, cons
   if (streamIdx == INT_MAX)
   {
     streamIdxStart = 0;
-    streamIdxEnd = m_caStreamInfos.size();
+    streamIdxEnd = static_cast<UInt32>(m_caStreamInfos.size());
     streamIdxCurrent = 0;
   }
 
@@ -637,7 +637,8 @@ bool AEDeviceEnumerationOSX::FindSuitableFormatForStream(UInt32 &streamIdx, cons
   }
 
   if (m_isPlanar)
-    outputFormat.mChannelsPerFrame = std::min((size_t)format.m_channelLayout.Count(), m_caStreamInfos.size());
+    outputFormat.mChannelsPerFrame = static_cast<UInt32>(
+        std::min((size_t)format.m_channelLayout.Count(), m_caStreamInfos.size()));
 
   return formatFound;
 }
