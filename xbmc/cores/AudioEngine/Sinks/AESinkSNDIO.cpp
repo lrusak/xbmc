@@ -236,7 +236,7 @@ unsigned int CAESinkSNDIO::AddPackets(uint8_t **data, unsigned int frames, unsig
   void *buffer = data[0] + offset * frameSize;
   size_t wrote = sio_write(m_hdl, buffer, size);
   m_written += wrote;
-  return wrote / frameSize;
+  return static_cast<unsigned int>(wrote / frameSize);
 }
 
 void CAESinkSNDIO::Drain()
