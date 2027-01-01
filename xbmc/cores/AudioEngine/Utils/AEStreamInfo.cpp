@@ -833,7 +833,7 @@ unsigned int CAEStreamParser::SyncTrueHD(uint8_t* data, unsigned int size)
         return skip;
 
       // verify the crc of the audio unit
-      uint16_t crc = av_crc(m_crcTrueHD, 0, data + 4, major_sync_size - 4);
+      uint16_t crc = static_cast<uint16_t>(av_crc(m_crcTrueHD, 0, data + 4, major_sync_size - 4));
       crc ^= (data[4 + major_sync_size - 3] << 8) | data[4 + major_sync_size - 4];
       if (((data[4 + major_sync_size - 1] << 8) | data[4 + major_sync_size - 2]) != crc)
         continue;

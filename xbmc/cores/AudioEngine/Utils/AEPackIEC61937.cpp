@@ -43,7 +43,7 @@ int CAEPackIEC61937::PackAC3(uint8_t *data, unsigned int size, uint8_t *dest)
 
   packet->m_preamble1 = IEC61937_PREAMBLE1;
   packet->m_preamble2 = IEC61937_PREAMBLE2;
-  packet->m_length    = size << 3;
+  packet->m_length = static_cast<uint16_t>(size << 3);
 
   if (data == NULL)
     data = packet->m_data;
@@ -53,7 +53,7 @@ int CAEPackIEC61937::PackAC3(uint8_t *data, unsigned int size, uint8_t *dest)
 #else
 
   int bitstream_mode = size > 5 ? data[5] & 0x7 : 0;
-  packet->m_type      = IEC61937_TYPE_AC3 | (bitstream_mode << 8);
+  packet->m_type = static_cast<uint16_t>(IEC61937_TYPE_AC3 | (bitstream_mode << 8));
 
   size = SwapEndian(packet->m_data, data, size);
 #endif
@@ -70,7 +70,7 @@ int CAEPackIEC61937::PackEAC3(uint8_t *data, unsigned int size, uint8_t *dest)
   packet->m_preamble1 = IEC61937_PREAMBLE1;
   packet->m_preamble2 = IEC61937_PREAMBLE2;
   packet->m_type      = IEC61937_TYPE_EAC3;
-  packet->m_length    = size;
+  packet->m_length = static_cast<uint16_t>(size);
 
   if (data == NULL)
     data = packet->m_data;
@@ -165,7 +165,7 @@ int CAEPackIEC61937::PackDTSHD(const uint8_t* data,
   struct IEC61937Packet *packet = (struct IEC61937Packet*)dest;
   packet->m_preamble1 = IEC61937_PREAMBLE1;
   packet->m_preamble2 = IEC61937_PREAMBLE2;
-  packet->m_type      = IEC61937_TYPE_DTSHD | (subtype << 8);
+  packet->m_type = static_cast<uint16_t>(IEC61937_TYPE_DTSHD | (subtype << 8));
 
   /* Align so that (length_code & 0xf) == 0x8. This is reportedly needed
    * with some receivers, but the exact requirement is unconfirmed. */
@@ -214,7 +214,7 @@ int CAEPackIEC61937::PackDTS(uint8_t *data, unsigned int size, uint8_t *dest, bo
     packet->m_preamble1 = IEC61937_PREAMBLE1;
     packet->m_preamble2 = IEC61937_PREAMBLE2;
     packet->m_type      = type;
-    packet->m_length    = size << 3;
+    packet->m_length = static_cast<uint16_t>(size << 3);
 
     dataTo = packet->m_data;
   }
@@ -246,7 +246,7 @@ int CAEPackIEC61937::PackPause(uint8_t *dest, unsigned int millis, unsigned int 
   int maxPeriods = MAX_IEC61937_PACKET / periodInBytes;
   if (periodsNeeded > maxPeriods)
     periodsNeeded = maxPeriods;
-  uint16_t gap = encodedRate * millis / 1000;
+  uint16_t gap = static_cast<uint16_t>(encodedRate * millis / 1000);
 
   struct IEC61937Packet *packet = (struct IEC61937Packet*)dest;
   packet->m_preamble1 = IEC61937_PREAMBLE1;

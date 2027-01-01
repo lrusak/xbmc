@@ -521,7 +521,7 @@ void CAESinkWASAPI::EnumerateDevicesEx(AEDeviceInfoList &deviceInfoList, bool fo
       {
         if (p < AE_FMT_FLOAT)
           wfxex.SubFormat               = KSDATAFORMAT_SUBTYPE_PCM;
-        wfxex.Format.wBitsPerSample     = CAEUtil::DataFormatToBits((AEDataFormat) p);
+        wfxex.Format.wBitsPerSample = static_cast<WORD>(CAEUtil::DataFormatToBits((AEDataFormat)p));
         wfxex.Format.nBlockAlign        = wfxex.Format.nChannels * (wfxex.Format.wBitsPerSample >> 3);
         wfxex.Format.nAvgBytesPerSec    = wfxex.Format.nSamplesPerSec * wfxex.Format.nBlockAlign;
         if (p == AE_FMT_S24NE4MSB)
@@ -560,7 +560,7 @@ void CAESinkWASAPI::EnumerateDevicesEx(AEDeviceInfoList &deviceInfoList, bool fo
       else
       {
         const AEDataFormat fmt = deviceInfo.m_dataFormats.front();
-        wfxex.Format.wBitsPerSample = CAEUtil::DataFormatToBits(fmt);
+        wfxex.Format.wBitsPerSample = static_cast<WORD>(CAEUtil::DataFormatToBits(fmt));
         wfxex.Samples.wValidBitsPerSample =
             (fmt == AE_FMT_S24NE4MSB ? 24 : wfxex.Format.wBitsPerSample);
       }
@@ -739,7 +739,7 @@ bool CAESinkWASAPI::InitializeExclusive(AEAudioFormat &format)
     else if (layout >= 0)
     {
       wfxex.dwChannelMask = CAESinkFactoryWin::ChLayoutToChMask(layoutsList[layout], &noOfCh);
-      wfxex.Format.nChannels = noOfCh;
+      wfxex.Format.nChannels = static_cast<WORD>(noOfCh);
       int res = desired_map & wfxex.dwChannelMask;
       if (matchNoChannelsOnly)
       {
@@ -763,8 +763,8 @@ bool CAESinkWASAPI::InitializeExclusive(AEAudioFormat &format)
 
       wfxex.Format.wFormatTag           = WAVE_FORMAT_EXTENSIBLE;
       wfxex.SubFormat                   = testFormats[j].subFormat;
-      wfxex.Format.wBitsPerSample       = testFormats[j].bitsPerSample;
-      wfxex.Samples.wValidBitsPerSample = testFormats[j].validBitsPerSample;
+      wfxex.Format.wBitsPerSample = static_cast<WORD>(testFormats[j].bitsPerSample);
+      wfxex.Samples.wValidBitsPerSample = static_cast<WORD>(testFormats[j].validBitsPerSample);
       wfxex.Format.nBlockAlign          = wfxex.Format.nChannels * (wfxex.Format.wBitsPerSample >> 3);
 
       for (int i = 0 ; i < WASAPISampleRateCount; i++)
