@@ -424,7 +424,7 @@ unsigned int CAESinkOSS::AddPackets(uint8_t **data, unsigned int frames, unsigne
   }
 
   void *buffer = data[0]+offset*m_format.m_frameSize;
-  int wrote = write(m_fd, buffer, size);
+  int wrote = static_cast<int>(write(m_fd, buffer, size));
   if (wrote < 0)
   {
     CLog::Log(LOGERROR, "CAESinkOSS::AddPackets - Failed to write");
