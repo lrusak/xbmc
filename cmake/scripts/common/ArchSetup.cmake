@@ -155,6 +155,13 @@ if(NOT DEFINED NEON OR NEON)
   endif()
 endif()
 
+# Narrowing conversions are errors in core code. GCC has no equivalent option.
+if(MSVC)
+  set(CORE_NARROWING_OPTIONS /we4018 /we4244 /we4267 /we4305 /we4309)
+else()
+  set(CORE_NARROWING_OPTIONS $<$<CXX_COMPILER_ID:Clang,AppleClang>:-Werror=shorten-64-to-32>)
+endif()
+
 if(NOT MSVC)
   # these options affect all code built by cmake including external projects.
   add_options(ALL_LANGUAGES ALL_BUILDS
@@ -183,6 +190,7 @@ if(NOT MSVC)
       -Werror=sign-compare
       # level 1 needs GCC 13
       $<$<AND:$<COMPILE_LANGUAGE:CXX>,$<CXX_COMPILER_ID:GNU>,$<VERSION_GREATER_EQUAL:$<CXX_COMPILER_VERSION>,13>>:-Werror=overloaded-virtual=1>
+      ${CORE_NARROWING_OPTIONS}
     )
   endif()
 endif()
