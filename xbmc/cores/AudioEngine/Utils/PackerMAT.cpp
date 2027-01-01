@@ -129,7 +129,7 @@ TrueHDMajorSyncInfo ParseTrueHDMajorSyncHeaders(const uint8_t* p, int buffsize)
       if (bs.ReadBits(1))
       { // restart_header_exists
         bs.SkipBits(14); // restart_sync_word
-        info.outputTiming = bs.ReadBits(16);
+        info.outputTiming = static_cast<uint16_t>(bs.ReadBits(16));
         info.outputTimingPresent = true;
         // XXX: restart header
       }
