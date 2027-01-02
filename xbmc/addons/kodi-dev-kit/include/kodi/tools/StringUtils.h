@@ -877,7 +877,8 @@ public:
   ///
   inline static void ToUpper(std::string& str)
   {
-    std::transform(str.begin(), str.end(), str.begin(), ::toupper);
+    std::transform(str.begin(), str.end(), str.begin(),
+                   [](char c) { return static_cast<char>(::toupper(c)); });
   }
   //----------------------------------------------------------------------------
 
@@ -912,7 +913,8 @@ public:
   ///
   inline static void ToLower(std::string& str)
   {
-    transform(str.begin(), str.end(), str.begin(), ::tolower);
+    transform(str.begin(), str.end(), str.begin(),
+              [](char c) { return static_cast<char>(::tolower(c)); });
   }
   //----------------------------------------------------------------------------
 

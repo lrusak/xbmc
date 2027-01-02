@@ -178,7 +178,7 @@ bool CAESinkDirectSound::Initialize(AEAudioFormat& format, std::string& device)
   // fill waveformatex
   WAVEFORMATEXTENSIBLE wfxex = {};
   wfxex.Format.cbSize          = sizeof(WAVEFORMATEXTENSIBLE)-sizeof(WAVEFORMATEX);
-  wfxex.Format.nChannels       = format.m_channelLayout.Count();
+  wfxex.Format.nChannels = static_cast<WORD>(format.m_channelLayout.Count());
   wfxex.Format.nSamplesPerSec  = format.m_sampleRate;
   if (format.m_dataFormat == AE_FMT_RAW)
   {
