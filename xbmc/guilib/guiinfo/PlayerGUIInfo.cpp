@@ -725,7 +725,7 @@ std::string CPlayerGUIInfo::GetContentRanges(int iInfo) const
   int64_t max;
   data.GetPlayTimes(start, current, min, max);
 
-  const std::time_t duration = max - start * 1000;
+  const std::time_t duration = static_cast<std::time_t>(max - start * 1000);
   if (duration <= 0)
     return {};
 

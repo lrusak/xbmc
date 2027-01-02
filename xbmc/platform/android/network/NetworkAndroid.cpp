@@ -140,7 +140,7 @@ bool CNetworkAndroid::IcmpPing(unsigned long remote_ip, const std::chrono::milli
   char cmd_line [64];
 
   struct in_addr host_ip;
-  host_ip.s_addr = remote_ip;
+  host_ip.s_addr = static_cast<in_addr_t>(remote_ip);
 
   snprintf(cmd_line, sizeof(cmd_line), "ping -c 1 -w %d %s",
            static_cast<int>(std::chrono::ceil<std::chrono::seconds>(timeout).count()),

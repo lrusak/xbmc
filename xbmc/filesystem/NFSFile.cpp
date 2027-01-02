@@ -221,9 +221,9 @@ void ToStat64(const nfs_stat_64& nfsStat, struct __stat64* buffer)
   buffer->st_gid = static_cast<decltype(buffer->st_gid)>(nfsStat.nfs_gid);
   buffer->st_rdev = static_cast<decltype(buffer->st_rdev)>(nfsStat.nfs_rdev);
   buffer->st_size = nfsStat.nfs_size;
-  buffer->st_atime = nfsStat.nfs_atime;
-  buffer->st_mtime = nfsStat.nfs_mtime;
-  buffer->st_ctime = nfsStat.nfs_ctime;
+  buffer->st_atime = static_cast<time_t>(nfsStat.nfs_atime);
+  buffer->st_mtime = static_cast<time_t>(nfsStat.nfs_mtime);
+  buffer->st_ctime = static_cast<time_t>(nfsStat.nfs_ctime);
 }
 
 // Services the context until done() holds, as libnfs does while it waits in its blocking calls.

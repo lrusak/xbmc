@@ -128,8 +128,8 @@ std::shared_ptr<CPVREpgInfoTag> MakeTag(int64_t startTime,
   data.iUniqueBroadcastId = broadcastId;
   data.iUniqueChannelId = CHANNEL_UID;
   data.strTitle = title.c_str();
-  data.startTime = startTime;
-  data.endTime = endTime;
+  data.startTime = static_cast<time_t>(startTime);
+  data.endTime = static_cast<time_t>(endTime);
   return std::make_shared<CPVREpgInfoTag>(data, CLIENT_ID, channelData, EPG_ID);
 }
 

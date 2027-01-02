@@ -277,7 +277,7 @@ unsigned int CAESinkXAudio::AddPackets(uint8_t **data, unsigned int frames, unsi
   {
     m_sourceVoice->Stop();
     // must increase before SubmitSourceBuffer for balance in case of error or immediate completion
-    m_framesInBuffers += frames;
+    m_framesInBuffers += static_cast<uint16_t>(frames);
     hr = m_sourceVoice->SubmitSourceBuffer(&xbuffer);
     if (FAILED(hr))
     {
@@ -309,7 +309,7 @@ unsigned int CAESinkXAudio::AddPackets(uint8_t **data, unsigned int frames, unsi
     if (eventAudioCallback != WAIT_OBJECT_0)
     {
       CLog::LogF(LOGERROR, "voice buffer timed out");
-      m_framesInBuffers += frames; // balance the destructor's subtraction
+      m_framesInBuffers += static_cast<uint16_t>(frames); // balance the destructor's subtraction
       delete static_cast<struct buffer_ctx*>(xbuffer.pContext);
       return INT_MAX;
     }
@@ -330,7 +330,7 @@ unsigned int CAESinkXAudio::AddPackets(uint8_t **data, unsigned int frames, unsi
   }
 
   // must increase before SubmitSourceBuffer for balance in case of error or immediate completion
-  m_framesInBuffers += frames;
+  m_framesInBuffers += static_cast<uint16_t>(frames);
   hr = m_sourceVoice->SubmitSourceBuffer(&xbuffer);
   if (FAILED(hr))
   {
@@ -440,7 +440,7 @@ void CAESinkXAudio::EnumerateDevicesEx(AEDeviceInfoList &deviceInfoList, bool fo
     {
       if (p < AE_FMT_FLOAT)
         wfxex.SubFormat = KSDATAFORMAT_SUBTYPE_PCM;
-      wfxex.Format.wBitsPerSample = CAEUtil::DataFormatToBits((AEDataFormat)p);
+      wfxex.Format.wBitsPerSample = static_cast<WORD>(CAEUtil::DataFormatToBits((AEDataFormat)p));
       wfxex.Format.nBlockAlign = wfxex.Format.nChannels * (wfxex.Format.wBitsPerSample >> 3);
       wfxex.Format.nAvgBytesPerSec = wfxex.Format.nSamplesPerSec * wfxex.Format.nBlockAlign;
       if (p == AE_FMT_S24NE4MSB)
@@ -690,7 +690,7 @@ bool CAESinkXAudio::InitializeInternal(std::string deviceId, AEAudioFormat &form
     else if (layout >= 0)
     {
       wfxex.dwChannelMask = CAESinkFactoryWin::ChLayoutToChMask(layoutsList[layout], &noOfCh);
-      wfxex.Format.nChannels = noOfCh;
+      wfxex.Format.nChannels = static_cast<WORD>(noOfCh);
       if (noOfCh < requestedChannels)
         continue;
     }
@@ -701,8 +701,8 @@ bool CAESinkXAudio::InitializeInternal(std::string deviceId, AEAudioFormat &form
 
       wfxex.Format.wFormatTag           = WAVE_FORMAT_EXTENSIBLE;
       wfxex.SubFormat                   = testFormats[j].subFormat;
-      wfxex.Format.wBitsPerSample       = testFormats[j].bitsPerSample;
-      wfxex.Samples.wValidBitsPerSample = testFormats[j].validBitsPerSample;
+      wfxex.Format.wBitsPerSample = static_cast<WORD>(testFormats[j].bitsPerSample);
+      wfxex.Samples.wValidBitsPerSample = static_cast<WORD>(testFormats[j].validBitsPerSample);
       wfxex.Format.nBlockAlign          = wfxex.Format.nChannels * (wfxex.Format.wBitsPerSample >> 3);
 
       for (int i = 0 ; i < WASAPISampleRateCount; i++)

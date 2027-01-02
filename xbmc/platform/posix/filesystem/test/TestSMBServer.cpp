@@ -227,7 +227,7 @@ TEST_F(TestSMBServer, AFileSeeksAndReadsWhereItWasTold)
     ASSERT_EQ(offset, reader.Seek(offset, SEEK_SET));
     ASSERT_EQ(static_cast<ssize_t>(buffer.size()), reader.Read(buffer.data(), buffer.size()));
     for (size_t i = 0; i < buffer.size(); ++i)
-      ASSERT_EQ(ByteOf(2, offset + i), buffer[i]) << "at " << offset + i;
+      ASSERT_EQ(ByteOf(2, static_cast<size_t>(offset + i)), buffer[i]) << "at " << offset + i;
   }
   EXPECT_EQ(0, reader.Read(buffer.data(), buffer.size()));
 }

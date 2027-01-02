@@ -841,13 +841,13 @@ std::string CUtil::GetNextPathname(const std::string &path_template, int max)
 
 void CUtil::StatToStatI64(struct _stati64 *result, struct stat *stat)
 {
-  result->st_dev = stat->st_dev;
-  result->st_ino = stat->st_ino;
+  result->st_dev = static_cast<decltype(result->st_dev)>(stat->st_dev);
+  result->st_ino = static_cast<decltype(result->st_ino)>(stat->st_ino);
   result->st_mode = stat->st_mode;
   result->st_nlink = stat->st_nlink;
   result->st_uid = stat->st_uid;
   result->st_gid = stat->st_gid;
-  result->st_rdev = stat->st_rdev;
+  result->st_rdev = static_cast<decltype(result->st_rdev)>(stat->st_rdev);
   result->st_size = (int64_t)stat->st_size;
 
 #ifndef TARGET_POSIX
@@ -863,13 +863,13 @@ void CUtil::StatToStatI64(struct _stati64 *result, struct stat *stat)
 
 void CUtil::Stat64ToStatI64(struct _stati64 *result, struct __stat64 *stat)
 {
-  result->st_dev = stat->st_dev;
-  result->st_ino = stat->st_ino;
+  result->st_dev = static_cast<decltype(result->st_dev)>(stat->st_dev);
+  result->st_ino = static_cast<decltype(result->st_ino)>(stat->st_ino);
   result->st_mode = stat->st_mode;
   result->st_nlink = stat->st_nlink;
   result->st_uid = stat->st_uid;
   result->st_gid = stat->st_gid;
-  result->st_rdev = stat->st_rdev;
+  result->st_rdev = static_cast<decltype(result->st_rdev)>(stat->st_rdev);
   result->st_size = stat->st_size;
 #ifndef TARGET_POSIX
   result->st_atime = (long)(stat->st_atime & 0xFFFFFFFF);

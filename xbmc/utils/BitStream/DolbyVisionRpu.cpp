@@ -98,12 +98,12 @@ std::vector<uint8_t> ExtractAv1Rpu([[maybe_unused]] const uint8_t* data,
 
     size_t offset = 0;
     uint64_t metadataType = 0;
-    if (!ReadLeb128(obu, obuSize, offset, metadataType) || metadataType != METADATA_TYPE_ITUT_T35 ||
-        obuSize - offset <= sizeof(dolbyT35) ||
+    if (!ReadLeb128(obu, static_cast<size_t>(obuSize), offset, metadataType) ||
+        metadataType != METADATA_TYPE_ITUT_T35 || obuSize - offset <= sizeof(dolbyT35) ||
         std::memcmp(obu + offset, dolbyT35, sizeof(dolbyT35)) != 0)
       continue;
 
-    std::vector<uint8_t> nal = ParseAv1T35(obu + offset, obuSize - offset);
+    std::vector<uint8_t> nal = ParseAv1T35(obu + offset, static_cast<size_t>(obuSize - offset));
     if (!nal.empty())
       return nal;
   }
