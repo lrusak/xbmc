@@ -50,7 +50,7 @@ private:
       ~buffer_ctx()
       {
         delete[] data;
-        sink->m_framesInBuffers -= frames;
+        sink->m_framesInBuffers -= static_cast<uint16_t>(frames);
         sink = nullptr;
       }
     };
