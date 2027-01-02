@@ -658,7 +658,7 @@ void TestNfsMount::Serve(uint32_t error,
         std::vector<size_t> mountCalls{0}; // answered so far, by socket
         while (!stop)
         {
-          if (poll(sockets.data(), sockets.size(), 50) <= 0)
+          if (poll(sockets.data(), static_cast<nfds_t>(sockets.size()), 50) <= 0)
             continue;
           if (sockets[0].revents)
           {
