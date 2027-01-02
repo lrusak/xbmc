@@ -60,7 +60,8 @@
       wfxex.dwChannelMask = CAESinkFactoryWin::SpeakerMaskFromAEChannels(format.m_channelLayout);
       wfxex.Format.nChannels = (WORD)format.m_channelLayout.Count();
       wfxex.Format.nSamplesPerSec = format.m_sampleRate;
-      wfxex.Format.wBitsPerSample = CAEUtil::DataFormatToBits((AEDataFormat)format.m_dataFormat);
+      wfxex.Format.wBitsPerSample =
+          static_cast<WORD>(CAEUtil::DataFormatToBits((AEDataFormat)format.m_dataFormat));
       wfxex.SubFormat = format.m_dataFormat < AE_FMT_FLOAT ? KSDATAFORMAT_SUBTYPE_PCM : KSDATAFORMAT_SUBTYPE_IEEE_FLOAT;
     }
     else //Raw bitstream
