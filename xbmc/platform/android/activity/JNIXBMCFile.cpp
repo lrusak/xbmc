@@ -113,7 +113,7 @@ jbyteArray CJNIXBMCFile::_read(JNIEnv *env, jobject thiz)
 
   jbyteArray jba = NULL;
   char*   pArray;
-  jba = env->NewByteArray(sz);
+  jba = env->NewByteArray(static_cast<jsize>(sz));
   if ((pArray = (char*)env->GetPrimitiveArrayCritical(jba, NULL)))
   {
     memcpy(pArray, buffer, sz);

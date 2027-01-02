@@ -79,7 +79,8 @@ bool CAndroidTouch::onTouchEvent(AInputEvent* event)
     CGenericTouchActionHandler::GetInstance().QuerySupportedGestures(x, y);
 
   // now send the event
-  return CGenericTouchInputHandler::GetInstance().HandleTouchInput(touchEvent, x, y, time, touchPointer);
+  return CGenericTouchInputHandler::GetInstance().HandleTouchInput(
+      touchEvent, x, y, time, static_cast<int32_t>(touchPointer));
 }
 
 void CAndroidTouch::setDPI(uint32_t dpi)

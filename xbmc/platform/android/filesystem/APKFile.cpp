@@ -46,7 +46,7 @@ bool CAPKFile::Open(const CURL& url)
     return false;
   }
 
-  m_zip_index = zip_name_locate(m_zip_archive, path.c_str(), zip_flags);
+  m_zip_index = static_cast<int>(zip_name_locate(m_zip_archive, path.c_str(), zip_flags));
   if (m_zip_index == -1)
   {
     // might not be an error if caller is just testing for presence/absence
@@ -144,7 +144,7 @@ int64_t CAPKFile::Seek(int64_t iFilePosition, int iWhence)
       m_zip_file = zip_fopen_index(m_zip_archive, m_zip_index, zip_flags);
     }
     char buffer[1024];
-    int read_bytes = 1024 * (file_pos / 1024);
+    int read_bytes = static_cast<int>(1024 * (file_pos / 1024));
     for (int i = 0; i < read_bytes; i += 1024)
       zip_fread(m_zip_file, buffer, 1024);
     if (file_pos - read_bytes > 0)
@@ -165,9 +165,9 @@ ssize_t CAPKFile::Read(void *lpBuf, size_t uiBufSize)
   {
     // check for a read pas EOF and clamp it to EOF
     if ((m_file_pos + bytes_read) > m_file_size)
-      bytes_read = m_file_size - m_file_pos;
+      bytes_read = static_cast<ssize_t>(m_file_size - m_file_pos);
 
-    bytes_read = zip_fread(m_zip_file, lpBuf, bytes_read);
+    bytes_read = static_cast<ssize_t>(zip_fread(m_zip_file, lpBuf, bytes_read));
     if (bytes_read != -1)
       m_file_pos += bytes_read;
     else
@@ -202,7 +202,8 @@ int CAPKFile::Stat(const CURL& url, struct __stat64* buffer)
   }
 
   // check if file exists
-  int zip_index = zip_name_locate(zip_archive, url.GetFileName().c_str(), zip_flags);
+  int zip_index =
+      static_cast<int>(zip_name_locate(zip_archive, url.GetFileName().c_str(), zip_flags));
   if (zip_index != -1)
   {
     struct zip_stat sb;
@@ -226,7 +227,7 @@ int CAPKFile::Stat(const CURL& url, struct __stat64* buffer)
     if (!URIUtils::HasSlashAtEnd(path))
       URIUtils::AddSlashAtEnd(path);
 
-    int numFiles = zip_get_num_entries(zip_archive, 0);
+    int numFiles = static_cast<int>(zip_get_num_entries(zip_archive, 0));
     for (int i = 0; i < numFiles; i++)
     {
       std::string name = zip_get_name(zip_archive, i, zip_flags);

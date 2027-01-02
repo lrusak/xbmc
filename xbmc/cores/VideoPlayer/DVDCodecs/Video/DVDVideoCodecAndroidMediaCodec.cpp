@@ -353,7 +353,7 @@ CVideoBuffer* CMediaCodecVideoBufferPool::Get()
 
   if (m_freeBuffers.empty())
   {
-    m_freeBuffers.push_back(m_videoBuffers.size());
+    m_freeBuffers.push_back(static_cast<int>(m_videoBuffers.size()));
     m_videoBuffers.push_back(new CMediaCodecVideoBuffer(static_cast<int>(m_videoBuffers.size())));
   }
   int bufferIdx(m_freeBuffers.back());
@@ -595,7 +595,7 @@ bool CDVDVideoCodecAndroidMediaCodec::Open(CDVDStreamInfo &hints, CDVDCodecOptio
       {
         m_bitstream = std::make_unique<CBitstreamConverter>();
         if (!m_bitstream->Open(m_hints.codec, m_hints.extradata.GetData(),
-                               m_hints.extradata.GetSize()))
+                               static_cast<int>(m_hints.extradata.GetSize())))
         {
           m_bitstream.reset();
         }
@@ -721,7 +721,7 @@ bool CDVDVideoCodecAndroidMediaCodec::Open(CDVDStreamInfo &hints, CDVDCodecOptio
       {
         m_bitstream = std::make_unique<CBitstreamConverter>();
         if (!m_bitstream->Open(m_hints.codec, m_hints.extradata.GetData(),
-                               m_hints.extradata.GetSize()))
+                               static_cast<int>(m_hints.extradata.GetSize())))
         {
           m_bitstream.reset();
         }
@@ -1201,7 +1201,8 @@ bool CDVDVideoCodecAndroidMediaCodec::AddData(const DemuxPacket &packet)
         return false;
       }
 
-      if (m_mpeg2_sequence && CBitstreamConverter::mpeg2_sequence_header(pData, iSize, m_mpeg2_sequence))
+      if (m_mpeg2_sequence && CBitstreamConverter::mpeg2_sequence_header(
+                                  pData, static_cast<uint32_t>(iSize), m_mpeg2_sequence))
       {
         m_hints.fpsrate = m_mpeg2_sequence->fps_rate;
         m_hints.fpsscale = m_mpeg2_sequence->fps_scale;
@@ -1216,7 +1217,7 @@ bool CDVDVideoCodecAndroidMediaCodec::AddData(const DemuxPacket &packet)
       // we have an input buffer, fill it.
       if (pData && m_bitstream)
       {
-        m_bitstream->Convert(pData, iSize);
+        m_bitstream->Convert(pData, static_cast<int>(iSize));
 
         if (m_state == MEDIACODEC_STATE_FLUSHED && !m_bitstream->CanStartDecode())
         {
@@ -1349,7 +1350,8 @@ bool CDVDVideoCodecAndroidMediaCodec::AddData(const DemuxPacket &packet)
       int offset = 0;
 
       if (!cryptoInfo)
-        m_codec->queueInputBuffer(indexInputBuffer, offset, iSize, presentationTimeUs, flags);
+        m_codec->queueInputBuffer(indexInputBuffer, offset, static_cast<int>(iSize),
+                                  presentationTimeUs, flags);
       else
       {
         m_codec->queueSecureInputBuffer(indexInputBuffer, offset, *cryptoInfo, presentationTimeUs,
@@ -1634,7 +1636,7 @@ void CDVDVideoCodecAndroidMediaCodec::InjectExtraData(CJNIMediaFormat& mediaform
   // Allocate a byte buffer via allocateDirect in java instead of NewDirectByteBuffer,
   // since the latter doesn't allocate storage of its own, and we don't know how long
   // the codec uses the buffer.
-  CJNIByteBuffer bytebuffer = CJNIByteBuffer::allocateDirect(size);
+  CJNIByteBuffer bytebuffer = CJNIByteBuffer::allocateDirect(static_cast<int>(size));
   void* dts_ptr = xbmc_jnienv()->GetDirectBufferAddress(bytebuffer.get_raw());
   memcpy(dts_ptr, src_ptr, size);
   // codec will automatically handle buffers as extradata
@@ -1848,7 +1850,8 @@ bool CDVDVideoCodecAndroidMediaCodec::ConfigureMediaCodec(void)
   std::vector<uint8_t> hdr_static_data = GetHDRStaticMetadata();
   if (!hdr_static_data.empty())
   {
-    CJNIByteBuffer bytebuffer = CJNIByteBuffer::allocateDirect(hdr_static_data.size());
+    CJNIByteBuffer bytebuffer =
+        CJNIByteBuffer::allocateDirect(static_cast<int>(hdr_static_data.size()));
     void* dts_ptr = xbmc_jnienv()->GetDirectBufferAddress(bytebuffer.get_raw());
     memcpy(dts_ptr, hdr_static_data.data(), hdr_static_data.size());
     mediaformat.setByteBuffer(CJNIMediaFormat::KEY_HDR_STATIC_INFO, bytebuffer);
@@ -1974,7 +1977,7 @@ int CDVDVideoCodecAndroidMediaCodec::GetOutputPicture(void)
 
     if (m_codecControlFlags & DVD_CODEC_CTRL_DROP)
     {
-      m_codec->releaseOutputBuffer(index, false);
+      m_codec->releaseOutputBuffer(static_cast<int>(index), false);
       if (xbmc_jnienv()->ExceptionCheck())
       {
         xbmc_jnienv()->ExceptionDescribe();
@@ -1989,7 +1992,7 @@ int CDVDVideoCodecAndroidMediaCodec::GetOutputPicture(void)
     if (flags & CJNIMediaCodec::BUFFER_FLAG_END_OF_STREAM)
     {
       CLog::Log(LOGDEBUG, "CDVDVideoCodecAndroidMediaCodec:: BUFFER_FLAG_END_OF_STREAM");
-      m_codec->releaseOutputBuffer(index, false);
+      m_codec->releaseOutputBuffer(static_cast<int>(index), false);
       if (xbmc_jnienv()->ExceptionCheck())
       {
         xbmc_jnienv()->ExceptionDescribe();
@@ -2006,7 +2009,7 @@ int CDVDVideoCodecAndroidMediaCodec::GetOutputPicture(void)
 
     m_videobuffer.videoBuffer = m_videoBufferPool->Get();
     static_cast<CMediaCodecVideoBuffer*>(m_videobuffer.videoBuffer)
-        ->Set(index, m_surfaceTexture, m_frameAvailable, m_jnivideoview);
+        ->Set(static_cast<int>(index), m_surfaceTexture, m_frameAvailable, m_jnivideoview);
 
     rtn = 1;
   }

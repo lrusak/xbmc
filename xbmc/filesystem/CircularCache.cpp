@@ -107,7 +107,7 @@ int CCircularCache::WriteToCache(const char *buf, size_t len)
   std::unique_lock lock(m_sync);
 
   // where are we in the buffer
-  size_t pos   = m_end % m_size;
+  size_t pos = static_cast<size_t>(m_end % m_size);
   size_t back  = (size_t)(m_cur - m_beg);
   size_t front = (size_t)(m_end - m_cur);
 
@@ -153,7 +153,7 @@ int CCircularCache::ReadFromCache(char *buf, size_t len)
   if (!m_curValid)
     return CACHE_RC_ERROR;
 
-  size_t pos   = m_cur % m_size;
+  size_t pos = static_cast<size_t>(m_cur % m_size);
   size_t front = (size_t)(m_end - m_cur);
   size_t avail = std::min(m_size - pos, front);
 

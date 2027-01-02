@@ -1315,7 +1315,7 @@ extern "C"
 #ifndef TARGET_POSIX
       return tell(fd);
 #else
-      return lseek(fd, 0, SEEK_CUR);
+      return static_cast<long>(lseek(fd, 0, SEEK_CUR));
 #endif
     }
     CLog::Log(LOGERROR, "{} emulated function failed", __FUNCTION__);

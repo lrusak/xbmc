@@ -206,8 +206,8 @@ uint8_t* CUDMABufferObject::GetMemory()
     return m_map;
   }
 
-  m_map =
-      static_cast<uint8_t*>(mmap(nullptr, m_size, PROT_READ | PROT_WRITE, MAP_SHARED, m_memfd, 0));
+  m_map = static_cast<uint8_t*>(
+      mmap(nullptr, static_cast<size_t>(m_size), PROT_READ | PROT_WRITE, MAP_SHARED, m_memfd, 0));
   if (m_map == MAP_FAILED)
   {
     m_map = nullptr;
@@ -224,7 +224,7 @@ void CUDMABufferObject::ReleaseMemory()
   if (!m_map)
     return;
 
-  int ret = munmap(m_map, m_size);
+  int ret = munmap(m_map, static_cast<size_t>(m_size));
   if (ret < 0)
     CLog::Log(LOGERROR, "CUDMABufferObject::{} - munmap failed, errno={}", __FUNCTION__,
               strerror(errno));

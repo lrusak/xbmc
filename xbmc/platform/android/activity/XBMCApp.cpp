@@ -747,7 +747,7 @@ bool CXBMCApp::SetBuffersGeometry(int width, int height, int format)
 void CXBMCApp::SetDisplayModeCallback(void* modeVariant)
 {
   CVariant* modeV = static_cast<CVariant*>(modeVariant);
-  int mode = (*modeV)["mode"].asInteger();
+  int mode = static_cast<int>((*modeV)["mode"].asInteger());
   delete modeV;
 
   CJNIWindow window = getWindow();
@@ -1841,8 +1841,8 @@ std::shared_lock<CSharedSection> CXBMCApp::LockRunningKodi()
 void CXBMCApp::SetViewBackgroundColorCallback(void* mapVariant)
 {
   CVariant* mapV = static_cast<CVariant*>(mapVariant);
-  int viewId = (*mapV)["id"].asInteger();
-  int color = (*mapV)["color"].asInteger();
+  int viewId = static_cast<int>((*mapV)["id"].asInteger());
+  int color = static_cast<int>((*mapV)["color"].asInteger());
 
   delete mapV;
 
