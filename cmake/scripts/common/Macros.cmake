@@ -83,9 +83,7 @@ function(core_add_library name)
 
     set(CORE_LIBRARY ${name} PARENT_SCOPE)
 
-    if(NOT MSVC)
-      target_compile_options(${name} PUBLIC ${CORE_COMPILE_OPTIONS})
-    endif()
+    target_compile_options(${name} PUBLIC ${CORE_COMPILE_OPTIONS})
 
     # Add precompiled headers to Kodi main libraries
     if(CORE_SYSTEM_NAME MATCHES windows)
@@ -111,9 +109,7 @@ function(core_add_test_library name)
 
     set(test_archives ${test_archives} ${name} CACHE STRING "" FORCE)
 
-    if(NOT MSVC)
-      target_compile_options(${name} PUBLIC ${CORE_COMPILE_OPTIONS})
-    endif()
+    target_compile_options(${name} PUBLIC ${CORE_COMPILE_OPTIONS})
 
   endif()
   foreach(src IN LISTS SOURCES SUPPORTED_SOURCES HEADERS OTHERS)
@@ -178,9 +174,7 @@ function(core_add_shared_library name)
     set_target_properties(${name} PROPERTIES POSITION_INDEPENDENT_CODE 1)
     core_link_library(${name} ${OUTPUT_DIRECTORY}/lib${name})
 
-    if(NOT MSVC)
-      target_compile_options(${name} PUBLIC ${CORE_COMPILE_OPTIONS})
-    endif()
+    target_compile_options(${name} PUBLIC ${CORE_COMPILE_OPTIONS})
   endif()
 endfunction()
 

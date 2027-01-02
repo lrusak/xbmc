@@ -492,6 +492,10 @@ if(WIN32)
 elseif(CORE_USE_PCH)
   core_add_precompiled_headers()
 endif()
+# Without static libraries the core sources are not built through core_add_library
+if(NOT ENABLE_STATIC_LIBS)
+  target_compile_options(lib${APP_NAME_LC} PRIVATE ${CORE_NARROWING_OPTIONS})
+endif()
 
 # main binary
 if(NOT CORE_SYSTEM_NAME STREQUAL android)
@@ -611,6 +615,9 @@ if(HOST_CAN_EXECUTE_TARGET AND ENABLE_TESTING)
   add_executable(${APP_NAME_LC}-test EXCLUDE_FROM_ALL ${CMAKE_SOURCE_DIR}/xbmc/test/xbmc-test.cpp ${test_sources})
 
   add_dependencies(${APP_NAME_LC}-test LIBRARY::Gtest)
+  if(NOT ENABLE_STATIC_LIBS)
+    target_compile_options(${APP_NAME_LC}-test PRIVATE ${CORE_NARROWING_OPTIONS})
+  endif()
   if(CORE_USE_PCH)
     core_target_precompile_headers(${APP_NAME_LC}-test)
   endif()
