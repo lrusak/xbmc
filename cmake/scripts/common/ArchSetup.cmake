@@ -157,7 +157,10 @@ endif()
 
 # Narrowing conversions are errors in core code. GCC has no equivalent option.
 if(MSVC)
-  set(CORE_NARROWING_OPTIONS "")
+  set(CORE_NARROWING_OPTIONS /w14018 /w14244 /w14267 /w14305 /w14309)
+  if(NOT CORE_COMPILE_OPTIONS)
+    set(CORE_COMPILE_OPTIONS ${CORE_NARROWING_OPTIONS})
+  endif()
 else()
   set(CORE_NARROWING_OPTIONS $<$<CXX_COMPILER_ID:Clang,AppleClang>:-Wshorten-64-to-32>)
 endif()
