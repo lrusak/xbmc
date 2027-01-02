@@ -142,7 +142,8 @@ uint8_t* CDumbBufferObject::GetMemory()
 
   m_offset = map_dumb.offset;
 
-  m_map = static_cast<uint8_t*>(mmap(nullptr, m_size, PROT_WRITE, MAP_SHARED, m_device, m_offset));
+  m_map = static_cast<uint8_t*>(
+      mmap(nullptr, static_cast<size_t>(m_size), PROT_WRITE, MAP_SHARED, m_device, m_offset));
   if (m_map == MAP_FAILED)
   {
     m_map = nullptr;
@@ -159,7 +160,7 @@ void CDumbBufferObject::ReleaseMemory()
   if (!m_map)
     return;
 
-  int ret = munmap(m_map, m_size);
+  int ret = munmap(m_map, static_cast<size_t>(m_size));
   if (ret < 0)
     CLog::Log(LOGERROR, "CDumbBufferObject::{} - munmap failed, errno={}", __FUNCTION__,
               strerror(errno));

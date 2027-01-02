@@ -73,7 +73,7 @@ KODI::TIME::FileTime GetDirEntryTime(const struct stat& st)
 
   KODI::TIME::FileTime fileTime{};
   KODI::TIME::FileTime localTime{};
-  KODI::TIME::TimeTToFileTime(timeDate, &fileTime);
+  KODI::TIME::TimeTToFileTime(static_cast<time_t>(timeDate), &fileTime);
   KODI::TIME::FileTimeToLocalFileTime(&fileTime, &localTime);
 
   return localTime;

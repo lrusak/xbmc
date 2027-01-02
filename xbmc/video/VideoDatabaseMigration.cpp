@@ -127,8 +127,8 @@ static std::string SanitiseUrlEncodingV147(const std::string& path)
   { return ('0' <= c && c <= '9') || ('a' <= c && c <= 'f') || ('A' <= c && c <= 'F'); };
 
   std::string out{path.substr(0, protocolEnd)};
-  for (auto it = path.begin() + static_cast<long long>(protocolEnd);
-       it != path.begin() + static_cast<long long>(hostEnd); ++it)
+  for (auto it = path.begin() + static_cast<std::string::difference_type>(protocolEnd);
+       it != path.begin() + static_cast<std::string::difference_type>(hostEnd); ++it)
   {
     if (*it == '%' && std::ranges::distance(it, path.end()) > 2)
     {

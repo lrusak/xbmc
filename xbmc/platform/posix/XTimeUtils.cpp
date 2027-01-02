@@ -232,7 +232,7 @@ int FileTimeToTimeT(const FileTime* localFileTime, time_t* pTimeT)
   fileTime.QuadPart /= 10000; /* to milliseconds */
   fileTime.QuadPart /= 1000; /* to seconds */
 
-  time_t ft = fileTime.QuadPart;
+  time_t ft = static_cast<time_t>(fileTime.QuadPart);
 
   struct tm tm_ft;
   localtime_r(&ft, &tm_ft);

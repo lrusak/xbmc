@@ -155,7 +155,7 @@ ssize_t __wrap_read(int fd, void *buf, size_t count)
 
 __off_t __wrap_lseek(int filedes, __off_t offset, int whence)
 {
-  return dll_lseek(filedes, offset, whence);
+  return (__off_t)dll_lseek(filedes, offset, whence);
 }
 
 __off64_t __wrap_lseek64(int filedes, __off64_t offset, int whence)
